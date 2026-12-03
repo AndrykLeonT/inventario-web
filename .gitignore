@@ -1,0 +1,27 @@
+# Dependencias y compilados
+node_modules/
+dist/
+build/
+.svelte-kit/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno y secretos (se conserva el ejemplo)
+.env
+.env.*
+!.env.example
+
+# Docker: volúmenes locales y respaldos de la base
+.docker-data/
+*.dump
+*.backup
+
+# Registros y sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor y herramientas locales
+.vscode/
+.idea/
+.claude/settings.local.json

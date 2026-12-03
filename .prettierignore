@@ -1,0 +1,13 @@
+# Documentación y diseño: no se reformatean automáticamente
+*.md
+docs/
+db/
+.claude/
+
+# Generados
+pnpm-lock.yaml
+node_modules/
+dist/
+build/
+.svelte-kit/
+coverage/

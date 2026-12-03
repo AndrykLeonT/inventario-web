@@ -1,0 +1,23 @@
+{
+  "name": "inventario-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Inventario de servicios y solicitudes del Departamento de Base de Datos",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "formato": "prettier --write .",
+    "formato:verificar": "prettier --check .",
+    "verificar": "pnpm lint && pnpm formato:verificar"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
