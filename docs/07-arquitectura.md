@@ -1,0 +1,182 @@
+# Arquitectura
+
+*Versión 1.0 · 4 de diciembre de 2026 (cierre del hito H0).* Describe cómo está armado el sistema y qué parte ya existe. Lo que todavía no se construye se marca **pendiente** con su tarea del `BACKLOG.md`; no se inventa diseño que el backlog no haya decidido. Se actualiza al cerrar cada hito (ver el final).
+
+Las decisiones y sus motivos están en `decisiones.md`; aquí se cita su ID. Las palabras técnicas del código van en inglés y el vocabulario de dominio (tablas, columnas, entidades) en español (D-99, D-82); las reglas están en `09-convenciones.md`.
+
+## 1. Visión general
+
+Son dos aplicaciones independientes (D-16) detrás de un mismo proxy y un solo dominio (D-88):
+
+```
+Navegador ──HTTPS──▶ proxy (nginx)
+                       ├─ /       ▶ web  (SvelteKit, servidor Node)   :3000
+                       └─ /api/*  ▶ api  (NestJS)                     :3000
+                                        │
+                                        └─ cuenta app_api ▶ PostgreSQL 16
+                                           (cada petición asume un rol: SET LOCAL ROLE rol_*)
+```
+
+- **Un solo dominio** evita CORS y deja la cookie de sesión en un único sitio.
+- **El navegador nunca habla con la base de datos.** La web llama a la API y la API a la base.
+- Solo navegadores de escritorio (D-63). Interfaz y datos en español; zona horaria America/Mazatlan (D-90).
+
+## 2. Estructura del repositorio
+
+```
+apps/
+  api/                    NestJS 12 (ESM) + Prisma 7
+    src/
+      main.ts             arranque; prefijo global /api
+      app.module.ts
+      config/env.ts       validación de las variables de entorno
+      prisma/             PrismaModule; PrismaService (conexión con app_api, interno) y TransactionService (único acceso a la base)
+      health/             GET /api/health
+      generated/          cliente de Prisma generado (no se sube; ver .gitignore)
+    prisma/schema.prisma  32 modelos y 6 enums generados con `pnpm db:pull` (no se edita a mano, salvo nombres de relaciones)
+    prisma.config.ts
+    scripts/              create-db.ts y lib/create-database.ts (crea la base con db/00 a db/04)
+    test/                 pruebas (Vitest); utils/db.ts con las utilidades de rechazo por rol
+    Dockerfile
+  web/                    SvelteKit 3 (adapter-node), Svelte 5 en modo runes
+    src/routes/           por ahora solo la página inicial
+    Dockerfile
+packages/
+  shared/                 @inventario/shared: roles, estados y enums comunes (vacío por ahora)
+db/                       esquema de la base en SQL (00 a 05); ver sección 5
+docs/                     reglas de negocio, atributos, decisiones, arquitectura, convenciones, diseño
+proxy/                    plantilla de nginx y generador del certificado de desarrollo
+compose.yaml              base común de Docker Compose
+compose.override.yaml     desarrollo (se aplica solo)
+compose.prod.yaml         producción
+BACKLOG.md, HISTORIAS-DE-USUARIO.md, CLAUDE.md, README.md
+```
+
+Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato y las pruebas de todo el repositorio.
+
+## 3. La API (`apps/api`)
+
+**Hoy existe:**
+- Arranque de NestJS con prefijo `/api`, variables de entorno validadas al iniciar (`validateEnv`; si falta alguna o `DATABASE_URL` no usa `app_api`, la API no arranca) y cierre ordenado.
+- `PrismaService`: una sola conexión con `app_api`; **no se exporta**, el resto de la aplicación no lo ve.
+- `TransactionService.run(contexto, fn)` (HT-05.3): el único acceso a la base. Abre una transacción interactiva, ejecuta `SET LOCAL ROLE` del rol pedido y fija con `set_config(..., true)` `app.usuario_id`, `app.solicitud_id`, `app.accion`, `app.nota` y `app.cambio_id`; entrega `tx` a la función y hace commit, o rollback si lanza. Valida todo antes de enviarlo (lista cerrada de roles, ids enteros positivos, acción del enum, uuid). Las lecturas pasan por el mismo método. `rolBaseDe()` convierte el rol de la sesión (`programador`, `trabajador`, `administrador`) en el rol de la base; `rol_login` es solo para autenticar. Al arrancar comprueba que `app_api` puede asumir un rol (`checkConnection`).
+- `EliminacionLogicaService` (HT-06, `src/inventario/`): `eliminar(contexto, tabla, id)` y `restaurar(contexto, tabla, id, motivo)` para las 8 tablas con `eliminado_en` (`ELIMINABLES`; aplicación, API y base de datos son `servicio`). Cada llamada es una transacción del helper; el motivo viaja en `nota`. `soloVigentes` y `filtroEliminados('vigentes' | 'eliminados' | 'todos')` son el filtro de toda consulta de listado, datalist o búsqueda del inventario.
+- `src/prisma/database-error.ts` (HT-06): `readDatabaseError()` lee el SQLSTATE y el mensaje real de PostgreSQL, y `translateDatabaseError()` los convierte en `RegistroConflictError` (`kind`: `dependientes_vigentes`, `padre_eliminado`, `valor_unico_vigente`, `motivo_requerido`) o `RegistroNotFoundError`. Sin formato HTTP: HT-25 lo define. Cualquier otro error (permisos, conexión) pasa sin cambios.
+- `GET /api/health`: 200 `{ "status": "ok" }` si la base contesta, 503 `{ "status": "error" }` sin detalles si no. Sin sesión; lo usan los healthchecks de Docker.
+
+**Cómo se organizan los módulos nuevos:** un módulo de NestJS por área funcional, con el nombre de dominio en español y en plural (`src/servicios/`), con `servicio.module.ts`, `servicio.controller.ts`, `servicio.service.ts` y `dto/`. Los controladores solo validan la entrada y llaman al servicio; las reglas de negocio viven en el servicio, y las que también protege la base (D-96) se repiten ahí para dar mensajes claros.
+
+**Pendiente (cada pieza con su tarea):**
+
+| Pieza | Tarea |
+|---|---|
+| Guards de autenticación y de rol, usuario y rol en el contexto de la petición | HT-04.3 |
+| Política de acceso a solicitudes en un solo lugar (guard y servicio) | HT-21 |
+| Formato único de errores en español y traducción de los mensajes de la base | HT-25 |
+| Logs estructurados y filtro global de excepciones | HT-09.1 |
+| Seguridad web: CSRF, cabeceras, DTO con lista blanca, límite de intentos de acceso | HT-24 |
+| Concurrencia por `version`, folios, utilidades de zona horaria | HT-19, HT-20, HT-23 |
+
+## 4. La web (`apps/web`)
+
+SvelteKit 3 con `adapter-node`: se compila y corre como un servidor Node (`node build`) detrás del proxy. Usa Svelte 5 en modo runes. El navegador llama a la API en el mismo dominio (`/api/...`), así que no hay CORS.
+
+Hoy solo existe la página inicial. **Pendiente:** layout, navegación por rol, Tailwind y componentes sin estilo propio (HT-03); la tabla y el datalist se construyen en HU-16 y HU-06. La interfaz se diseña con las pantallas de `docs/diseno/` como referencia visual; si una pantalla contradice una decisión, manda `decisiones.md`.
+
+## 5. Base de datos
+
+**El esquema nace en SQL y Prisma lo lee** (D-98). `db/` se ejecuta en este orden y `pnpm db:create` lo hace por ti:
+
+| Archivo | Contenido |
+|---|---|
+| `00_crear_bd.sql` | Crea la base `inventario` (UTF8, ICU es-MX, zona horaria America/Mazatlan) |
+| `01_esquema.sql` | Enums, funciones de apoyo, tablas, `CHECK` e índices |
+| `02_triggers.sql` | Auditoría, historial, eliminación lógica, IP única, vencimiento, servicio y extensión, solicitudes, `sugerencias_texto()` |
+| `03_roles.sql` | Roles, permisos por columna y RLS (D-97) |
+| `04_semilla.sql` | Primer administrador (sin contraseña válida) y valores de los catálogos |
+| `05_pruebas.sql` | Pruebas de las reglas; corre en una transacción con `ROLLBACK` |
+
+`pnpm db:pull` ejecuta `prisma db pull` y `prisma generate` conectándose como superusuario (`app_api` no ve las tablas y daría un esquema vacío); no se usa `prisma migrate dev` ni se edita el esquema desde `schema.prisma`. Cómo se cambia el esquema (D-100) está en `09-convenciones.md`.
+
+**Cada petición, lecturas incluidas, va en una transacción** (D-97). NestJS se conecta como `app_api`, que no tiene permisos propios:
+
+```sql
+BEGIN;
+SET LOCAL ROLE rol_dba;                          -- el rol del usuario de la sesión
+SELECT set_config('app.usuario_id', '42', true); -- además app.solicitud_id, app.accion y app.nota si aplica
+-- ... consultas ...
+COMMIT;
+```
+
+Sin eso, `app_api` no puede leer ni escribir nada. El programador tiene permisos por columna y seguridad por fila (RLS), por lo que sus consultas con Prisma llevan siempre `select` con las columnas permitidas.
+
+**Reglas que viven en la base** (D-96): transiciones de solicitud, `cerrada_en`, `version`, requisitos para finalizar, al menos una tarjeta, servicio con su extensión, IP en un solo equipo, liberación de la IP, vencimiento y las demás de `02_triggers.sql`.
+
+**Historial** (D-84, D-88): triggers que escriben en `historial_cambios`, una fila por campo; rechazan escrituras sin usuario y ningún rol puede insertar, modificar ni borrar en esa tabla. El historial de estados de solicitud (`historial_solicitud`) lo escribe NestJS.
+
+**Eliminación lógica** con `eliminado_en`: nunca `DELETE` físico de registros de negocio (la base lo impide). **Búsqueda sin mayúsculas, espacios ni acentos** con `normalizar_texto()` y `normalizar_nombre()` (D-91). Clúster con `--data-checksums` (D-98).
+
+## 6. Autenticación y sesión (HT-04, pendiente)
+
+Decidido (D-16, D-17, D-88), sin construir todavía:
+- Cuentas propias; contraseñas con argon2id.
+- Sesión en servidor: cookie `httpOnly` y `secure`, sesión guardada en la tabla `sesion`, con una tarea que borra las expiradas.
+- Expira a los 60 minutos de inactividad; bloqueo de 15 minutos tras 5 intentos fallidos; mensaje genérico en los errores de acceso.
+- El inicio de sesión usa el rol `rol_login` (solo lee al usuario que se autentica y actualiza sus intentos).
+- El primer administrador sale de la semilla sin contraseña válida; un script de recuperación define la contraseña (HT-18).
+- No se guardan credenciales de los servicios inventariados.
+
+## 7. Permisos: doble validación (D-97)
+
+1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
+2. **PostgreSQL:** roles `rol_login`, `rol_programador`, `rol_dba` y `rol_administrador`, permisos por columna y RLS. Si NestJS olvidara una comprobación, la base rechaza igual.
+
+Entrar por URL a algo no permitido devuelve rechazo, no datos. Cada historia exige al menos una prueba de rechazo (`HISTORIAS-DE-USUARIO.md`, definición de terminado); las utilidades están en `apps/api/test/utils/db.ts`.
+
+## 8. Despliegue y ambientes
+
+Docker Compose con cinco servicios:
+
+| Servicio | Qué hace |
+|---|---|
+| `db` | PostgreSQL 16 con checksums de datos y volumen `postgres-data` |
+| `db-init` | Tarea de una sola vez: crea la base con `db/00` a `db/04` si no existe; si existe, no la toca |
+| `api` | NestJS compilado, con usuario sin privilegios; healthcheck en `/api/health` |
+| `web` | SvelteKit compilado (`node build`) |
+| `proxy` | nginx: HTTPS, `/` a la web y `/api` a la API, redirección de HTTP a HTTPS |
+
+| | Desarrollo (`docker compose up -d --build`) | Producción (`pnpm docker:prod`) |
+|---|---|---|
+| Puertos | `127.0.0.1:9443` (HTTPS) y `9080` (HTTP); base en `127.0.0.1:5440` | 443 y 80; la base no se publica |
+| Certificado | Autoridad local generada por el servicio `dev-certificate` (`.docker-data/certificates/`) | El certificado interno de la institución en `certificates/` (D-88); se consigue antes de H9 |
+| Reinicio | No | `unless-stopped` |
+
+Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben contraseñas). Las dos URL de conexión del `.env` sirven para trabajar desde el equipo (`pnpm db:create`, `pnpm test`, `prisma db pull`) contra la base de Compose. El detalle de uso está en el `README.md`.
+
+## 9. Operación
+
+- **Alta disponibilidad: sin diseñar por ahora.** El usuario no está seguro de si hace falta; se revisa conforme avance el proyecto (**P-85**). Mientras tanto, el diseño es de un solo servidor con una instancia de cada servicio. Quedan por decidir el tiempo de caída tolerable, el horario de servicio y si habrá un segundo servidor.
+- **Respaldo y restauración:** pendiente, con su restauración de prueba (HT-09.2). Antes del primer despliegue debe existir.
+- **Cambios al esquema en producción:** ejecutor de migraciones pendiente (HT-28, D-100).
+- **Rendimiento esperado:** unos 30 usuarios concurrentes y consultas normales por debajo de 2 s; se mide en H9 (HT-26).
+- **Observabilidad:** registros en la salida estándar de cada contenedor; logs estructurados pendientes (HT-09.1).
+
+## 10. Estado de construcción (cierre de H0)
+
+| Tarea | Estado | Qué quedó |
+|---|---|---|
+| HT-01 | Hecha | Monorepo pnpm, lint, formato y `pnpm verify` |
+| HT-02 | Hecha | API con Prisma y `app_api`, variables validadas, `pnpm db:create` |
+| HT-22 | Hecha | Vitest, base de pruebas aislada, `db/05` en cada corrida, utilidades de rechazo por rol |
+| HT-13 | Hecha | Docker Compose, nginx con HTTPS, `/api/health`, web mínima |
+| HT-14 | Hecha | Este documento y `09-convenciones.md` |
+| HT-16.1 a HT-16.5, HT-05.1, HT-05.2 | Hechas | Esquema cargado en Prisma (32 modelos, 6 enums) con `pnpm db:pull`; prueba de sincronía con la base; las reglas de la base pasan `db/05` en cada corrida |
+| HT-05.3, HT-08 | Hechas | `TransactionService.run()` y su contexto validado; semillas de ejemplo (D-101); corrección de `registrar_historial()` y `siguiente_folio()` (D-102) |
+| HT-05.4 | Hecha | `historial.spec.ts`: crear, editar, eliminar y restaurar dejan una fila por campo con el usuario correcto; sin usuario se rechaza; el historial no se modifica desde la aplicación |
+| HT-27 | Hecha | Roles y RLS probados desde NestJS con la base real (`role-access.spec.ts`, `roles.spec.ts`, `programador-select.ts`, `sugerencias`); correcciones de D-103 (alta de solicitud con las columnas de Prisma y `validar_asignado()`) |
+| HT-06 | Hecha | `EliminacionLogicaService`, filtros de eliminados y errores de dominio de la base (`eliminacion-logica.spec.ts`, `database-error.spec.ts`); lo que falta de HU-15 (listar los dependientes en el diálogo) llega con H5 |
+| HT-17 en adelante | Pendiente | El resto de H1 |
+
+## 11. Cómo se mantiene este documento
+
+Se actualiza al cerrar cada hito y cuando una tarea cambie la estructura, la autenticación, el despliegue o un contrato de la API. Las piezas pendientes pasan a «existe» con la tarea que las construye. Si una decisión cambia, primero se registra en `decisiones.md` y aquí solo se cita su ID.

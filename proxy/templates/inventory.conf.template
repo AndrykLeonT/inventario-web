@@ -1,0 +1,45 @@
+# HTTPS proxy (HT-13): a single domain; / goes to SvelteKit and /api to NestJS (D-88).
+# Docker replaces ${...} with the environment variables at startup (nginx's own $variables are left alone).
+
+# Container names: resolved on every request so that restarting the API or the web does not leave the
+# proxy with a stale address.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server_tokens off;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    return 301 ${PUBLIC_ORIGIN}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /certificates/server.crt;
+    ssl_certificate_key /certificates/server.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:TLS:5m;
+    ssl_session_timeout 1h;
+
+    # Importing from Excel (HT-12) uploads files; the real limit is validated by the API.
+    client_max_body_size 10m;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host  $http_host;
+
+    location /api/ {
+        set $api_upstream http://api:3000;
+        proxy_pass $api_upstream;
+    }
+
+    location / {
+        set $web_upstream http://web:3000;
+        proxy_pass $web_upstream;
+    }
+}

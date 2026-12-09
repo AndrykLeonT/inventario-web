@@ -1,0 +1,20 @@
+# Production: `docker compose -f compose.yaml -f compose.prod.yaml up -d --build`
+# Standard ports, the database not published, and the institution's internal certificate in ./certificates/
+# (server.crt with the full chain and server.key; they are not committed to the repository, D-88).
+services:
+  db:
+    restart: unless-stopped
+
+  api:
+    restart: unless-stopped
+
+  web:
+    restart: unless-stopped
+
+  proxy:
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./certificates:/certificates:ro

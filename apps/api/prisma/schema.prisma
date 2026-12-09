@@ -1,0 +1,642 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  previewFeatures     = ["partialIndexes"]
+  importFileExtension = "js"
+  moduleFormat        = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model api {
+  servicio_id        Int         @id
+  estilo_id          Int?
+  version_api        String?     @db.VarChar(30)
+  despliegue_id      Int?
+  lenguaje_framework String?     @db.VarChar(100)
+  version_lenguaje   String?     @db.VarChar(30)
+  repositorio        String?     @db.VarChar(200)
+  propietario        String?     @db.VarChar(150)
+  despliegue         despliegue? @relation(fields: [despliegue_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  estilo_api         estilo_api? @relation(fields: [estilo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servicio           servicio    @relation(fields: [servicio_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model aplicacion {
+  servicio_id        Int              @id
+  tipo_componente_id Int?
+  arquitectura_id    Int?
+  despliegue_id      Int?
+  lenguaje_framework String?          @db.VarChar(100)
+  version_lenguaje   String?          @db.VarChar(30)
+  repositorio        String?          @db.VarChar(200)
+  es_propia          Boolean?
+  propietario        String?          @db.VarChar(150)
+  host_fqdn          String?          @db.VarChar(255)
+  arquitectura       arquitectura?    @relation(fields: [arquitectura_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  despliegue         despliegue?      @relation(fields: [despliegue_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servicio           servicio         @relation(fields: [servicio_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tipo_componente    tipo_componente? @relation(fields: [tipo_componente_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model area {
+  id             Int         @id @default(autoincrement())
+  dependencia_id Int
+  nombre         String      @db.VarChar(150)
+  activo         Boolean     @default(true)
+  dependencia    dependencia @relation(fields: [dependencia_id], references: [id], onUpdate: NoAction)
+  proyecto       proyecto[]
+  solicitud      solicitud[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model arquitectura {
+  id         Int          @id @default(autoincrement())
+  nombre     String       @db.VarChar(150)
+  activo     Boolean      @default(true)
+  aplicacion aplicacion[]
+}
+
+model base_datos {
+  servicio_id         Int                   @id
+  motor               String?               @db.VarChar(50)
+  version             String?               @db.VarChar(30)
+  en_contenedor       Boolean?
+  ruta_servidor       String?               @db.VarChar(255)
+  estado_respaldo_id  Int?
+  puerto              String?               @db.VarChar(20)
+  usuario_bd          String?               @db.VarChar(100)
+  estado_respaldo     estado_respaldo?      @relation(fields: [estado_respaldo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servicio            servicio              @relation(fields: [servicio_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  respaldo_base_datos respaldo_base_datos[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model criticidad {
+  id       Int        @id @default(autoincrement())
+  nombre   String     @db.VarChar(150)
+  activo   Boolean    @default(true)
+  servicio servicio[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model dependencia {
+  id        Int         @id @default(autoincrement())
+  nombre    String      @db.VarChar(150)
+  activo    Boolean     @default(true)
+  area      area[]
+  proyecto  proyecto[]
+  solicitud solicitud[]
+  usuario   usuario[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model despliegue {
+  id         Int          @id @default(autoincrement())
+  nombre     String       @db.VarChar(150)
+  activo     Boolean      @default(true)
+  api        api[]
+  aplicacion aplicacion[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model elemento_solicitado {
+  id                Int           @id @default(autoincrement())
+  solicitud_id      Int
+  tipo              tipo_servicio
+  nombre            String        @db.VarChar(150)
+  datos_solicitados Json?
+  fecha_vencimiento DateTime?     @db.Date
+  servicio_id       Int?          @unique
+  retirado_en       DateTime?     @db.Timestamptz(6)
+  servicio          servicio?     @relation(fields: [servicio_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  solicitud         solicitud     @relation(fields: [solicitud_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([solicitud_id], map: "ix_elemento_solicitud")
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model estado_respaldo {
+  id         Int          @id @default(autoincrement())
+  nombre     String       @db.VarChar(150)
+  activo     Boolean      @default(true)
+  base_datos base_datos[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model estilo_api {
+  id     Int     @id @default(autoincrement())
+  nombre String  @db.VarChar(150)
+  activo Boolean @default(true)
+  api    api[]
+}
+
+model folio_contador {
+  anio   Int @id
+  ultimo Int
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model forti {
+  id     Int     @id @default(autoincrement())
+  nombre String  @db.VarChar(150)
+  activo Boolean @default(true)
+  red    red[]
+  vlan   vlan[]
+}
+
+model historial_cambios {
+  id             BigInt           @id @default(autoincrement())
+  cambio_id      String           @db.Uuid
+  tabla          String           @db.VarChar(50)
+  registro_id    Int
+  accion         accion_historial
+  campo          String?          @db.VarChar(80)
+  valor_anterior String?
+  valor_nuevo    String?
+  usuario_id     Int
+  solicitud_id   Int?
+  nota           String?
+  fecha          DateTime         @default(now()) @db.Timestamptz(6)
+  solicitud      solicitud?       @relation(fields: [solicitud_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario        usuario          @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([cambio_id], map: "ix_historial_cambio")
+  @@index([tabla, registro_id, fecha], map: "ix_historial_registro")
+  @@index([solicitud_id], map: "ix_historial_solicitud_id", where: raw("(solicitud_id IS NOT NULL)"))
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model historial_solicitud {
+  id                                                        Int               @id @default(autoincrement())
+  solicitud_id                                              Int
+  evento                                                    evento_solicitud
+  estado_anterior                                           estado_solicitud?
+  estado_nuevo                                              estado_solicitud?
+  asignado_anterior_id                                      Int?
+  asignado_nuevo_id                                         Int?
+  motivo                                                    String?
+  detalle                                                   String?
+  usuario_id                                                Int
+  fecha                                                     DateTime          @default(now()) @db.Timestamptz(6)
+  usuario_historial_solicitud_asignado_anterior_idTousuario usuario?          @relation("historial_solicitud_asignado_anterior_idTousuario", fields: [asignado_anterior_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_historial_solicitud_asignado_nuevo_idTousuario    usuario?          @relation("historial_solicitud_asignado_nuevo_idTousuario", fields: [asignado_nuevo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  solicitud                                                 solicitud         @relation(fields: [solicitud_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_historial_solicitud_usuario_idTousuario           usuario           @relation("historial_solicitud_usuario_idTousuario", fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([solicitud_id, fecha], map: "ix_historial_solicitud")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model host_fisico {
+  id                                              Int                @id @default(autoincrement())
+  nombre                                          String             @db.VarChar(255)
+  descripcion                                     String?            @db.VarChar(255)
+  ip_id                                           Int?               @unique
+  ubicacion                                       String?            @db.VarChar(150)
+  estado                                          estado_registro    @default(activo)
+  notas                                           String?
+  creado_en                                       DateTime           @default(now()) @db.Timestamptz(6)
+  creado_por_id                                   Int                @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                  DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                              Int                @default(dbgenerated("usuario_actual()"))
+  eliminado_en                                    DateTime?          @db.Timestamptz(6)
+  eliminado_por_id                                Int?
+  usuario_host_fisico_actualizado_por_idTousuario usuario            @relation("host_fisico_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_host_fisico_creado_por_idTousuario      usuario            @relation("host_fisico_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_host_fisico_eliminado_por_idTousuario   usuario?           @relation("host_fisico_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ip                                              ip?                @relation(fields: [ip_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  servidor_virtual                                servidor_virtual[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ip {
+  id                                     Int                @id @default(autoincrement())
+  direccion                              String             @unique(map: "uq_ip_direccion", where: raw("(eliminado_en IS NULL)")) @db.VarChar(15)
+  vlan_id                                Int
+  nombre                                 String?            @db.VarChar(150)
+  tipo_asignacion_id                     Int
+  estado                                 estado_registro    @default(activo)
+  fecha_vencimiento                      DateTime?          @db.Date
+  notas                                  String?
+  creado_en                              DateTime           @default(now()) @db.Timestamptz(6)
+  creado_por_id                          Int                @default(dbgenerated("usuario_actual()"))
+  actualizado_en                         DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                     Int                @default(dbgenerated("usuario_actual()"))
+  eliminado_en                           DateTime?          @db.Timestamptz(6)
+  eliminado_por_id                       Int?
+  host_fisico                            host_fisico?
+  usuario_ip_actualizado_por_idTousuario usuario            @relation("ip_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_ip_creado_por_idTousuario      usuario            @relation("ip_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_ip_eliminado_por_idTousuario   usuario?           @relation("ip_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tipo_asignacion_ip                     tipo_asignacion_ip @relation(fields: [tipo_asignacion_id], references: [id], onUpdate: NoAction)
+  vlan                                   vlan               @relation(fields: [vlan_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  servidor_virtual                       servidor_virtual?
+
+  @@index([fecha_vencimiento], map: "ix_ip_vencimiento", where: raw("((eliminado_en IS NULL) AND (fecha_vencimiento IS NOT NULL))"))
+  @@index([vlan_id], map: "ix_ip_vlan")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model proyecto {
+  id                                                Int             @id @default(autoincrement())
+  nombre                                            String          @db.VarChar(150)
+  descripcion                                       String?
+  dependencia_id                                    Int
+  area_id                                           Int?
+  estado                                            estado_registro @default(activo)
+  solicitud_origen_id                               Int?
+  motivo_creacion                                   String?
+  fecha_vencimiento                                 DateTime?       @db.Date
+  notas                                             String?
+  creado_en                                         DateTime        @default(now()) @db.Timestamptz(6)
+  creado_por_id                                     Int             @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                    DateTime        @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                                Int             @default(dbgenerated("usuario_actual()"))
+  eliminado_en                                      DateTime?       @db.Timestamptz(6)
+  eliminado_por_id                                  Int?
+  solicitud_proyecto_solicitud_origen_idTosolicitud solicitud?      @relation("proyecto_solicitud_origen_idTosolicitud", fields: [solicitud_origen_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_proyecto_solicitud_origen")
+  usuario_proyecto_actualizado_por_idTousuario      usuario         @relation("proyecto_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  area                                              area?           @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  usuario_proyecto_creado_por_idTousuario           usuario         @relation("proyecto_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  dependencia                                       dependencia     @relation(fields: [dependencia_id], references: [id], onUpdate: NoAction)
+  usuario_proyecto_eliminado_por_idTousuario        usuario?        @relation("proyecto_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  servicio                                          servicio[]
+  solicitud_solicitud_proyecto_idToproyecto         solicitud[]     @relation("solicitud_proyecto_idToproyecto")
+
+  @@index([dependencia_id], map: "ix_proyecto_dependencia")
+  @@index([solicitud_origen_id], map: "ix_proyecto_solicitud_origen", where: raw("(solicitud_origen_id IS NOT NULL)"))
+  @@index([fecha_vencimiento], map: "ix_proyecto_vencimiento", where: raw("((eliminado_en IS NULL) AND (fecha_vencimiento IS NOT NULL))"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model red {
+  id                                      Int             @id @default(autoincrement())
+  nombre                                  String          @db.VarChar(150)
+  forti_id                                Int
+  descripcion                             String?         @db.VarChar(255)
+  segmento_cidr                           String?         @db.VarChar(18)
+  estado                                  estado_registro @default(activo)
+  notas                                   String?
+  creado_en                               DateTime        @default(now()) @db.Timestamptz(6)
+  creado_por_id                           Int             @default(dbgenerated("usuario_actual()"))
+  actualizado_en                          DateTime        @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                      Int             @default(dbgenerated("usuario_actual()"))
+  eliminado_en                            DateTime?       @db.Timestamptz(6)
+  eliminado_por_id                        Int?
+  usuario_red_actualizado_por_idTousuario usuario         @relation("red_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_red_creado_por_idTousuario      usuario         @relation("red_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_red_eliminado_por_idTousuario   usuario?        @relation("red_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  forti                                   forti           @relation(fields: [forti_id], references: [id], onUpdate: NoAction)
+  vlan                                    vlan[]
+
+  @@index([forti_id], map: "ix_red_forti")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model respaldo_base_datos {
+  id                                                      Int        @id @default(autoincrement())
+  base_datos_id                                           Int
+  nombre                                                  String?    @db.VarChar(150)
+  ubicacion                                               String?    @db.VarChar(255)
+  ruta                                                    String?    @db.VarChar(255)
+  frecuencia                                              String?    @db.VarChar(50)
+  notas                                                   String?
+  creado_en                                               DateTime   @default(now()) @db.Timestamptz(6)
+  creado_por_id                                           Int        @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                          DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                                      Int        @default(dbgenerated("usuario_actual()"))
+  eliminado_en                                            DateTime?  @db.Timestamptz(6)
+  eliminado_por_id                                        Int?
+  usuario_respaldo_base_datos_actualizado_por_idTousuario usuario    @relation("respaldo_base_datos_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  base_datos                                              base_datos @relation(fields: [base_datos_id], references: [servicio_id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_respaldo_base_datos_creado_por_idTousuario      usuario    @relation("respaldo_base_datos_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_respaldo_base_datos_eliminado_por_idTousuario   usuario?   @relation("respaldo_base_datos_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([base_datos_id], map: "ix_respaldo_base_datos")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model servicio {
+  id                                                       Int                  @id @default(autoincrement())
+  tipo                                                     tipo_servicio
+  nombre                                                   String               @db.VarChar(150)
+  proyecto_id                                              Int
+  criticidad_id                                            Int?
+  servidor_virtual_id                                      Int?
+  estado                                                   estado_registro      @default(activo)
+  motivo_creacion                                          String?
+  fecha_vencimiento                                        DateTime?            @db.Date
+  notas                                                    String?
+  creado_en                                                DateTime             @default(now()) @db.Timestamptz(6)
+  creado_por_id                                            Int                  @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                           DateTime             @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                                       Int                  @default(dbgenerated("usuario_actual()"))
+  eliminado_en                                             DateTime?            @db.Timestamptz(6)
+  eliminado_por_id                                         Int?
+  api                                                      api?
+  aplicacion                                               aplicacion?
+  base_datos                                               base_datos?
+  elemento_solicitado                                      elemento_solicitado?
+  usuario_servicio_actualizado_por_idTousuario             usuario              @relation("servicio_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_servicio_creado_por_idTousuario                  usuario              @relation("servicio_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  criticidad                                               criticidad?          @relation(fields: [criticidad_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  usuario_servicio_eliminado_por_idTousuario               usuario?             @relation("servicio_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  proyecto                                                 proyecto             @relation(fields: [proyecto_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  servidor_virtual                                         servidor_virtual?    @relation(fields: [servidor_virtual_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  servicio_relacion_servicio_relacion_destino_idToservicio servicio_relacion[]  @relation("servicio_relacion_destino_idToservicio")
+  servicio_relacion_servicio_relacion_origen_idToservicio  servicio_relacion[]  @relation("servicio_relacion_origen_idToservicio")
+
+  @@index([proyecto_id], map: "ix_servicio_proyecto")
+  @@index([servidor_virtual_id], map: "ix_servicio_servidor", where: raw("(servidor_virtual_id IS NOT NULL)"))
+  @@index([fecha_vencimiento], map: "ix_servicio_vencimiento", where: raw("((eliminado_en IS NULL) AND (fecha_vencimiento IS NOT NULL))"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model servicio_relacion {
+  id                                              Int      @id @default(autoincrement())
+  origen_id                                       Int
+  destino_id                                      Int
+  servicio_servicio_relacion_destino_idToservicio servicio @relation("servicio_relacion_destino_idToservicio", fields: [destino_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  servicio_servicio_relacion_origen_idToservicio  servicio @relation("servicio_relacion_origen_idToservicio", fields: [origen_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([origen_id, destino_id], map: "uq_servicio_relacion")
+  @@index([destino_id], map: "ix_servicio_relacion_destino")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model servidor_virtual {
+  id                                                   Int                @id @default(autoincrement())
+  nombre                                               String             @db.VarChar(150)
+  cpu                                                  Int?
+  memoria_gb                                           Decimal?           @db.Decimal(8, 2)
+  num_discos                                           Int?
+  espacio_disco_gb                                     Decimal?           @db.Decimal(10, 2)
+  sistema_operativo_id                                 Int?
+  version_docker_id                                    Int?
+  version_compose_id                                   Int?
+  host_fisico_id                                       Int
+  ip_id                                                Int?               @unique
+  migrar_nube                                          Boolean            @default(false)
+  convertir_contenedor                                 Boolean            @default(false)
+  estado                                               estado_registro    @default(activo)
+  fecha_vencimiento                                    DateTime?          @db.Date
+  notas                                                String?
+  creado_en                                            DateTime           @default(now()) @db.Timestamptz(6)
+  creado_por_id                                        Int                @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                       DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                                   Int                @default(dbgenerated("usuario_actual()"))
+  eliminado_en                                         DateTime?          @db.Timestamptz(6)
+  eliminado_por_id                                     Int?
+  servicio                                             servicio[]
+  usuario_servidor_virtual_actualizado_por_idTousuario usuario            @relation("servidor_virtual_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_servidor_virtual_creado_por_idTousuario      usuario            @relation("servidor_virtual_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_servidor_virtual_eliminado_por_idTousuario   usuario?           @relation("servidor_virtual_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  host_fisico                                          host_fisico        @relation(fields: [host_fisico_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ip                                                   ip?                @relation(fields: [ip_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sistema_operativo                                    sistema_operativo? @relation(fields: [sistema_operativo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  version_compose                                      version_compose?   @relation(fields: [version_compose_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  version_docker                                       version_docker?    @relation(fields: [version_docker_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([host_fisico_id], map: "ix_servidor_virtual_host")
+  @@index([fecha_vencimiento], map: "ix_servidor_virtual_vencimiento", where: raw("((eliminado_en IS NULL) AND (fecha_vencimiento IS NOT NULL))"))
+}
+
+model sesion {
+  id                  String   @id
+  usuario_id          Int
+  creada_en           DateTime @default(now()) @db.Timestamptz(6)
+  ultima_actividad_en DateTime @default(now()) @db.Timestamptz(6)
+  expira_en           DateTime @db.Timestamptz(6)
+  usuario             usuario  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([usuario_id], map: "ix_sesion_usuario")
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model sistema_operativo {
+  id               Int                @id @default(autoincrement())
+  nombre           String             @db.VarChar(150)
+  activo           Boolean            @default(true)
+  servidor_virtual servidor_virtual[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model solicitud {
+  id                                               Int                   @id @default(autoincrement())
+  folio                                            String                @unique(map: "uq_solicitud_folio") @default(dbgenerated("siguiente_folio()")) @db.VarChar(20)
+  num_oficio                                       String                @db.VarChar(50)
+  fecha_oficio                                     DateTime?             @db.Date
+  proyecto_id                                      Int?
+  proyecto_nuevo_nombre                            String?               @db.VarChar(150)
+  dependencia_id                                   Int?
+  dependencia_texto                                String?               @db.VarChar(150)
+  area_id                                          Int?
+  area_texto                                       String?               @db.VarChar(150)
+  responsable                                      String                @db.VarChar(150)
+  comentarios_adicionales                          String?
+  notas                                            String?
+  estado                                           estado_solicitud      @default(solicitado)
+  asignado_a_id                                    Int?
+  cerrada_en                                       DateTime?             @db.Timestamptz(6)
+  version                                          Int                   @default(1)
+  creado_en                                        DateTime              @default(now()) @db.Timestamptz(6)
+  creado_por_id                                    Int                   @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                   DateTime              @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                               Int                   @default(dbgenerated("usuario_actual()"))
+  elemento_solicitado                              elemento_solicitado[]
+  historial_cambios                                historial_cambios[]
+  historial_solicitud                              historial_solicitud[]
+  proyecto_proyecto_solicitud_origen_idTosolicitud proyecto[]            @relation("proyecto_solicitud_origen_idTosolicitud")
+  usuario_solicitud_actualizado_por_idTousuario    usuario               @relation("solicitud_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  area                                             area?                 @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  usuario_solicitud_asignado_a_idTousuario         usuario?              @relation("solicitud_asignado_a_idTousuario", fields: [asignado_a_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_solicitud_creado_por_idTousuario         usuario               @relation("solicitud_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  dependencia                                      dependencia?          @relation(fields: [dependencia_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  proyecto_solicitud_proyecto_idToproyecto         proyecto?             @relation("solicitud_proyecto_idToproyecto", fields: [proyecto_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([asignado_a_id, estado], map: "ix_solicitud_asignado", where: raw("(asignado_a_id IS NOT NULL)"))
+  @@index([creado_por_id], map: "ix_solicitud_creador")
+  @@index([estado], map: "ix_solicitud_estado")
+  @@index([proyecto_id], map: "ix_solicitud_proyecto", where: raw("(proyecto_id IS NOT NULL)"))
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model tipo_asignacion_ip {
+  id     Int     @id @default(autoincrement())
+  nombre String  @db.VarChar(150)
+  activo Boolean @default(true)
+  ip     ip[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model tipo_componente {
+  id         Int          @id @default(autoincrement())
+  nombre     String       @db.VarChar(150)
+  activo     Boolean      @default(true)
+  aplicacion aplicacion[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model usuario {
+  id                                                                    Int                   @id @default(autoincrement())
+  nombre_completo                                                       String                @db.VarChar(150)
+  usuario                                                               String                @db.VarChar(50)
+  contrasena_hash                                                       String
+  rol                                                                   rol_usuario
+  activo                                                                Boolean               @default(true)
+  debe_cambiar_contrasena                                               Boolean               @default(true)
+  intentos_fallidos                                                     Int                   @default(0)
+  bloqueado_hasta                                                       DateTime?             @db.Timestamptz(6)
+  ultimo_acceso_en                                                      DateTime?             @db.Timestamptz(6)
+  dependencia_id                                                        Int?
+  creado_en                                                             DateTime              @default(now()) @db.Timestamptz(6)
+  creado_por_id                                                         Int                   @default(dbgenerated("usuario_actual()"))
+  actualizado_en                                                        DateTime              @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                                                    Int                   @default(dbgenerated("usuario_actual()"))
+  historial_cambios                                                     historial_cambios[]
+  historial_solicitud_historial_solicitud_asignado_anterior_idTousuario historial_solicitud[] @relation("historial_solicitud_asignado_anterior_idTousuario")
+  historial_solicitud_historial_solicitud_asignado_nuevo_idTousuario    historial_solicitud[] @relation("historial_solicitud_asignado_nuevo_idTousuario")
+  historial_solicitud_historial_solicitud_usuario_idTousuario           historial_solicitud[] @relation("historial_solicitud_usuario_idTousuario")
+  host_fisico_host_fisico_actualizado_por_idTousuario                   host_fisico[]         @relation("host_fisico_actualizado_por_idTousuario")
+  host_fisico_host_fisico_creado_por_idTousuario                        host_fisico[]         @relation("host_fisico_creado_por_idTousuario")
+  host_fisico_host_fisico_eliminado_por_idTousuario                     host_fisico[]         @relation("host_fisico_eliminado_por_idTousuario")
+  ip_ip_actualizado_por_idTousuario                                     ip[]                  @relation("ip_actualizado_por_idTousuario")
+  ip_ip_creado_por_idTousuario                                          ip[]                  @relation("ip_creado_por_idTousuario")
+  ip_ip_eliminado_por_idTousuario                                       ip[]                  @relation("ip_eliminado_por_idTousuario")
+  proyecto_proyecto_actualizado_por_idTousuario                         proyecto[]            @relation("proyecto_actualizado_por_idTousuario")
+  proyecto_proyecto_creado_por_idTousuario                              proyecto[]            @relation("proyecto_creado_por_idTousuario")
+  proyecto_proyecto_eliminado_por_idTousuario                           proyecto[]            @relation("proyecto_eliminado_por_idTousuario")
+  red_red_actualizado_por_idTousuario                                   red[]                 @relation("red_actualizado_por_idTousuario")
+  red_red_creado_por_idTousuario                                        red[]                 @relation("red_creado_por_idTousuario")
+  red_red_eliminado_por_idTousuario                                     red[]                 @relation("red_eliminado_por_idTousuario")
+  respaldo_base_datos_respaldo_base_datos_actualizado_por_idTousuario   respaldo_base_datos[] @relation("respaldo_base_datos_actualizado_por_idTousuario")
+  respaldo_base_datos_respaldo_base_datos_creado_por_idTousuario        respaldo_base_datos[] @relation("respaldo_base_datos_creado_por_idTousuario")
+  respaldo_base_datos_respaldo_base_datos_eliminado_por_idTousuario     respaldo_base_datos[] @relation("respaldo_base_datos_eliminado_por_idTousuario")
+  servicio_servicio_actualizado_por_idTousuario                         servicio[]            @relation("servicio_actualizado_por_idTousuario")
+  servicio_servicio_creado_por_idTousuario                              servicio[]            @relation("servicio_creado_por_idTousuario")
+  servicio_servicio_eliminado_por_idTousuario                           servicio[]            @relation("servicio_eliminado_por_idTousuario")
+  servidor_virtual_servidor_virtual_actualizado_por_idTousuario         servidor_virtual[]    @relation("servidor_virtual_actualizado_por_idTousuario")
+  servidor_virtual_servidor_virtual_creado_por_idTousuario              servidor_virtual[]    @relation("servidor_virtual_creado_por_idTousuario")
+  servidor_virtual_servidor_virtual_eliminado_por_idTousuario           servidor_virtual[]    @relation("servidor_virtual_eliminado_por_idTousuario")
+  sesion                                                                sesion[]
+  solicitud_solicitud_actualizado_por_idTousuario                       solicitud[]           @relation("solicitud_actualizado_por_idTousuario")
+  solicitud_solicitud_asignado_a_idTousuario                            solicitud[]           @relation("solicitud_asignado_a_idTousuario")
+  solicitud_solicitud_creado_por_idTousuario                            solicitud[]           @relation("solicitud_creado_por_idTousuario")
+  usuario_usuario_actualizado_por_idTousuario                           usuario               @relation("usuario_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_usuario_usuario_actualizado_por_idTousuario                     usuario[]             @relation("usuario_actualizado_por_idTousuario")
+  usuario_usuario_creado_por_idTousuario                                usuario               @relation("usuario_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_usuario_usuario_creado_por_idTousuario                          usuario[]             @relation("usuario_creado_por_idTousuario")
+  dependencia                                                           dependencia?          @relation(fields: [dependencia_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vlan_vlan_actualizado_por_idTousuario                                 vlan[]                @relation("vlan_actualizado_por_idTousuario")
+  vlan_vlan_creado_por_idTousuario                                      vlan[]                @relation("vlan_creado_por_idTousuario")
+  vlan_vlan_eliminado_por_idTousuario                                   vlan[]                @relation("vlan_eliminado_por_idTousuario")
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model version_compose {
+  id               Int                @id @default(autoincrement())
+  nombre           String             @db.VarChar(150)
+  activo           Boolean            @default(true)
+  servidor_virtual servidor_virtual[]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model version_docker {
+  id               Int                @id @default(autoincrement())
+  nombre           String             @db.VarChar(150)
+  activo           Boolean            @default(true)
+  servidor_virtual servidor_virtual[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model vlan {
+  id                                       Int             @id @default(autoincrement())
+  nombre                                   String          @db.VarChar(150)
+  red_id                                   Int
+  forti_id                                 Int
+  descripcion                              String?         @db.VarChar(255)
+  segmento_cidr                            String?         @db.VarChar(18)
+  puerta_enlace                            String?         @db.VarChar(15)
+  estado                                   estado_registro @default(activo)
+  fecha_vencimiento                        DateTime?       @db.Date
+  notas                                    String?
+  creado_en                                DateTime        @default(now()) @db.Timestamptz(6)
+  creado_por_id                            Int             @default(dbgenerated("usuario_actual()"))
+  actualizado_en                           DateTime        @default(now()) @db.Timestamptz(6)
+  actualizado_por_id                       Int             @default(dbgenerated("usuario_actual()"))
+  eliminado_en                             DateTime?       @db.Timestamptz(6)
+  eliminado_por_id                         Int?
+  ip                                       ip[]
+  usuario_vlan_actualizado_por_idTousuario usuario         @relation("vlan_actualizado_por_idTousuario", fields: [actualizado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_vlan_creado_por_idTousuario      usuario         @relation("vlan_creado_por_idTousuario", fields: [creado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_vlan_eliminado_por_idTousuario   usuario?        @relation("vlan_eliminado_por_idTousuario", fields: [eliminado_por_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  forti                                    forti           @relation(fields: [forti_id], references: [id], onUpdate: NoAction)
+  red                                      red             @relation(fields: [red_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([forti_id], map: "ix_vlan_forti")
+  @@index([red_id], map: "ix_vlan_red")
+  @@index([fecha_vencimiento], map: "ix_vlan_vencimiento", where: raw("((eliminado_en IS NULL) AND (fecha_vencimiento IS NOT NULL))"))
+}
+
+enum accion_historial {
+  crear
+  editar
+  activar
+  inactivar
+  eliminar
+  restaurar
+  importar
+}
+
+enum estado_registro {
+  activo
+  inactivo
+}
+
+enum estado_solicitud {
+  solicitado
+  asignado
+  en_curso
+  pendiente
+  finalizado
+  cancelado
+}
+
+enum evento_solicitud {
+  creada
+  editada
+  asignada
+  reasignada
+  cambio_estado
+  reabierta
+  elemento_creado
+  cancelada
+}
+
+enum rol_usuario {
+  programador
+  trabajador
+  administrador
+}
+
+enum tipo_servicio {
+  aplicacion
+  api
+  base_datos
+}

@@ -9,9 +9,14 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "formato": "prettier --write .",
-    "formato:verificar": "prettier --check .",
-    "verificar": "pnpm lint && pnpm formato:verificar"
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "pnpm lint && pnpm format:check && pnpm test",
+    "db:create": "pnpm --filter @inventario/api db:create",
+    "test": "pnpm -r --if-present test",
+    "docker:dev": "docker compose up -d --build",
+    "docker:prod": "docker compose -f compose.yaml -f compose.prod.yaml up -d --build",
+    "db:pull": "pnpm --filter @inventario/api db:pull"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

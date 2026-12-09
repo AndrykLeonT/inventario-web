@@ -2,8 +2,8 @@ import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// Configuración única de lint para todo el monorepo (HT-01).
-// El soporte de Svelte se agrega en HT-03, cuando exista código en apps/web.
+// Single lint configuration for the whole monorepo (HT-01).
+// Svelte support is added in HT-03, when apps/web has real code.
 export default defineConfig(
   globalIgnores([
     '**/node_modules/',
@@ -13,6 +13,7 @@ export default defineConfig(
     '**/coverage/',
     'db/',
     'docs/',
+    'apps/api/src/generated/',
     '.claude/',
   ]),
   js.configs.recommended,

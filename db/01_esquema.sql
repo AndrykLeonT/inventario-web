@@ -270,8 +270,10 @@ CREATE TABLE folio_contador (
 
 -- Folio consecutivo por año, tomado dentro de la transacción de la solicitud (RF-SOL-13).
 -- Dos solicitudes simultáneas se serializan sobre la fila del año; si la transacción falla, el número no se pierde.
+-- SECURITY DEFINER: el programador crea la solicitud pero ningún rol puede escribir en folio_contador (D-97);
+-- solo esta función lo hace, con los permisos de su dueño (D-102).
 CREATE FUNCTION siguiente_folio() RETURNS varchar
-    LANGUAGE plpgsql
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
 DECLARE
     a integer := extract(year FROM (now() AT TIME ZONE 'America/Mazatlan'))::integer;

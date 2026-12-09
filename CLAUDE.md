@@ -7,7 +7,7 @@ Sitio web interno (intranet) para que el departamento de Base de Datos:
 
 ## Estado actual
 
-3 de diciembre de 2026. Las reglas de negocio, las historias, los atributos (v1.3) y el backlog están consolidados con D-87 (alcance, vínculo y permisos de las solicitudes) y D-88 (decisiones técnicas); D-89 y D-90 cerraron las últimas preguntas. La base de datos ya está definida en SQL (`db/00_crear_bd.sql` a `db/05_pruebas.sql`, probada en PostgreSQL 16) y sus decisiones son D-91 a D-98: sin `nombre_normalizado`, vencimiento por fecha, sin usuario «Sistema», sin `programador_id`, extensión obligatoria, reglas en la base, roles y RLS, y convenciones físicas. Las pantallas (módulos 0 a 7) están diseñadas en Claude Design y se agregan a `docs/diseno/`. El backlog y las historias de usuario están en la raíz del repositorio (`BACKLOG.md` y `HISTORIAS-DE-USUARIO.md`) y son la guía para programar. Hito H0 de `BACKLOG.md` en curso (repo, Docker, HTTPS, pruebas, arquitectura): HT-01 terminada (monorepo pnpm con lint, formato y `pnpm verificar`); siguiente, HT-02. Se programa con backend real por cortes verticales (pantalla + API + base de datos). `apps/api` y `apps/web` aún no tienen código de la aplicación. No hay preguntas abiertas.
+4 de diciembre de 2026. Las reglas de negocio, las historias, los atributos (v1.3) y el backlog están consolidados con D-87 (alcance, vínculo y permisos de las solicitudes) y D-88 (decisiones técnicas); D-89 y D-90 cerraron las últimas preguntas. La base de datos ya está definida en SQL (`db/00_crear_bd.sql` a `db/05_pruebas.sql`, probada en PostgreSQL 16) y sus decisiones son D-91 a D-98: sin `nombre_normalizado`, vencimiento por fecha, sin usuario «Sistema», sin `programador_id`, extensión obligatoria, reglas en la base, roles y RLS, y convenciones físicas. Las pantallas (módulos 0 a 7) están diseñadas en Claude Design y se agregan a `docs/diseno/`. El backlog y las historias de usuario están en la raíz del repositorio (`BACKLOG.md` y `HISTORIAS-DE-USUARIO.md`) y son la guía para programar. Hito H0 de `BACKLOG.md` terminado (repo, Docker, HTTPS, pruebas, arquitectura): HT-01 terminada (monorepo pnpm con lint, formato y `pnpm verify`); HT-02 terminada (API NestJS 12 con Prisma 7 conectada con `app_api`, `pnpm db:create` que aplica `db/00` a `db/04`, y la función `sugerencias_texto()` que faltaba en `db/02`); HT-22 terminada (Vitest en API y web, base aislada `inventario_pruebas` con `db/05` en cada corrida, utilidades de rechazo por rol y `pnpm verify` con pruebas); HT-13 terminada (Docker Compose con db, db-init, api, web y proxy nginx HTTPS; `/api/health`; web SvelteKit mínima con adapter-node); HT-14 terminada (`docs/07-arquitectura.md` y `docs/09-convenciones.md`); el código está en inglés (D-99) y el hito H0 está cerrado; hito H1 (esquema y auditoría) en curso: HT-16.1 a HT-16.5, HT-05.1 y HT-05.2 terminadas (esquema cargado en Prisma con `pnpm db:pull`, 32 modelos); HT-08 terminada (las semillas son datos de ejemplo; se vaciará la base al final, D-101); HT-05.3 terminada (`TransactionService.run()`, único acceso a la base; corrigió `registrar_historial()`, D-102); HT-05.4 terminada (`historial.spec.ts`: el historial desde NestJS con roles reales); HT-27 terminada (roles y RLS probados desde NestJS con la base real; D-103: alta de solicitud con las columnas que envía Prisma y `validar_asignado()` sin `SELECT *`); HT-06 terminada (`EliminacionLogicaService`, filtros `soloVigentes` y `filtroEliminados`, y errores de dominio de la base); HT-17 terminada (`ServicioService`: servicio y extensión en una transacción con el mismo `cambio_id`, relaciones y errores de dominio); siguiente, HT-19 y el resto de H1. `siguiente_folio()` también quedó `SECURITY DEFINER` (D-102, prueba T13). Se programa con backend real por cortes verticales (pantalla + API + base de datos). `apps/api` solo tiene el arranque, la conexión a la base y `/api/health`, y `apps/web` solo una página inicial (el layout llega en HT-03). Una pregunta abierta: P-85 (alta disponibilidad, se revisa conforme avance el proyecto).
 
 ## Stack
 
@@ -21,7 +21,7 @@ Sitio web interno (intranet) para que el departamento de Base de Datos:
 | Permisos | En NestJS y en la base de datos: roles de PostgreSQL, permisos por columna y RLS (D-97) |
 | Despliegue | Docker Compose con proxy HTTPS (`/` a SvelteKit, `/api` a NestJS) |
 
-Son dos aplicaciones (SvelteKit y NestJS) en un monorepo (`apps/web`, `apps/api`, `packages/compartido`). Motivos en `docs/decisiones.md` (D-88, D-97, D-98).
+Son dos aplicaciones (SvelteKit y NestJS) en un monorepo (`apps/web`, `apps/api`, `packages/shared`). Motivos en `docs/decisiones.md` (D-88, D-97, D-98).
 
 ## Roles (resumen)
 
@@ -61,6 +61,7 @@ La matriz completa está en `docs/reglas-de-negocio.md`.
 - Exportación a PDF y Excel; Importar desde Excel (DBA y administrador), cada tipo por separado. Sin notificaciones, adjuntos, prioridad ni fecha límite.
 - `snake_case` en tablas, columnas y valores de lista (D-82). Ids `integer` autoincrementales; `timestamptz`; IP y CIDR con `varchar` y `CHECK`.
 - Solo navegadores de escritorio (D-63). Interfaz y datos en español; zona horaria America/Mazatlan (D-90).
+- **Idioma del código (D-99):** las palabras **técnicas** van en **inglés** (verbos y tipos como `create`, `find`, `Controller`, `Service`, `Dto`; comentarios, logs, mensajes de la línea de comandos, variables de entorno, scripts de `package.json`, servicios de Compose, títulos de pruebas, `/api/health`) y el **vocabulario de dominio** en **español**, también en el código: tablas, columnas, roles y catálogos de la base de datos y los nombres de las entidades (dependencia, área, proyecto, servicio, aplicación, API, base de datos, solicitud, tarjeta, catálogo, IP, VLAN…). Se combinan: `ServicioController`, `CreateSolicitudDto`, `findServiciosByProyecto`, `/api/servicios`. Siguen en español la interfaz y los mensajes al usuario, los mensajes de los triggers, los `.md` y los commits. Las reglas están en `docs/09-convenciones.md`.
 
 ## Mapa de documentación
 
@@ -82,9 +83,10 @@ En `docs/`:
 
 - `reglas-de-negocio.md`: matriz rol × acción, cómo se aplican los permisos en la base, y el flujo de solicitudes (estados, transiciones, ediciones, creación de elementos, cancelación, vencimiento, visibilidad).
 - `12-atributos.md`: atributos por entidad (v1.3); de aquí salen los campos de formularios y tablas.
-- `decisiones.md`: decisiones D-01 a D-98 y sus motivos; sin preguntas abiertas.
+- `decisiones.md`: decisiones D-01 a D-103 y sus motivos; una pregunta abierta (P-85, alta disponibilidad).
 - `diseno/`: pantallas exportadas de Claude Design (ver `diseno/README.md`).
-- `07-arquitectura.md` y `09-convenciones.md`: aún no existen; se escriben en la tarea HT-14 del hito H0.
+- `07-arquitectura.md`: cómo está armado el sistema (carpetas, API, web, base de datos, autenticación, despliegue) y qué parte ya existe; se actualiza al cerrar cada hito.
+- `09-convenciones.md`: idioma y vocabulario de dominio en español (D-99), nombres, estilo, base de datos y cambios al esquema (D-100), API, errores, pruebas y Git.
 
 **Documentos de consulta que no están en el repositorio:** `02-requisitos`, `05-modelo-de-datos`, `10-fuentes-de-datos` (se agrega al llegar a H9) y `13-revision-pre-backlog`. `decisiones.md` y `12-atributos.md` los citan; el criterio vigente está en las historias, en `12-atributos.md` y en `db/`. Los códigos `RF-`/`RNF-` de las historias vienen de ese documento de requisitos y son solo referencia. Los planes anteriores (`08-plan-implementacion`, `11-historias-de-usuario`) fueron reemplazados y no se consultan.
 
@@ -113,7 +115,7 @@ Cambios al propio `CLAUDE.md` o a la documentación que el usuario pida de forma
 3. Una tarea a la vez, en cortes verticales: esquema y API, luego la pantalla, y al final la regla de permisos con su prueba de rechazo.
 4. Lee los criterios de aceptación de la historia antes de programarla; los campos salen de `docs/12-atributos.md` y los permisos y el flujo de `docs/reglas-de-negocio.md`.
 5. Las pantallas de `docs/diseno/` son la referencia visual, no la lógica. Si una pantalla contradice una decisión (ver la lista en `docs/diseno/README.md`), manda `decisiones.md`.
-6. Los cambios a la base de datos se hacen con SQL nuevo en `db/` (y se vuelve a correr `05_pruebas.sql`), seguido de `prisma db pull`; no se edita el esquema desde `schema.prisma`.
+6. Los cambios a la base de datos (D-100): **hasta el primer despliegue a producción (H9)** se edita el archivo correspondiente de `db/`, se recrea la base (`pnpm db:create --recreate`), se corre `db/05_pruebas.sql` (lo hace `pnpm verify`) y luego `prisma db pull`. **Desde el primer despliegue**, cada cambio es un archivo numerado en `db/migraciones/` con un ejecutor que anota cuáles ya se aplicaron (tarea pendiente en el backlog), seguido de `prisma db pull`. No se edita el esquema desde `schema.prisma`.
 7. No inventes campos de formularios ni de tablas: los define el usuario. Lo marcado *(propuesta)* en `docs/12-atributos.md` ya quedó confirmado (D-89); la marca solo indica su origen.
 8. Si algo contradice estos documentos, pregunta antes de cambiar el diseño y actualiza el documento correspondiente (y `docs/decisiones.md` si cambia una decisión).
 9. Menciona el ID de la tarea en cada commit.

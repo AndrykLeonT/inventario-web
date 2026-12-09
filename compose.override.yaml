@@ -1,0 +1,26 @@
+# Development (applied automatically by `docker compose up`): local certificate, high ports so they do not
+# clash with other services, and the database visible on 127.0.0.1 to work with `pnpm` from your machine.
+services:
+  db:
+    ports:
+      - '127.0.0.1:${DB_PORT:-5440}:5432'
+
+  dev-certificate:
+    image: alpine:3.21
+    environment:
+      DOMAIN: ${DOMAIN:-inventario.localhost}
+    volumes:
+      - ./proxy/generate-dev-certificate.sh:/generate.sh:ro
+      - ./.docker-data/certificates:/certificates
+    entrypoint: ['sh', '/generate.sh']
+    restart: 'no'
+
+  proxy:
+    ports:
+      - '127.0.0.1:${HTTPS_PORT:-9443}:443'
+      - '127.0.0.1:${HTTP_PORT:-9080}:80'
+    volumes:
+      - ./.docker-data/certificates:/certificates:ro
+    depends_on:
+      dev-certificate:
+        condition: service_completed_successfully

@@ -255,5 +255,146 @@ UPDATE dependencia SET activo = false WHERE id = pg_temp.id('dep');
 SELECT pg_temp.afirmar((SELECT activo FROM area WHERE id = pg_temp.id('area')) = false, 'T10: desactivar la dependencia desactiva sus áreas');
 SELECT pg_temp.debe_fallar(format('DELETE FROM dependencia WHERE id = %s', pg_temp.id('dep')), 'violates foreign key');
 
+-- ============================================================================
+-- T11. sugerencias_texto: lista blanca, normalización, eliminados, límite y permisos del programador
+-- ============================================================================
+WITH s AS (INSERT INTO servicio (tipo, nombre, proyecto_id) VALUES ('api', 'T11 API', pg_temp.id('proy2')) RETURNING id) INSERT INTO ids SELECT 't11_api', id FROM s;
+INSERT INTO api (servicio_id, lenguaje_framework) VALUES (pg_temp.id('t11_api'), 'Node.js');
+WITH s AS (INSERT INTO servicio (tipo, nombre, proyecto_id) VALUES ('aplicacion', 'T11 App', pg_temp.id('proy2')) RETURNING id) INSERT INTO ids SELECT 't11_app', id FROM s;
+INSERT INTO aplicacion (servicio_id, lenguaje_framework) VALUES (pg_temp.id('t11_app'), 'node.JS');
+WITH s AS (INSERT INTO servicio (tipo, nombre, proyecto_id) VALUES ('aplicacion', 'T11 Zig', pg_temp.id('proy2')) RETURNING id) INSERT INTO ids SELECT 't11_zig', id FROM s;
+INSERT INTO aplicacion (servicio_id, lenguaje_framework) VALUES (pg_temp.id('t11_zig'), 'Zig');
+UPDATE servicio SET eliminado_en = now() WHERE id = pg_temp.id('t11_zig');
+WITH s AS (INSERT INTO servicio (tipo, nombre, proyecto_id) VALUES ('base_datos', 'T11 BD', pg_temp.id('proy2')) RETURNING id) INSERT INTO ids SELECT 't11_bd', id FROM s;
+INSERT INTO base_datos (servicio_id, motor) VALUES (pg_temp.id('t11_bd'), 'Maríadb');
+
+SELECT pg_temp.afirmar((SELECT count(*) FROM sugerencias_texto('lenguaje_framework', ' NO de.JS ')) = 1, 'T11: ignora mayúsculas y espacios y no repite valores equivalentes');
+SELECT pg_temp.afirmar((SELECT count(*) FROM sugerencias_texto('lenguaje_framework', 'zig')) = 0, 'T11: no sugiere valores de servicios eliminados');
+SELECT pg_temp.afirmar((SELECT count(*) FROM sugerencias_texto('motor', 'maria')) = 1, 'T11: ignora acentos');
+SELECT pg_temp.afirmar((SELECT count(*) FROM sugerencias_texto('motor', 'node')) = 0, 'T11: el motor no mezcla valores de lenguaje_framework');
+SELECT pg_temp.afirmar((SELECT count(*) FROM sugerencias_texto('lenguaje_framework', '', 1)) = 1, 'T11: respeta el límite');
+SELECT pg_temp.afirmar((SELECT count(*) FROM sugerencias_texto('lenguaje_framework', '%')) = 0, 'T11: el comodín % se toma como texto');
+SELECT pg_temp.debe_fallar($$SELECT * FROM sugerencias_texto('contrasena_hash', 'x')$$, 'Campo no permitido');
+SELECT pg_temp.debe_fallar($$SELECT * FROM sugerencias_texto('nombre', 'x')$$, 'Campo no permitido');
+
+-- Como programador: obtiene las sugerencias, pero no puede leer las tablas de donde salen.
+DO $$
+DECLARE r text[];
+BEGIN
+    SET LOCAL ROLE rol_programador;
+    r := ARRAY(SELECT sugerencias_texto('lenguaje_framework', 'node'));
+    RESET ROLE;
+    PERFORM pg_temp.afirmar(cardinality(r) = 1, 'T11: el programador recibe sugerencias');
+END $$;
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT lenguaje_framework FROM aplicacion$$, 'permission denied');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT motor FROM base_datos$$, 'permission denied');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT * FROM sugerencias_texto('nombre', 'x')$$, 'Campo no permitido');
+-- Quien no es rol del departamento (app_api sin asumir un rol) tampoco puede llamarla.
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE app_api; SELECT * FROM sugerencias_texto('motor', 'x')$$, 'permission denied');
+
+-- ============================================================================
+-- T12. El historial se escribe con los roles reales (registrar_historial es SECURITY DEFINER)
+-- ============================================================================
+-- db/05 corre como superusuario y por eso no detectó que, sin SECURITY DEFINER, un rol sin INSERT sobre
+-- historial_cambios no podía escribir en ninguna tabla con historial.
+DO $$
+DECLARE r text; n integer; u integer;
+BEGIN
+    FOREACH r IN ARRAY ARRAY['rol_dba', 'rol_administrador'] LOOP
+        EXECUTE format('SET LOCAL ROLE %I', r);
+        PERFORM set_config('app.usuario_id', '1', true);
+        PERFORM set_config('app.nota', 'T12 ' || r, true);
+        INSERT INTO dependencia (nombre) VALUES ('T12 dependencia ' || r);
+        SELECT count(*), min(h.usuario_id) INTO n, u FROM historial_cambios h
+          JOIN dependencia d ON d.id = h.registro_id
+         WHERE h.tabla = 'dependencia' AND d.nombre = 'T12 dependencia ' || r
+           AND h.nota = 'T12 ' || r AND h.accion = 'crear';
+        RESET ROLE;
+        PERFORM pg_temp.afirmar(n = 1 AND u = 1,
+            'T12: ' || r || ' escribe en un catálogo y queda el historial con su usuario');
+    END LOOP;
+END $$;
+-- Sigue sin poder escribir directamente en la tabla, y sin usuario la escritura se rechaza.
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_administrador; INSERT INTO historial_cambios (cambio_id, tabla, registro_id, accion, usuario_id) VALUES (gen_random_uuid(), 'x', 1, 'crear', 1)$$, 'permission denied');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_administrador; SELECT set_config('app.usuario_id', '', true); INSERT INTO dependencia (nombre) VALUES ('T12 sin usuario')$$, 'usuario');
+
+-- ============================================================================
+-- T13. El folio se asigna con el rol real del programador (siguiente_folio es SECURITY DEFINER)
+-- ============================================================================
+-- Igual que T12: como superusuario el folio siempre funcionó, pero el programador no puede escribir en
+-- folio_contador y, sin SECURITY DEFINER, no podía crear ninguna solicitud.
+DO $$
+DECLARE f1 varchar; f2 varchar; n1 integer; n2 integer;
+BEGIN
+    SET LOCAL ROLE rol_programador;
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable)
+    VALUES ('T13-1', 'T13 proyecto uno', 'T13 dependencia', 'T13 responsable') RETURNING folio INTO f1;
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable)
+    VALUES ('T13-2', 'T13 proyecto dos', 'T13 dependencia', 'T13 responsable') RETURNING folio INTO f2;
+    RESET ROLE;
+    n1 := right(f1, 4)::integer;
+    n2 := right(f2, 4)::integer;
+    PERFORM pg_temp.afirmar(f1 ~ '^SOL-[0-9]{4}-[0-9]{4}$', 'T13: el programador recibe un folio con formato');
+    PERFORM pg_temp.afirmar(n2 = n1 + 1, 'T13: los folios del programador son consecutivos');
+END $$;
+-- Puede pedir el folio por la función, pero no tocar el contador directamente.
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT * FROM folio_contador$$, 'permission denied');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; UPDATE folio_contador SET ultimo = 0$$, 'permission denied');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_administrador; DELETE FROM folio_contador$$, 'permission denied');
+
+-- ============================================================================
+-- T14. Alta de solicitud con las columnas que envía Prisma (estado, version, creado_en, actualizado_en)
+-- ============================================================================
+-- El programador puede enviarlas (Prisma las incluye siempre) pero no gana nada: la versión empieza en 1, el
+-- estado solo puede ser 'solicitado' (RLS) y las fechas las fija el trigger de auditoría.
+DO $$
+DECLARE v integer; e estado_solicitud; c timestamptz;
+BEGIN
+    SET LOCAL ROLE rol_programador;
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable,
+                           estado, version, creado_en, actualizado_en)
+    VALUES ('T14-1', 'T14 proyecto', 'T14 dependencia', 'T14 responsable',
+            'solicitado', 99, '2000-01-01', '2000-01-01')
+    RETURNING version, estado, creado_en INTO v, e, c;
+    RESET ROLE;
+    PERFORM pg_temp.afirmar(v = 1, 'T14: la versión inicial es 1 aunque el cliente envíe otra');
+    PERFORM pg_temp.afirmar(e = 'solicitado', 'T14: el estado inicial es solicitado');
+    PERFORM pg_temp.afirmar(c > now() - interval '1 day', 'T14: creado_en lo fija la base, no el cliente');
+END $$;
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT set_config('app.usuario_id', '1', true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable, estado)
+    VALUES ('T14-2', 'T14 proyecto', 'T14 dependencia', 'T14 responsable', 'finalizado')$$, 'row-level security');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT set_config('app.usuario_id', '1', true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable, cerrada_en)
+    VALUES ('T14-3', 'T14 proyecto', 'T14 dependencia', 'T14 responsable', now())$$, 'permission denied');
+
+-- ============================================================================
+-- T15. Asignar una solicitud con los roles reales (validar_asignado no puede leer contrasena_hash)
+-- ============================================================================
+-- Como superusuario siempre funcionó, pero el trigger corre con los permisos de quien asigna y, con SELECT *,
+-- el administrador chocaba con la columna contrasena_hash, que ningún rol puede leer.
+DO $$
+DECLARE s integer; d integer; a integer; e estado_solicitud;
+BEGIN
+    INSERT INTO usuario (nombre_completo, usuario, contrasena_hash, rol)
+    VALUES ('T15 DBA', 't15_dba', 'hash-de-prueba', 'trabajador') RETURNING id INTO d;
+    SET LOCAL ROLE rol_programador;
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable)
+    VALUES ('T15-1', 'T15 proyecto', 'T15 dependencia', 'T15 responsable') RETURNING id INTO s;
+    RESET ROLE;
+    SET LOCAL ROLE rol_administrador;
+    UPDATE solicitud SET asignado_a_id = d, estado = 'asignado' WHERE id = s;
+    RESET ROLE;
+    SELECT asignado_a_id, estado INTO a, e FROM solicitud WHERE id = s;
+    PERFORM pg_temp.afirmar(a = d AND e = 'asignado', 'T15: el administrador asigna con su rol real');
+END $$;
+-- La validación sigue funcionando con el rol real: no se asigna a un programador.
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_administrador;
+    UPDATE solicitud SET asignado_a_id = %s, estado = 'asignado' WHERE num_oficio = 'T14-1'$$, pg_temp.id('prog')),
+    'usuario activo del departamento');
+
 ROLLBACK;
 \echo 'TODAS LAS PRUEBAS PASARON'

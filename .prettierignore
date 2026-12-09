@@ -1,13 +1,16 @@
-# Documentación y diseño: no se reformatean automáticamente
+# Documentation and design: not reformatted automatically
 *.md
 docs/
 db/
 .claude/
 
-# Generados
+# Generated
 pnpm-lock.yaml
 node_modules/
 dist/
 build/
 .svelte-kit/
 coverage/
+
+# Generated Prisma client
+apps/api/src/generated/

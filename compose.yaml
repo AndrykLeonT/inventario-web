@@ -1,0 +1,90 @@
+# Docker Compose (HT-13). Common base; the settings of each environment are in:
+#   compose.override.yaml  development (applied automatically by `docker compose up`)
+#   compose.prod.yaml      production (`docker compose -f compose.yaml -f compose.prod.yaml up -d`)
+# The variables come from the .env at the repository root (see .env.example).
+name: inventario
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env}
+      # Data checksums: they can only be enabled when the cluster is created (D-98).
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot task: creates the database with db/00 to db/04 if it does not exist (if it does, it leaves it alone).
+  db-init:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ['node', 'scripts/create-db.ts', '--if-missing']
+    environment:
+      DB_ADMIN_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      DATABASE_URL: postgresql://app_api:${APP_API_PASSWORD:?Set APP_API_PASSWORD in the .env}@db:5432/inventario
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      # The application only uses app_api, with no privileges of its own (D-97); never the superuser.
+      DATABASE_URL: postgresql://app_api:${APP_API_PASSWORD}@db:5432/inventario
+      API_PORT: '3000'
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      # SvelteKit uses ORIGIN to check that forms come from this site.
+      ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in the .env}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  proxy:
+    image: nginx:1.27-alpine
+    environment:
+      DOMAIN: ${DOMAIN:-inventario.localhost}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN}
+    volumes:
+      - ./proxy/templates:/etc/nginx/templates:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

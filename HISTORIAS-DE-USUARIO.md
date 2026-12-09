@@ -17,7 +17,7 @@ Los códigos `RF-`/`RNF-` de las líneas «Cubre» vienen de un documento de req
 - Se respeta la eliminación lógica (nada se borra físicamente).
 - Los cambios al esquema van en SQL nuevo en `db/`; se vuelve a correr `db/05_pruebas.sql` completo y luego `prisma db pull` (D-98). No se usa `prisma migrate dev`.
 - Textos de la interfaz en español; mensajes de error claros; confirmación antes de eliminar o cancelar y aviso breve tras guardar.
-- `pnpm verificar` (lint y pruebas) pasa.
+- `pnpm verify` (lint y pruebas) pasa.
 - Si la historia cambia una decisión, se actualiza `docs/decisiones.md`.
 - Se marca la tarea en `BACKLOG.md`.
 
@@ -548,9 +548,9 @@ Prior. M · Tam. — · Hito posterior (después de H7) · Cubre: RF-GES-12
 
 | ID | Tarea | Hito | Tam. | Relacionada con |
 |---|---|---|---|---|
-| HT-01 | Crear el monorepo (pnpm: `apps/web`, `apps/api`, `packages/compartido`), lint, formato y scripts. | H0 | S | D-18, D-88, RNF-OPE-01 |
+| HT-01 | Crear el monorepo (pnpm: `apps/web`, `apps/api`, `packages/shared`), lint, formato y scripts. | H0 | S | D-18, D-88, RNF-OPE-01 |
 | HT-02 | Backend NestJS + Prisma + PostgreSQL: conexión con la cuenta `app_api` (sin permisos propios, D-97), variables de entorno y script que aplica `db/00` a `db/04`. El esquema entra en HT-16.1. | H0 | S | D-01, D-12, D-13, D-97, D-98, RNF-OPE-02 |
-| HT-22 | **Infraestructura de pruebas:** runner de pruebas en API y web, base de datos de pruebas aislada, utilidades para probar el rechazo por rol y un script único `pnpm verificar` (lint y pruebas). Hace posible la definición de terminado. | H0 | M | Definición de terminado, RNF-SEG-02 |
+| HT-22 | **Infraestructura de pruebas:** runner de pruebas en API y web, base de datos de pruebas aislada, utilidades para probar el rechazo por rol y un script único `pnpm verify` (lint y pruebas). Hace posible la definición de terminado. | H0 | M | Definición de terminado, RNF-SEG-02 |
 | HT-13 | Docker Compose (desarrollo y producción) y proxy con HTTPS: `/` a SvelteKit y `/api` a NestJS bajo un mismo dominio. | H0 | M | D-21, D-88, RNF-SEG-05, RNF-OPE-07 |
 | HT-14 | Escribir `docs/07-arquitectura.md` (estructura de carpetas, autenticación, despliegue) y `docs/09-convenciones.md`. Incluye dejar escrito que no se exige alta disponibilidad. | H0 | M | D-88, RNF-OPE-04 |
 | HT-16 | Esquema de la base: **el SQL ya está escrito en `db/`** (`snake_case`, triggers, índices parciales). Se carga, se lee con `prisma db pull` y se verifica con `db/05_pruebas.sql`. Cinco partes (ver `BACKLOG.md`). | H1 | L | D-82, D-83, D-84, D-89, D-91 a D-98, RNF-DAT-01, RNF-DAT-03 |
@@ -576,3 +576,4 @@ Prior. M · Tam. — · Hito posterior (después de H7) · Cubre: RF-GES-12
 | HT-09.2 | Respaldo periódico de la base del sistema (con una restauración de prueba) y despliegue en el servidor interno. | H9 | M | D-21, RNF-OPE-03 |
 | HT-26 | **Pruebas de rendimiento:** 30 usuarios concurrentes, consultas normales por debajo de 2 s, exportaciones de varios miles de registros y revisión de índices. | H9 | M | RNF-REN-01, RNF-REN-02, RNF-REN-03 |
 | HT-27 | **Roles de base de datos y RLS en NestJS:** conexión con `app_api` y rol asumido por petición (lecturas incluidas); inicio de sesión con `rol_login`; consultas del programador siempre con `select` de las columnas permitidas; `sugerencias_texto()` para sus datalists; pruebas de rechazo por rol contra la base real. | H1 | M | D-97, RNF-SEG-02 |
+| HT-28 | **Ejecutor de migraciones del esquema:** desde el primer despliegue a producción cada cambio es un archivo numerado en `db/migraciones/`; el ejecutor aplica en orden los que faltan y anota cada uno en una tabla de control. Antes del primer despliegue se edita `db/` y se recrea la base. | H9 | S | D-98, D-100 |

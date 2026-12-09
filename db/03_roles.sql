@@ -106,8 +106,10 @@ GRANT SELECT (id, folio, num_oficio, fecha_oficio, proyecto_id, proyecto_nuevo_n
               area_id, area_texto, responsable, comentarios_adicionales, estado, asignado_a_id, cerrada_en, version,
               creado_en, creado_por_id, actualizado_en, actualizado_por_id)
     ON solicitud TO rol_programador;
+-- estado, version, creado_en y actualizado_en: el cliente Prisma los envía siempre (son columnas con DEFAULT).
+-- No dan poder: RLS exige estado = 'solicitado', tg_solicitud_alta fija version = 1 y tg_a_auditoria las fechas.
 GRANT INSERT (num_oficio, fecha_oficio, proyecto_id, proyecto_nuevo_nombre, dependencia_id, dependencia_texto,
-              area_id, area_texto, responsable, comentarios_adicionales)
+              area_id, area_texto, responsable, comentarios_adicionales, estado, version, creado_en, actualizado_en)
     ON solicitud TO rol_programador;
 GRANT UPDATE (num_oficio, fecha_oficio, proyecto_id, proyecto_nuevo_nombre, dependencia_id, dependencia_texto,
               area_id, area_texto, responsable, comentarios_adicionales, estado)       -- estado: el trigger solo admite cancelar

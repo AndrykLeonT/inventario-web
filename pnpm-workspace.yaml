@@ -1,3 +1,9 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Install scripts allowed (pnpm blocks the rest): Prisma downloads the schema engine
+# that `prisma db pull` uses (HT-02).
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true

@@ -76,11 +76,13 @@ END $$;
 -- ============================================================================
 -- 2. HISTORIAL DE CAMBIOS (D-84): una fila por campo modificado
 -- ============================================================================
+-- SECURITY DEFINER: ningún rol tiene INSERT sobre historial_cambios (D-84, D-97); solo esta función lo escribe,
+-- con los permisos de su dueño. El usuario sigue saliendo de usuario_actual() (app.usuario_id), no del llamante.
 CREATE FUNCTION registrar_historial() RETURNS trigger
-    LANGUAGE plpgsql
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
 DECLARE
-    v_usuario   integer := usuario_actual();                                  -- rechaza si no hay usuario
+    v_usuario  integer := usuario_actual();                                  -- rechaza si no hay usuario
     v_cambio    uuid    := coalesce(nullif(current_setting('app.cambio_id', true), '')::uuid, gen_random_uuid());
     v_solicitud integer := nullif(current_setting('app.solicitud_id', true), '')::integer;
     v_nota      text    := nullif(current_setting('app.nota', true), '');
@@ -476,11 +478,13 @@ CREATE TRIGGER tg_desactivar_usuario BEFORE UPDATE OF activo ON usuario
 CREATE FUNCTION validar_asignado() RETURNS trigger
     LANGUAGE plpgsql
 AS $$
-DECLARE u usuario%ROWTYPE;
+DECLARE u_activo boolean; u_rol rol_usuario;
 BEGIN
     IF NEW.asignado_a_id IS NOT NULL AND (TG_OP = 'INSERT' OR NEW.asignado_a_id IS DISTINCT FROM OLD.asignado_a_id) THEN
-        SELECT * INTO u FROM usuario WHERE id = NEW.asignado_a_id;
-        IF NOT u.activo OR u.rol = 'programador' THEN
+        -- Solo las columnas que hacen falta: el trigger corre con los permisos de quien asigna (DBA o administrador),
+        -- que no pueden leer contrasena_hash; un SELECT * fallaría con "permission denied" (D-97).
+        SELECT activo, rol INTO u_activo, u_rol FROM usuario WHERE id = NEW.asignado_a_id;
+        IF NOT u_activo OR u_rol = 'programador' THEN
             RAISE EXCEPTION 'La solicitud solo se asigna a un usuario activo del departamento' USING ERRCODE = '23514';
         END IF;
     END IF;
@@ -542,6 +546,20 @@ END $$;
 CREATE TRIGGER tg_solicitud_actualizar BEFORE UPDATE ON solicitud
     FOR EACH ROW EXECUTE FUNCTION solicitud_antes_de_actualizar();
 
+-- Alta: la versión siempre empieza en 1. El cliente Prisma envía las columnas con DEFAULT (estado, version,
+-- creado_en, actualizado_en) y por eso rol_programador tiene INSERT sobre ellas (03_roles.sql); aquí se evita que
+-- elija la versión. creado_en y actualizado_en los fija tg_a_auditoria; el estado inicial lo exige la política
+-- RLS solicitud_prog_crear (solo 'solicitado', sin asignado) y cerrada_en no se puede insertar (D-96, D-97).
+CREATE FUNCTION solicitud_antes_de_insertar() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    NEW.version := 1;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER tg_solicitud_alta BEFORE INSERT ON solicitud
+    FOR EACH ROW EXECUTE FUNCTION solicitud_antes_de_insertar();
+
 -- Toda solicitud debe incluir al menos una tarjeta (se verifica al confirmar la transacción).
 CREATE FUNCTION exigir_tarjeta() RETURNS trigger
     LANGUAGE plpgsql
@@ -571,3 +589,46 @@ BEGIN
 END $$;
 CREATE TRIGGER tg_tarjeta_tipo BEFORE INSERT OR UPDATE OF servicio_id, tipo ON elemento_solicitado
     FOR EACH ROW EXECUTE FUNCTION validar_tarjeta_tipo();
+
+-- ============================================================================
+-- Sugerencias de los datalists para el programador (D-97, D-41)
+-- ============================================================================
+-- Valores ya registrados en lenguaje_framework (aplicación y API) o motor (base de datos), sin darle al
+-- programador permiso sobre esas tablas. Solo acepta esos dos campos; cualquier otro es un error, no un vacío.
+-- Excluye los servicios eliminados, busca sin mayúsculas, espacios ni acentos (strpos: sin comodines) y no
+-- repite valores que solo difieren en eso. El límite se acota a 1-50 para no extraer el inventario de una vez.
+-- Los permisos (REVOKE a PUBLIC y GRANT a los roles) están en 03_roles.sql.
+CREATE FUNCTION sugerencias_texto(campo text, busqueda text, limite integer DEFAULT 10)
+    RETURNS SETOF text
+    LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE
+    n integer := least(greatest(coalesce(limite, 10), 1), 50);
+    q text := normalizar_texto(coalesce(busqueda, ''));
+BEGIN
+    IF campo = 'lenguaje_framework' THEN
+        RETURN QUERY
+        SELECT d.v::text FROM (
+            SELECT DISTINCT ON (normalizar_texto(t.v)) t.v
+            FROM (
+                SELECT a.lenguaje_framework AS v FROM aplicacion a JOIN servicio s ON s.id = a.servicio_id
+                 WHERE s.eliminado_en IS NULL
+                UNION ALL
+                SELECT p.lenguaje_framework FROM api p JOIN servicio s ON s.id = p.servicio_id
+                 WHERE s.eliminado_en IS NULL
+            ) t
+            WHERE btrim(t.v) <> '' AND strpos(normalizar_texto(t.v), q) > 0
+            ORDER BY normalizar_texto(t.v), t.v
+        ) d ORDER BY d.v LIMIT n;
+    ELSIF campo = 'motor' THEN
+        RETURN QUERY
+        SELECT d.v::text FROM (
+            SELECT DISTINCT ON (normalizar_texto(b.motor)) b.motor AS v
+            FROM base_datos b JOIN servicio s ON s.id = b.servicio_id
+            WHERE s.eliminado_en IS NULL AND btrim(b.motor) <> '' AND strpos(normalizar_texto(b.motor), q) > 0
+            ORDER BY normalizar_texto(b.motor), b.motor
+        ) d ORDER BY d.v LIMIT n;
+    ELSE
+        RAISE EXCEPTION 'Campo no permitido para sugerencias: %', campo USING ERRCODE = '42501';
+    END IF;
+END $$;

@@ -1,0 +1,18 @@
+# What must not enter the Docker build context (HT-13)
+.git
+.github
+.claude
+.docker-data
+certificates
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/build
+**/.svelte-kit
+**/coverage
+apps/api/src/generated
+*.log
+docs
+*.md
