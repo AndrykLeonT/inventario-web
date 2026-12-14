@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Usuarios, formulario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1000px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#usuarios" style="color:#285A48;text-decoration:none">Usuarios</a> › <span style="color:#091413">{{ruta}}</span></nav>
+        <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">{{titulo}}</h1>
+        <form onsubmit="return false" style="width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 24px;align-items:start">
+            <div>
+              <label for="nombre" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Nombre completo <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+              <input id="nombre" type="text" value="{{nombre}}" placeholder="Nombre y apellidos" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+            </div>
+            <div>
+              <label for="usuario" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Usuario <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+              <input id="usuario" type="text" value="{{usuarioVal}}" placeholder="Ej. jperez" aria-invalid="{{usuarioInv}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:{{usuarioBg}};border:1px solid {{usuarioBd}}">
+              <sc-if value="{{usuarioErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top:4px;font-size:12px;color:#9B2C2C">Ese usuario ya existe.</div></sc-if>
+              <sc-if value="{{usuarioAyuda}}" hint-placeholder-val="{{false}}"><div style="margin-top:4px;font-size:12px;color:#55534F">Con este nombre inicia sesión. Después no se puede cambiar.</div></sc-if>
+            </div>
+            <div>
+              <label for="rol" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Rol <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+              <select id="rol" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                <sc-for list="{{roles}}" as="o" hint-placeholder-count="3"><option selected="{{o.sel}}">{{o.t}}</option></sc-for>
+              </select>
+              <div style="margin-top:4px;font-size:12px;color:#55534F">{{rolAyuda}}</div>
+            </div>
+            <sc-if value="{{esNuevo}}" hint-placeholder-val="{{true}}">
+              <div>
+                <label for="clave" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Contraseña inicial <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+                <div style="position:relative">
+                  <input id="clave" type="password" value="{{claveVal}}" placeholder="Define una contraseña" aria-invalid="{{claveInv}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 40px 0 12px;font:inherit;font-size:13px;color:#091413;background:{{claveBg}};border:1px solid {{claveBd}};border-radius:6px">
+                  <span aria-hidden="true" style="position:absolute;top:0;right:0;width:40px;height:36px;display:flex;align-items:center;justify-content:center;color:#55534F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></span>
+                </div>
+                <sc-if value="{{claveErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top:4px;font-size:12px;color:#9B2C2C">Debe tener al menos 10 caracteres, una letra y un número.</div></sc-if>
+                <sc-if value="{{claveAyuda}}" hint-placeholder-val="{{true}}"><div style="margin-top:4px;font-size:12px;color:#55534F">La persona podrá cambiarla desde Mi cuenta.</div></sc-if>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{esEditar}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:#F2F8F5;border:1px solid #CFE3D9;border-radius:6px">
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:12px;font-weight:600">Cuenta</span>
+                <span style="font-size:13px;color:#55534F">Estado: <span style="font-weight:600;color:#091413">Activo</span>. Si la persona olvidó su contraseña, define una temporal.</span>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Restablecer contraseña</button>
+                <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#9B2C2C;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Desactivar usuario</button>
+              </div>
+            </div>
+          </sc-if>
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px">
+            <button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Cancelar</button>
+            <button type="submit" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer">{{btnGuardar}}</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["nuevo","nuevo-error","editar"],"default":"nuevo"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'nuevo';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => [
+      { title: 'Solicitudes', items: mk(rol === 'admin' ? ['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'] : ['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) },
+      { title: 'Inventario', items: mk(inv, act) },
+      { title: 'Administración', items: mk(rol === 'admin' ? ['Catálogos', 'Usuarios', 'Importar'] : ['Catálogos', 'Importar'], act) }
+    ];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const P = (xs) => xs.map((label) => { const a = label === '1'; return { label, actual: a ? 'page' : 'false', color: a ? '#FFFFFF' : (label === '‹' || label === '›' ? '#8A8884' : '#285A48'), fondo: a ? '#285A48' : '#FFFFFF', borde: a ? '#285A48' : '#CFE3D9' }; });
+    const TAM = ['12', '25', '50', '100', 'Todos'].map((label) => ({ label, sel: label === '12' }));
+    const AYU = { 'Programador': 'Crea solicitudes y consulta las suyas. No ve el inventario.', 'DBA': 'Atiende solicitudes y mantiene el inventario y los catálogos.', 'Administrador': 'Hace todo lo del DBA, asigna solicitudes y gestiona usuarios.' };
+    const ed = v === 'editar';
+    const er = v === 'nuevo-error';
+    const rol = ed ? 'DBA' : 'Programador';
+    const q = quien('admin');
+    return {
+      usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: menu('admin', 'Usuarios'),
+      ruta: ed ? 'Editar usuario' : 'Nuevo usuario', titulo: ed ? 'Editar usuario' : 'Nuevo usuario', btnGuardar: ed ? 'Guardar cambios' : 'Crear usuario',
+      nombre: ed ? 'Luis Mendoza' : (er ? 'Luis Mendoza Ortega' : ''),
+      usuarioVal: ed ? 'lmendoza' : (er ? 'lmendoza' : ''), usuarioErr: er, usuarioAyuda: !ed && !er, usuarioInv: er ? 'true' : 'false',
+      usuarioBg: er ? '#FDF3F3' : '#FFFFFF', usuarioBd: er ? '#9B2C2C' : '#CFE3D9',
+      roles: ['Programador', 'DBA', 'Administrador'].map((t) => ({ t, sel: t === rol })), rolAyuda: AYU[rol],
+      esNuevo: !ed, esEditar: ed, claveVal: er ? 'abc123' : '', claveErr: er, claveAyuda: !er, claveInv: er ? 'true' : 'false',
+      claveBg: er ? '#FDF3F3' : '#FFFFFF', claveBd: er ? '#9B2C2C' : '#CFE3D9'
+    };
+  }
+}
+</script>
+</body>
+</html>

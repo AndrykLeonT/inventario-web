@@ -58,7 +58,9 @@ export type RegistroConflictKind =
   /** The extension row belongs to a servicio of another type. */
   | 'tipo_extension_invalido'
   /** A servicio_relacion the rules do not allow (a database as origin, to itself, repeated). */
-  | 'relacion_invalida';
+  | 'relacion_invalida'
+  /** Editing a solicitud with a version that is no longer the current one: someone saved first (HT-19). */
+  | 'version_desactualizada';
 
 export class RegistroConflictError extends Error {
   constructor(

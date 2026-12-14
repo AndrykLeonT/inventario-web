@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle de IP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1000px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">Marta Ríos</span>
+          <span style="font-size:12px;color:#408A71">Administrador</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">MR</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#ip" style="color:#285A48;text-decoration:none">IP</a> › <span style="color:#091413">{{ip}}</span></nav>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.015em">{{ip}}</h1>
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#285A48"><span aria-hidden="true" style="display:{{dotDisp}};width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:{{dotBg}};border:2px solid {{dotBd}}"></span>{{estado}}</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <sc-if value="{{eliminado}}" hint-placeholder-val="{{false}}">
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#285A48;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Restaurar</button>
+            </sc-if>
+            <sc-if value="{{noEliminado}}" hint-placeholder-val="{{true}}">
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;color:#091413">{{btnEstado}}</button>
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Editar</button>
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#9B2C2C;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Eliminar</button>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{eliminado}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:6px;font-size:13px;color:#55534F">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div><div style="font-weight:600;color:#091413">Este registro está eliminado</div><div style="margin-top:2px">Eliminado por Marta Ríos · 02/11/2026. No aparece en listados ni en sugerencias, pero se conserva con su historial. Solo el administrador puede restaurarlo.</div></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hayOrigen}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#E3F2EA;border:1px solid #CFE3D9;border-radius:6px;font-size:13px;color:#285A48">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"></path><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"></path></svg>
+            <span>Creada para cumplir con la solicitud: <a href="#solicitud" style="font-weight:600;color:#285A48">{{origen}}</a></span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hayPendientes}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#FBEFD3;border:1px solid #F3D28E;border-radius:6px;font-size:13px;color:#7A5410">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div>
+              <div style="font-weight:600">Este registro tiene campos pendientes</div>
+              <ul style="margin:4px 0 0;padding-left:18px"><li>Asignada a</li></ul>
+            </div>
+          </div>
+        </sc-if>
+
+        <div role="tablist" aria-label="Secciones" style="display:flex;gap:4px;border-bottom:1px solid #CFE3D9">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <a href="#pestana" role="tab" aria-selected="{{t.sel}}" style="padding:10px 16px;font-size:13px;font-weight:{{t.peso}};color:{{t.color}};text-decoration:none;border-bottom:2px solid {{t.borde}};margin-bottom:-1px">{{t.label}}</a>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{tabDatos}}" hint-placeholder-val="{{true}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;color:#285A48">
+            <dl style="margin:0;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:20px 32px">
+              <sc-for list="{{campos}}" as="c" hint-placeholder-count="8">
+                <div>
+                  <dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 507px">{{c.label}}</dt>
+                  <dd style="margin: 0; font-size: 14px; color: {{c.color}}; font-weight: 700">{{c.valor}}</dd>
+                </div>
+              </sc-for>
+            </dl>
+          </section>
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;color:#285A48">
+            <h2 style="margin:0 0 12px;font-size:15px;font-weight:600">Notas</h2>
+            <p style="margin:0;font-size:14px;line-height:1.6;font-weight:500;white-space:pre-wrap">{{notas}}</p>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{tabRel}}" hint-placeholder-val="{{false}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:24px;color:#285A48">
+            <div>
+              <h2 style="margin:0 0 12px;font-size:14px;font-weight:600">Red</h2>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <a href="#vlan" style="display:flex;flex-direction:column;gap:2px;padding:10px 16px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;text-decoration:none"><span style="font-size:11px;color:#285A48">VLAN</span><span style="font-size:13px;font-weight:600;color:#285A48">Servidores</span></a>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>
+                <a href="#red" style="display:flex;flex-direction:column;gap:2px;padding:10px 16px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;text-decoration:none"><span style="font-size:11px;color:#285A48">Red</span><span style="font-size:13px;font-weight:600;color:#285A48">Red de servidores</span></a>
+              </div>
+            </div>
+            <div>
+              <h2 style="margin:0 0 12px;font-size:14px;font-weight:600">Asignada a</h2>
+              <a href="#vm" style="display:inline-flex;flex-direction:column;gap:2px;padding:10px 16px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;text-decoration:none"><span style="font-size:11px;color:#285A48">Servidor virtual</span><span style="font-size:13px;font-weight:600;color:#285A48">vm-db-01</span></a>
+              <p style="margin:16px 0 8px;font-size:12px;font-weight:500;color:#285A48">Servicios alojados en este servidor</p>
+              <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{servicios}}" as="s" hint-placeholder-count="3">
+                  <li style="font-size:13px"><a href="#servicio" style="color:#285A48;font-weight:500">{{s.nombre}}</a> <span style="color:#285A48">({{s.tipo}})</span></li>
+                </sc-for>
+              </ul>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{tabHist}}" hint-placeholder-val="{{false}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead>
+                  <tr style="background:#285A48;height:40px;text-align:left">
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48">Fecha y hora</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48">Usuario</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48">Campo</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48">Valor anterior</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48">Valor nuevo</th>
+                  </tr>
+                </thead>
+                <tbody style="color:#285A48">
+                  <sc-for list="{{historial}}" as="h" hint-placeholder-count="4">
+                    <tr style="height:40px">
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;white-space:nowrap">{{h.fecha}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9">{{h.usuario}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9">{{h.campo}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;color:#285A48">{{h.antes}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;font-weight:500">{{h.despues}}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin:0;padding:12px 16px;font-size:12px;color:#285A48">El historial no se puede editar ni borrar.</p>
+          </section>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["datos","relaciones","historial","solicitud","sinsolicitud","eliminado"],"default":"datos"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'datos';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const act = { dotDisp: 'inline-block', dotBg: '#408A71', dotBd: '#408A71', estado: 'Activo' };
+    const sol = { dotDisp: 'inline-block', dotBg: 'transparent', dotBd: '#8A8884', estado: 'Inactivo' };
+    const eli = { dotDisp: 'none', dotBg: 'transparent', dotBd: 'transparent', estado: 'Eliminado' };
+    const na = '#285A48';
+    let d = { ip: '192.0.2.11', ...act, origen: 'SOL-2026-0018', creada: 'Sí', motivo: 'Solicitud SOL-2026-0018 · Nómina institucional', nombre: 'srv-db-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-db-01', cAsig: '#285A48' };
+    if (v === 'solicitud') d = { ip: '192.0.2.12', ...sol, origen: 'SOL-2026-0031', creada: 'Sí', motivo: 'Solicitud SOL-2026-0031 · Sistema de becas', nombre: 'srv-api-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'No aplica', cAsig: na };
+    if (v === 'sinsolicitud') d = { ip: '192.0.2.40', ...act, origen: '', creada: 'No', motivo: 'Pruebas de carga de la API de becas', nombre: 'srv-pruebas-04', vlan: 'Pruebas', tipo: 'Servidor virtual', asig: 'vm-pruebas-04', cAsig: '#285A48' };
+    if (v === 'eliminado') d = { ip: '192.0.2.15', ...eli, origen: '', creada: 'No', motivo: 'Servidor de respaldo temporal', nombre: 'srv-viejo-03', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-viejo-03', cAsig: '#285A48' };
+    const tv = { solicitud: ['Temporal · 6 meses', 'Se calcula al finalizar la solicitud'], sinsolicitud: ['Temporal · 3 meses', '28/02/2027'] }[v] || ['Indefinido', 'No aplica'];
+    const tabSel = v === 'relaciones' ? 1 : (v === 'historial' ? 2 : 0);
+    const tabs = ['Datos', 'Relaciones', 'Historial de cambios'].map((label, i) => ({ label, sel: i === tabSel ? 'true' : 'false', peso: i === tabSel ? 600 : 400, color: i === tabSel ? '#285A48' : '#55534F', borde: i === tabSel ? '#285A48' : 'transparent' }));
+    return {
+      groups: [
+        { title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo']) },
+        { title: 'Inventario', items: mk(['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'], 'IP') },
+        { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }
+      ],
+      ip: d.ip, dotDisp: d.dotDisp, dotBg: d.dotBg, dotBd: d.dotBd, estado: d.estado,
+      eliminado: v === 'eliminado', noEliminado: v !== 'eliminado',
+      btnEstado: v === 'solicitud' ? 'Marcar como activo' : 'Marcar como inactivo',
+      notas: v === 'sinsolicitud' ? 'Sin notas' : 'Reservada para el servidor de la base de datos de nómina. No reutilizar sin avisar al área de redes.',
+      hayOrigen: d.origen !== '', origen: d.origen,
+      hayPendientes: v === 'solicitud',
+      tabs,
+      tabDatos: tabSel === 0, tabRel: tabSel === 1, tabHist: tabSel === 2,
+      campos: [
+        { label: 'Dirección IP', valor: d.ip, color: '#285A48' },
+        { label: 'Nombre', valor: d.nombre, color: '#285A48' },
+        { label: 'VLAN', valor: d.vlan, color: '#285A48' },
+        { label: 'Tipo de asignación', valor: d.tipo, color: '#285A48' },
+        { label: 'Asignada a', valor: d.asig, color: d.cAsig },
+        { label: 'Estado de registro', valor: d.estado, color: '#285A48' },
+        { label: '¿Creada para una solicitud?', valor: d.creada, color: '#285A48' },
+        { label: 'Motivo de creación', valor: d.motivo, color: '#285A48' },
+        { label: 'Tiempo de actividad', valor: tv[0], color: '#285A48' },
+        { label: 'Vence el', valor: tv[1], color: '#285A48' },
+        { label: 'Creado por', valor: 'Marta Ríos · 12/10/2026 09:14', color: '#285A48' },
+        { label: 'Actualizado por', valor: 'Luis Mendoza · 28/10/2026 16:42', color: '#285A48' }
+      ],
+      servicios: [
+        { nombre: 'Base de datos de becas', tipo: 'base de datos' },
+        { nombre: 'API de consulta de becas', tipo: 'API' },
+        { nombre: 'Portal de becas', tipo: 'aplicación' }
+      ],
+      historial: [
+        { fecha: '28/10/2026 16:42', usuario: 'Luis Mendoza', campo: 'Nombre', antes: 'srv-db-0', despues: 'srv-db-01' },
+        { fecha: '20/10/2026 11:05', usuario: 'Marta Ríos', campo: 'VLAN', antes: 'Infraestructura', despues: 'Servidores' },
+        { fecha: '14/10/2026 10:30', usuario: 'Luis Mendoza', campo: 'Asignada a', antes: '(sin asignar)', despues: 'vm-db-01' },
+        { fecha: '12/10/2026 09:14', usuario: 'Marta Ríos', campo: 'Estado de registro', antes: 'Inactivo', despues: 'Activo' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

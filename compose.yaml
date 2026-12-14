@@ -8,6 +8,9 @@ services:
   db:
     image: postgres:16
     environment:
+      # Time zone of reference (D-90). The database itself is already set to it by db/00; this makes the
+      # server logs agree. The nginx image has no tz data, so the proxy keeps UTC in its logs.
+      TZ: America/Mazatlan
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env}
       # Data checksums: they can only be enabled when the cluster is created (D-98).
       POSTGRES_INITDB_ARGS: --data-checksums
@@ -26,6 +29,7 @@ services:
       dockerfile: apps/api/Dockerfile
     command: ['node', 'scripts/create-db.ts', '--if-missing']
     environment:
+      TZ: America/Mazatlan
       DB_ADMIN_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
       DATABASE_URL: postgresql://app_api:${APP_API_PASSWORD:?Set APP_API_PASSWORD in the .env}@db:5432/inventario
     depends_on:
@@ -38,6 +42,8 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
+      # The code names the zone itself (packages/shared); TZ only makes logs and system dates agree.
+      TZ: America/Mazatlan
       # The application only uses app_api, with no privileges of its own (D-97); never the superuser.
       DATABASE_URL: postgresql://app_api:${APP_API_PASSWORD}@db:5432/inventario
       API_PORT: '3000'
@@ -60,6 +66,7 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
     environment:
+      TZ: America/Mazatlan
       # SvelteKit uses ORIGIN to check that forms come from this site.
       ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in the .env}
     healthcheck:

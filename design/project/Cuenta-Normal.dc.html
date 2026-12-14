@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi cuenta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:900px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">Luis Mendoza</span>
+          <span style="font-size:12px;color:#408A71">DBA</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">LM</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;color:#091413;text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:40px;background:#F2F8F5">
+      <div style="width:100%">
+        <h1 style="margin:0 0 24px;font-size:28px;font-weight:700;letter-spacing:-0.015em;color:#091413">Mi cuenta</h1>
+        <sc-if value="{{esGuardado}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:16px;background:#E3F1E6;border:1px solid #C1E3C8;border-radius:8px;color:#25613A;font-size:13px;font-weight:500">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="8 12.5 11 15.5 16 9.5"></polyline></svg>
+            Contraseña actualizada
+          </div>
+        </sc-if>
+        <section style="background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:32px">
+          <dl style="margin:0;padding-bottom:24px;border-bottom:1px solid #CFE3D9;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 32px">
+            <div style="display:flex;flex-direction:column;gap:4px"><dt style="font-size:13px;font-weight:700;color:#091413">Nombre completo</dt><dd style="margin:0;font-size:14px;font-weight:600;color:#091413">Luis Mendoza</dd></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><dt style="font-size:13px;font-weight:700;color:#091413">Usuario</dt><dd style="margin:0;font-size:14px;font-weight:600;color:#091413;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px">lmendoza</dd></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><dt style="font-size:13px;font-weight:700;color:#091413">Rol</dt><dd style="margin:0;font-size:14px;font-weight:600;color:#091413">DBA</dd></div>
+          </dl>
+          <form style="margin-top:24px" onsubmit="return false">
+            <h2 style="margin:0 0 20px;font-size:16px;font-weight:700;color:#091413">Cambiar contraseña</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 24px;align-items:start">
+              <div>
+                <label for="actual" style="display:block;font-size:13px;font-weight:500;margin-bottom:6px">Contraseña actual</label>
+                <div style="position:relative">
+                  <input id="actual" type="password" value="{{valActual}}" placeholder="{{phActual}}" style="width:100%;box-sizing:border-box;height:40px;padding:0 40px 0 14px;font:inherit;font-size:13px;color:#091413;border-radius:6px;background:{{bgActual}};border:1px solid {{bdActual}}">
+                  <span aria-hidden="true" style="position:absolute;top:0;right:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#55534F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></span>
+                </div>
+                <sc-if value="{{esError}}" hint-placeholder-val="{{false}}">
+                  <p style="margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9B2C2C"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>La contraseña actual no es correcta.</p>
+                </sc-if>
+              </div>
+              <div>
+                <label for="nueva" style="display:block;font-size:13px;font-weight:500;margin-bottom:6px">Nueva contraseña</label>
+                <div style="position:relative">
+                  <input id="nueva" type="password" value="{{valNueva}}" placeholder="Ingresa la nueva contraseña" style="width:100%;box-sizing:border-box;height:40px;padding:0 40px 0 14px;font:inherit;font-size:13px;color:#091413;border-radius:6px;background:#FFFFFF;border:1px solid #CFE3D9">
+                  <span aria-hidden="true" style="position:absolute;top:0;right:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#55534F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></span>
+                </div>
+              </div>
+              <div>
+                <label for="repetir" style="display:block;font-size:13px;font-weight:500;margin-bottom:6px">Repetir nueva contraseña</label>
+                <div style="position:relative">
+                  <input id="repetir" type="password" value="{{valRepetir}}" placeholder="Repite la nueva contraseña" style="width:100%;box-sizing:border-box;height:40px;padding:0 40px 0 14px;font:inherit;font-size:13px;color:#091413;border-radius:6px;background:{{bgRepetir}};border:1px solid {{bdRepetir}}">
+                  <span aria-hidden="true" style="position:absolute;top:0;right:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#55534F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></span>
+                </div>
+                <sc-if value="{{esError}}" hint-placeholder-val="{{false}}">
+                  <p style="margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9B2C2C"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Las contraseñas nuevas no coinciden.</p>
+                </sc-if>
+              </div>
+            </div>
+            <div style="margin:20px 0 24px;padding:12px;background:#F2F8F5;border:1px solid #CFE3D9;border-radius:6px">
+              <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#285A48;margin-bottom:6px">Requisitos mínimos</div>
+              <ul style="margin:0;padding-left:18px;font-size:12px;color:#55534F;line-height:1.7">
+                <li>Al menos 10 caracteres</li>
+                <li>Al menos una letra</li>
+                <li>Al menos un número</li>
+              </ul>
+            </div>
+            <button type="submit" style="min-width:220px;height:40px;padding:0 24px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer">Guardar contraseña</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["normal","error","guardado"],"default":"normal"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'normal';
+    const mk = (xs) => xs.map((label) => ({ label }));
+    const err = v === 'error';
+    const dots = '••••••••••••';
+    return {
+      groups: [
+        { title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo']) },
+        { title: 'Inventario', items: mk(['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes']) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }
+      ],
+      esError: err,
+      esGuardado: v === 'guardado',
+      valActual: v === 'normal' ? '' : (err ? dots + '••••' : ''),
+      phActual: v === 'guardado' ? dots : 'Ingresa tu contraseña actual',
+      valNueva: err ? dots + '••••••••' : '',
+      valRepetir: err ? dots + '•••••••••••' : '',
+      bgActual: err ? '#FDF3F3' : '#FFFFFF',
+      bdActual: err ? '#9B2C2C' : '#CFE3D9',
+      bgRepetir: err ? '#FDF3F3' : '#FFFFFF',
+      bdRepetir: err ? '#9B2C2C' : '#CFE3D9'
+    };
+  }
+}
+</script>
+</body>
+</html>

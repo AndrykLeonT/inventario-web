@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inventario, detalle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#listado" style="color:#285A48;text-decoration:none">{{padre}}</a> › <span style="color:#091413">{{nombre}}</span></nav>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.015em">{{nombre}}</h1>
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#285A48"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:{{dotBg}};border:2px solid {{dotBd}}"></span>{{estado}}</span>
+            <sc-if value="{{hayDef}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:11px;font-weight:600;color:#55534F;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:4px">Campos por definir</span></sc-if>
+          </div>
+          <div style="display:flex;gap:8px">
+            <sc-if value="{{eliminado}}" hint-placeholder-val="{{false}}">
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;color:#285A48">Restaurar</button>
+            </sc-if>
+            <sc-if value="{{noEliminado}}" hint-placeholder-val="{{true}}">
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;color:#091413">{{btnEstado}}</button>
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;color:#091413">Editar</button>
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;color:#9B2C2C">Eliminar</button>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{eliminado}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:6px;font-size:13px;color:#55534F">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div><div style="font-weight:600;color:#091413">Este registro está eliminado</div><div style="margin-top:2px">{{elimTxt}}</div></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hayOrigen}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#E3F2EA;border:1px solid #CFE3D9;border-radius:6px;font-size:13px;color:#285A48">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"></path><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"></path></svg>
+            <span>{{origenTxt}} <a href="#solicitud" style="font-weight:600;color:#285A48">{{origen}}</a></span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hayPend}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#FBEFD3;border:1px solid #F3D28E;border-radius:6px;font-size:13px;color:#7A5410">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div><div style="font-weight:600">Este registro tiene campos pendientes</div><ul style="margin:4px 0 0;padding-left:18px"><li>{{pendTxt}}</li></ul></div>
+          </div>
+        </sc-if>
+
+        <div role="tablist" aria-label="Secciones" style="display:flex;gap:4px;border-bottom:1px solid #CFE3D9">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <a href="#pestana" role="tab" aria-selected="{{t.sel}}" style="padding:10px 16px;font-size:13px;font-weight:{{t.peso}};color:{{t.color}};text-decoration:none;border-bottom:2px solid {{t.borde}};margin-bottom:-1px">{{t.label}}</a>
+          </sc-for>
+        </div>
+
+        <sc-for list="{{bloques}}" as="b" hint-placeholder-count="2">
+          <sc-if value="{{b.esCampos}}" hint-placeholder-val="{{true}}">
+            <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;color:#285A48">
+              <sc-if value="{{b.hayTitulo}}" hint-placeholder-val="{{false}}"><h2 style="margin:0 0 16px;font-size:15px;font-weight:600">{{b.titulo}}</h2></sc-if>
+              <dl style="margin:0;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:20px 32px">
+                <sc-for list="{{b.campos}}" as="c" hint-placeholder-count="8">
+                  <div>
+                    <dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 507px">{{c.label}}</dt>
+                    <dd style="margin:0;font-size:14px;color:#285A48;font-weight:700"><sc-if value="{{c.link}}" hint-placeholder-val="{{false}}"><a href="#enlace" style="color:#285A48">{{c.valor}}</a></sc-if><sc-if value="{{c.plano}}" hint-placeholder-val="{{true}}">{{c.valor}}</sc-if></dd>
+                  </div>
+                </sc-for>
+              </dl>
+            </section>
+          </sc-if>
+          <sc-if value="{{b.esLista}}" hint-placeholder-val="{{false}}">
+            <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;color:#285A48">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+                <h2 style="margin:0;font-size:14px;font-weight:600">{{b.titulo}}</h2>
+                <sc-if value="{{b.edit}}" hint-placeholder-val="{{false}}"><button type="button" style="height:28px;padding:0 12px;font:inherit;font-size:12px;font-weight:500;color:#285A48;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Agregar</button></sc-if>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:12px">
+                <sc-for list="{{b.items}}" as="it" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                    <a href="#enlace" style="display:flex;flex-direction:column;gap:2px;text-decoration:none"><span style="font-size:11px;color:#285A48">{{it.sub}}</span><span style="font-size:13px;font-weight:600;color:#285A48">{{it.t}}</span></a>
+                    <sc-if value="{{b.edit}}" hint-placeholder-val="{{false}}"><button type="button" style="height:26px;padding:0 10px;font:inherit;font-size:12px;font-weight:500;color:#9B2C2C;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Quitar</button></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+          <sc-if value="{{b.esTabla}}" hint-placeholder-val="{{false}}">
+            <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+              <sc-if value="{{b.hayTitulo}}" hint-placeholder-val="{{false}}"><h2 style="margin:0;padding:16px 24px;font-size:15px;font-weight:600">{{b.titulo}}</h2></sc-if>
+              <div style="overflow-x:auto">
+                <div role="table" aria-label="{{b.titulo}}" style="min-width:700px">
+                  <div role="row" style="display:grid;grid-template-columns:{{b.tpl}};gap:12px;align-items:center;min-height:40px;padding:0 24px;background:#285A48">
+                    <sc-for list="{{b.cols}}" as="h" hint-placeholder-count="4"><span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF;white-space:nowrap">{{h.t}}</span></sc-for>
+                  </div>
+                  <sc-for list="{{b.filas}}" as="r" hint-placeholder-count="4">
+                    <div role="row" style="display:grid;grid-template-columns:{{b.tpl}};gap:12px;align-items:center;min-height:44px;padding:0 24px;border-bottom:1px solid #CFE3D9;font-size:13px">
+                      <sc-for list="{{r.celdas}}" as="k" hint-placeholder-count="4">
+                        <span role="cell" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                          <sc-if value="{{k.link}}" hint-placeholder-val="{{false}}"><a href="#enlace" style="font-weight:600;color:#285A48;text-decoration:none">{{k.t}}</a></sc-if>
+                          <sc-if value="{{k.txt}}" hint-placeholder-val="{{true}}">{{k.t}}</sc-if>
+                          <sc-if value="{{k.est}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:500"><span aria-hidden="true" style="display:{{k.dotDisp}};width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:{{k.dotBg}};border:2px solid {{k.dotBd}}"></span>{{k.t}}</span></sc-if>
+                        </span>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </section>
+          </sc-if>
+          <sc-if value="{{b.esNotas}}" hint-placeholder-val="{{false}}">
+            <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;color:#285A48">
+              <h2 style="margin:0 0 12px;font-size:15px;font-weight:600">{{b.titulo}}</h2>
+              <p style="margin:0;font-size:14px;line-height:1.6;font-weight:500;white-space:pre-wrap">{{b.texto}}</p>
+            </section>
+          </sc-if>
+          <sc-if value="{{b.esNota}}" hint-placeholder-val="{{false}}">
+            <p style="margin:0;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#E3F2EA;border:1px solid #CFE3D9;border-radius:6px;font-size:13px;font-weight:600;color:#285A48"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>{{b.texto}}</p>
+          </sc-if>
+        </sc-for>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante": {"editor": "enum", "options": ["proyecto", "proyecto-servicios", "proyecto-solicitudes", "proyecto-historial", "aplicacion", "aplicacion-relaciones", "aplicacion-historial", "bd", "bd-relaciones", "api", "api-relaciones", "api-historial", "api-inactivo", "api-eliminado", "aplicacion-eliminado", "vm", "vm-relaciones", "host", "host-relaciones", "red", "red-relaciones", "vlan", "vlan-relaciones"], "default": "proyecto"}, "$preview": {"width": 1440, "height": 1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'proyecto';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => rol === 'admin'
+      ? [{ title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }]
+      : [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const EST = {
+      'Solicitado': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Asignado': { bg: '#B0E4CC', fg: '#173D30', bd: '#86D5B4' },
+      'En curso': { bg: '#DCEBE4', fg: '#285A48', bd: '#B8D8CD' },
+      'Pendiente': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Finalizado': { bg: '#E3F1E6', fg: '#25613A', bd: '#C1E3C8' },
+      'Cancelado': { bg: '#ECEBEA', fg: '#55534F', bd: '#D5D3D1' }
+    };
+    const menuI = (act) => [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo']) }, { title: 'Inventario', items: mk(inv, act) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    const dot = (e) => e === 'Activo' ? { bg: '#408A71', bd: '#408A71' } : { bg: 'transparent', bd: '#8A8884' };
+    const F = (label, valor, link) => ({ label, valor, link: !!link, plano: !link });
+    const campos = (titulo, cs) => ({ esCampos: true, hayTitulo: !!titulo, titulo: titulo || '', campos: cs });
+    const lista = (titulo, items, edit) => ({ esLista: true, titulo, edit: edit !== false, items });
+    const nota = (texto) => ({ esNota: true, texto });
+    const notasB = (texto) => ({ esNotas: true, titulo: 'Notas', texto });
+    const NOTAS = { proyecto: 'Proyecto prioritario para el ciclo escolar 2026-2027. Cualquier cambio debe coordinarse con la Coordinación académica.', aplicacion: 'Pendiente migrar la autenticación al servicio institucional. La versión de producción se actualiza cada primer lunes del mes.', bd: 'Respaldo completo diario a las 02:00 h; el respaldo incremental se revisa cada lunes. Antes de cualquier migración, confirmar el espacio disponible en el servidor de respaldos.', vm: 'Reservar capacidad adicional durante el periodo de inscripciones.', api: 'Documentación publicada en el portal interno. Cualquier cambio de versión se avisa a los equipos que la consumen.', host: 'Sin notas', red: 'Sin notas', vlan: 'Sin notas' };
+    const cell = (t, kd) => { const e = kd === 'e'; const d = dot(t); return { t, link: kd === 'l', txt: kd === 't', est: e, dotDisp: e ? 'inline-block' : 'none', dotBg: d.bg, dotBd: d.bd }; };
+    const tabla = (titulo, cols, kinds, tpl, rows) => ({ esTabla: true, hayTitulo: !!titulo, titulo: titulo || 'Tabla', tpl, cols: cols.map((t) => ({ t })), filas: rows.map((r) => ({ celdas: r.map((t, i) => cell(t, kinds[i])) })) });
+    const hist = (rows) => tabla('', ['Fecha y hora', 'Usuario', 'Campo', 'Valor anterior', 'Valor nuevo'], 'ttttt', '150px 150px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)', rows);
+    const cola = (o) => {
+      const g = o.g || 'a';
+      const cs = [];
+      if (o.sol) { cs.push(F('¿Cre' + (g === 'a' ? 'ada' : 'ado') + ' para una solicitud?', 'Sí')); cs.push(F('Solicitud de origen', o.sol, true)); cs.push(F('Motivo de creación', 'Cre' + (g === 'a' ? 'ada' : 'ado') + ' para cumplir con la solicitud ' + o.sol)); }
+      else if (o.sol === null) { cs.push(F('¿Cre' + (g === 'a' ? 'ada' : 'ado') + ' para una solicitud?', 'No')); cs.push(F('Motivo de creación', o.motivo || 'Sin motivo registrado')); }
+      if (o.tiempo) { cs.push(F('Tiempo de actividad', o.tiempo)); cs.push(F('Vence el', o.vence || 'No aplica')); }
+      cs.push(F('Creado por', o.creado));
+      cs.push(F('Actualizado por', o.actualizado));
+      return cs;
+    };
+    const REG = F('Estado de registro', 'Activo');
+    const E = {
+      proyecto: { act: 'Proyectos', padre: 'Proyectos', nombre: 'Sistema de becas', est: 'Activo', origen: ['Creado para cumplir con la solicitud:', 'SOL-2026-0011'],
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre', 'Sistema de becas'), F('Descripción', 'Gestión de convocatorias y becas escolares.'), F('Dependencia', 'Instituto de ejemplo'), F('Área', 'Coordinación académica de ejemplo'), REG].concat(cola({ g: 'o', sol: 'SOL-2026-0011', tiempo: 'Indefinido', creado: 'Rosa Vega · 12/09/2026', actualizado: 'Luis Mendoza · 29/10/2026' })))] },
+          { label: 'Servicios', key: 'servicios', b: [tabla('', ['Tipo', 'Nombre', 'Estado de registro'], 'tle', 'minmax(0,1fr) minmax(0,2fr) 160px', [['Aplicación', 'Portal de becas', 'Activo'], ['Base de datos', 'Base de datos de becas', 'Activo'], ['API', 'API de becas', 'Inactivo']])] },
+          { label: 'Solicitudes', key: 'solicitudes', b: [tabla('', ['Folio', 'Fecha', 'Estado'], 'ltt', 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)', [['SOL-2026-0011', '12/09/2026', 'Finalizado'], ['SOL-2026-0027', '22/10/2026', 'Asignado']])] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['29/10/2026 13:22', 'Luis Mendoza', 'Área', 'Dirección académica', 'Coordinación académica de ejemplo'], ['05/10/2026 10:05', 'Rosa Vega', 'Descripción', '—', 'Gestión de convocatorias y becas escolares.'], ['12/09/2026 09:15', 'Rosa Vega', 'Registro', '—', 'Creado'] ])] }
+        ] },
+      aplicacion: { act: 'Aplicaciones', padre: 'Aplicaciones', nombre: 'Portal de becas', est: 'Activo', origen: ['Creada para cumplir con la solicitud:', 'SOL-2026-0011'],
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre', 'Portal de becas'), F('Proyecto', 'Sistema de becas', true), F('Tipo de componente', 'Fullstack'), F('Arquitectura', 'Cliente-servidor'), F('Despliegue', 'Contenedores'), F('Criticidad', 'Alta'), F('Estado operativo', 'Producción'), F('Lenguaje o framework', 'SvelteKit'), F('Versión del lenguaje', '2.5'), F('Repositorio', 'becas/portal-becas'), F('Aplicación propia', 'Sí'), F('Propietario o líder técnico', 'Rosa Vega'), F('Host o FQDN', 'becas.example'), REG].concat(cola({ sol: 'SOL-2026-0011', tiempo: 'Indefinido', creado: 'Rosa Vega · 12/09/2026', actualizado: 'Luis Mendoza · 29/10/2026' })))] },
+          { label: 'Relaciones', key: 'relaciones', b: [
+            lista('Servidor virtual donde se aloja', [{ sub: 'vm-becas-01 · 192.0.2.10', t: 'host-fisico-01.example' }]),
+            lista('Consume', [{ sub: 'API', t: 'API de becas' }, { sub: 'Aplicación', t: 'Consulta de citas' }]),
+            lista('Consulta', [{ sub: 'Base de datos', t: 'Base de datos de becas' }]),
+            lista('Consumida por', [{ sub: 'Aplicación', t: 'Portal de trámites' }], false)] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['29/10/2026 13:22', 'Luis Mendoza', 'Estado operativo', 'Desarrollo', 'Producción'], ['22/10/2026 16:40', 'Luis Mendoza', 'Servidor virtual', '—', 'vm-becas-01'], ['12/10/2026 11:30', 'Rosa Vega', 'Criticidad', 'Media', 'Alta'], ['12/09/2026 09:15', 'Rosa Vega', 'Registro', '—', 'Creada']])] }
+        ] },
+      bd: { act: 'Bases de datos', padre: 'Bases de datos', nombre: 'Base de datos de becas', est: 'Activo', origen: ['Creada para cumplir con la solicitud:', 'SOL-2026-0011'],
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [
+            campos('', [F('Nombre', 'Base de datos de becas'), F('Proyecto', 'Sistema de becas', true), F('Criticidad', 'Alta'), F('Estado operativo', 'Producción'), F('Servidor virtual', 'vm-bd-01', true), REG].concat(cola({ sol: 'SOL-2026-0011', tiempo: 'Indefinido', creado: 'Rosa Vega · 12/09/2026', actualizado: 'Luis Mendoza · 29/10/2026' }))),
+            campos('Datos de la base de datos', [F('Motor', 'PostgreSQL'), F('Versión', '14.9'), F('Puerto', '5432'), F('Contenedor', 'No'), F('Ruta en el servidor', '/var/lib/postgresql/14/main'), F('Respaldo', 'Sí'), F('Nombre del respaldo', 'becas_diario'), F('Ubicación del respaldo', 'Servidor de respaldos'), F('Ruta del respaldo', '/respaldos/becas'), F('Usuario de la base de datos', 'becas_app')]),
+            nota('Este sistema no guarda contraseñas.')] },
+          { label: 'Relaciones', key: 'relaciones', b: [
+            lista('Servidor virtual donde se aloja', [{ sub: 'vm-bd-01 · 192.0.2.12', t: 'host-fisico-02.example' }]),
+            lista('Consultada por', [{ sub: 'Aplicación', t: 'Portal de becas' }, { sub: 'API', t: 'API de becas' }])] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['29/10/2026 13:22', 'Luis Mendoza', 'Respaldo', 'No', 'Sí'], ['12/09/2026 09:15', 'Rosa Vega', 'Registro', '—', 'Creada']])] }
+        ] },
+      api: { act: 'APIs', padre: 'APIs', nombre: 'API de becas', est: 'Activo', def: true, origen: ['Creada para cumplir con la solicitud:', 'SOL-2026-0011'],
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre', 'API de becas'), F('Proyecto', 'Sistema de becas', true), F('Estilo de la API', 'REST'), F('Versión de la API', 'v2'), F('Despliegue', 'Contenedores'), F('Criticidad', 'Alta'), F('Estado operativo', 'Producción'), F('Lenguaje o framework', 'NestJS'), F('Versión del lenguaje', '10'), F('Repositorio', 'becas/api-becas'), F('Servidor virtual', 'vm-becas-01', true), REG].concat(cola({ sol: 'SOL-2026-0011', tiempo: 'Indefinido', creado: 'Rosa Vega · 12/09/2026', actualizado: 'Luis Mendoza · 29/10/2026' })))] },
+          { label: 'Relaciones', key: 'relaciones', b: [
+            lista('Servidor virtual donde se aloja', [{ sub: 'vm-becas-01 · 192.0.2.10', t: 'host-fisico-01.example' }]),
+            lista('Consume', [{ sub: 'API', t: 'API de citas' }]),
+            lista('Consulta', [{ sub: 'Base de datos', t: 'Base de datos de becas' }]),
+            lista('Consumida por', [{ sub: 'Aplicación', t: 'Portal de becas' }, { sub: 'Aplicación', t: 'Portal de trámites' }, { sub: 'API', t: 'API de nómina' }], false)] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['29/10/2026 13:22', 'Luis Mendoza', 'Versión de la API', 'v1', 'v2'], ['22/10/2026 16:40', 'Luis Mendoza', 'Servidor virtual', '—', 'vm-becas-01'], ['12/10/2026 11:30', 'Rosa Vega', 'Criticidad', 'Media', 'Alta'], ['12/09/2026 09:15', 'Rosa Vega', 'Registro', '—', 'Creada']])] }
+        ] },
+      vm: { act: 'Servidores virtuales', padre: 'Servidores virtuales', nombre: 'vm-becas-01', est: 'Activo', origen: ['Creado para cumplir con la solicitud:', 'SOL-2026-0011'],
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre', 'vm-becas-01'), F('Ambiente', 'Producción'), F('CPU(s)', '4'), F('Memoria (GB)', '16'), F('Número de discos', '2'), F('Espacio en disco (GB)', '200'), F('Sistema operativo', 'Ubuntu 22.04.6 LTS'), F('Versión de Docker', '20.10.18'), F('Versión de Docker Compose', '2.11.0'), F('Migrar a nube', 'No'), F('Convertir a contenedor', 'Sí'), REG].concat(cola({ g: 'o', sol: 'SOL-2026-0011', tiempo: 'Temporal · 6 meses', vence: '05/05/2027', creado: 'Rosa Vega · 12/09/2026', actualizado: 'Luis Mendoza · 29/10/2026' })))] },
+          { label: 'Relaciones', key: 'relaciones', b: [
+            lista('IP', [{ sub: 'Dirección IP', t: '192.0.2.10' }]),
+            lista('Host físico', [{ sub: 'Host físico', t: 'host-fisico-01.example' }]),
+            lista('Servicios que aloja', [{ sub: 'Aplicación', t: 'Portal de becas' }, { sub: 'API', t: 'API de becas' }, { sub: 'Base de datos', t: 'Base de datos de becas' }], false)] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['05/11/2026 08:50', 'Luis Mendoza', 'Estado de registro', 'Inactivo', 'Activo'], ['12/09/2026 09:15', 'Rosa Vega', 'Registro', '—', 'Creado']])] }
+        ] },
+      host: { act: 'Hosts físicos', padre: 'Hosts físicos', nombre: 'host-fisico-01.example', est: 'Activo',
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre o dominio', 'host-fisico-01.example'), F('Descripción', 'Servidor de producción principal'), F('IP', '192.0.2.2', true), REG, F('Creado por', 'Marta Ríos · 02/03/2026'), F('Actualizado por', 'Luis Mendoza · 14/08/2026')])] },
+          { label: 'Relaciones', key: 'relaciones', b: [lista('Servidores virtuales que aloja', [{ sub: 'Producción', t: 'vm-becas-01' }, { sub: 'Producción', t: 'vm-web-01' }], false)] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['14/08/2026 10:00', 'Luis Mendoza', 'Descripción', 'Servidor de producción', 'Servidor de producción principal'], ['02/03/2026 09:00', 'Marta Ríos', 'Registro', '—', 'Creado']])] }
+        ] },
+      red: { act: 'Redes', padre: 'Redes', nombre: 'Red de servidores', est: 'Activo', def: true,
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre', 'Red de servidores'), F('Descripción', 'Equipos de producción y bases de datos'), REG, F('Creado por', 'Marta Ríos · 02/03/2026'), F('Actualizado por', 'Marta Ríos · 02/03/2026')])] },
+          { label: 'Relaciones', key: 'relaciones', b: [lista('VLANs que derivan de ella', [{ sub: 'VLAN', t: 'Infraestructura' }, { sub: 'VLAN', t: 'Servidores' }, { sub: 'VLAN', t: 'Pruebas' }], false)] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['02/03/2026 09:00', 'Marta Ríos', 'Registro', '—', 'Creada']])] }
+        ] },
+      vlan: { act: 'VLANs', padre: 'VLANs', nombre: 'Servidores', est: 'Activo', def: true,
+        tabs: [
+          { label: 'Datos', key: 'datos', b: [campos('', [F('Nombre', 'Servidores'), F('Red', 'Red de servidores', true), F('Descripción', 'Servidores de producción'), REG, F('Tiempo de actividad', 'Indefinido'), F('Vence el', 'No aplica'), F('Creado por', 'Marta Ríos · 02/03/2026'), F('Actualizado por', 'Marta Ríos · 02/03/2026')])] },
+          { label: 'Relaciones', key: 'relaciones', b: [lista('Red de la que deriva', [{ sub: 'Red', t: 'Red de servidores' }], false), tabla('IP que organiza', ['Dirección IP', 'Nombre', 'Estado de registro'], 'lte', 'minmax(0,1fr) minmax(0,2fr) 160px', [['192.0.2.10', 'vm-becas-01', 'Activo'], ['192.0.2.11', 'vm-web-01', 'Activo'], ['192.0.2.12', 'vm-bd-01', 'Activo'], ['192.0.2.13', 'Sin nombre', 'Inactivo']])] },
+          { label: 'Historial de cambios', key: 'historial', b: [hist([['02/03/2026 09:00', 'Marta Ríos', 'Registro', '—', 'Creada']])] }
+        ] }
+    };
+    const ent = v.split('-')[0];
+    const key = v.indexOf('-') >= 0 ? v.split('-')[1] : 'datos';
+    const e = E[ent];
+    const ti = Math.max(0, e.tabs.findIndex((t) => t.key === key));
+    const estV = key === 'eliminado' ? 'Eliminado' : (key === 'inactivo' ? 'Inactivo' : e.est);
+    const esElim = estV === 'Eliminado';
+    const d = esElim ? { bg: 'transparent', bd: 'transparent' } : dot(estV);
+    const q = esElim ? quien('admin') : quien('trab');
+    const menuA = (act) => [{ title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo']) }, { title: 'Inventario', items: mk(inv, act) }, { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }];
+    const fixEstado = (b) => b.esCampos ? { ...b, campos: b.campos.map((c) => c.label === 'Estado de registro' ? { ...c, valor: estV } : c) } : b;
+    return {
+      usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: esElim ? menuA(e.act) : menuI(e.act),
+      eliminado: esElim, noEliminado: !esElim, btnEstado: estV === 'Inactivo' ? 'Marcar como activo' : 'Marcar como inactivo',
+      elimTxt: 'Eliminado por Marta Ríos · 02/11/2026. No aparece en listados ni en sugerencias, pero se conserva con su historial. Solo el administrador puede restaurarlo.',
+      padre: e.padre, nombre: e.nombre, estado: estV, dotBg: d.bg, dotBd: d.bd, hayDef: !!e.def,
+      hayOrigen: !!e.origen, origenTxt: e.origen ? e.origen[0] : '', origen: e.origen ? e.origen[1] : '',
+      hayPend: false, pendTxt: '',
+      tabs: e.tabs.map((t, i) => ({ label: t.label, sel: i === ti ? 'true' : 'false', peso: i === ti ? 600 : 400, color: i === ti ? '#285A48' : '#55534F', borde: i === ti ? '#285A48' : 'transparent' })),
+      bloques: e.tabs[ti].b.concat(e.tabs[ti].key === 'datos' ? [notasB(NOTAS[ent])] : []).map(fixEstado).map((b) => ({ esCampos: false, esLista: false, esTabla: false, esNota: false, esNotas: false, hayTitulo: false, titulo: '', edit: false, campos: [], items: [], cols: [], filas: [], tpl: '', texto: '', ...b }))
+    };
+  }
+}
+</script>
+</body>
+</html>

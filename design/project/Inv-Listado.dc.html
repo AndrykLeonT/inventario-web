@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inventario, listado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">{{titulo}}</h1>
+            <sc-if value="{{hayDef}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:11px;font-weight:600;color:#55534F;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:4px">Campos por definir</span></sc-if>
+          </div>
+          <a href="#nuevo" style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border-radius:6px;text-decoration:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            {{nuevo}}
+          </a>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div style="position:relative">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:10px;top:9px"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" aria-label="{{ph}}" placeholder="{{ph}}" style="box-sizing:border-box;width:280px;height:32px;padding:0 12px 0 32px;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+            </div>
+            <sc-for list="{{filtros}}" as="f" hint-placeholder-count="5">
+              <select aria-label="{{f.label}}" style="height:32px;padding:0 28px 0 10px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                <option>{{f.label}}</option>
+              </select>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <sc-for list="{{checks}}" as="c" hint-placeholder-count="2">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#091413;margin-right:8px">
+                <input type="checkbox" checked="{{c.on}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">
+                {{c.t}}
+              </label>
+            </sc-for>
+            <button type="button" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Exportar a Excel</button>
+            <button type="button" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Exportar a PDF</button>
+          </div>
+        </div>
+
+        <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+          <div style="overflow-x:auto">
+            <div role="table" aria-label="{{titulo}}" style="min-width:900px">
+              <div role="row" style="display:grid;grid-template-columns:{{tpl}};gap:12px;align-items:center;min-height:40px;padding:0 16px;background:#285A48">
+                <sc-for list="{{cols}}" as="h" hint-placeholder-count="7">
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF;white-space:nowrap">{{h.t}}</span>
+                </sc-for>
+              </div>
+              <sc-for list="{{filas}}" as="r" hint-placeholder-count="6">
+                <div role="row" style="display:grid;grid-template-columns:{{tpl}};gap:12px;align-items:center;height:44px;padding:0 16px;border-bottom:1px solid #CFE3D9;font-size:13px;opacity:{{r.op}}">
+                  <sc-for list="{{r.celdas}}" as="k" hint-placeholder-count="7">
+                    <span role="cell" title="{{k.t}}" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#285A48">
+                      <sc-if value="{{k.link}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;gap:8px"><a href="#detalle" style="font-weight:600;color:#285A48;text-decoration:none">{{k.t}}</a><sc-if value="{{k.pend}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Con campos pendientes" title="Con campos pendientes" style="display:inline-flex;color:#7A5410"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span></sc-if></span></sc-if>
+                      <sc-if value="{{k.txt}}" hint-placeholder-val="{{true}}">{{k.t}}</sc-if>
+                      <sc-if value="{{k.tag}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;font-size:11px;font-weight:600;color:#285A48;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:4px">{{k.t}}</span></sc-if>
+                      <sc-if value="{{k.est}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:500"><span aria-hidden="true" style="display:{{k.dotDisp}};width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:{{k.dotBg}};border:2px solid {{k.dotBd}}"></span>{{k.t}}</span></sc-if>
+                    </span>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:12px;color:#285A48">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px">
+              <label style="display:inline-flex;align-items:center;gap:8px">
+                <span>Registros por página</span>
+                <select aria-label="Registros por página" style="height:28px;padding:0 24px 0 8px;font:inherit;font-size:12px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                  <sc-for list="{{tamanos}}" as="o" hint-placeholder-count="5"><option selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                </select>
+              </label>
+              <span>{{pie}}</span>
+            </div>
+            <nav aria-label="Paginación" style="display:flex;align-items:center;gap:4px">
+              <sc-for list="{{paginas}}" as="p" hint-placeholder-count="3">
+                <a href="#pagina" aria-current="{{p.actual}}" style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;font-size:12px;font-weight:500;text-decoration:none;border-radius:6px;color:{{p.color}};background:{{p.fondo}};border:1px solid {{p.borde}}">{{p.label}}</a>
+              </sc-for>
+            </nav>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["proyectos","aplicaciones","apis","bd","vm","hosts","redes","vlans"],"default":"proyectos"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'proyectos';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => rol === 'admin'
+      ? [{ title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }]
+      : [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const EST = {
+      'Solicitado': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Asignado': { bg: '#B0E4CC', fg: '#173D30', bd: '#86D5B4' },
+      'En curso': { bg: '#DCEBE4', fg: '#285A48', bd: '#B8D8CD' },
+      'Pendiente': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Finalizado': { bg: '#E3F1E6', fg: '#25613A', bd: '#C1E3C8' },
+      'Cancelado': { bg: '#ECEBEA', fg: '#55534F', bd: '#D5D3D1' }
+    };
+    const menuI = (act) => [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo']) }, { title: 'Inventario', items: mk(inv, act) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    const dot = (e) => e === 'Activo' ? { bg: '#408A71', bd: '#408A71' } : { bg: 'transparent', bd: '#8A8884' };
+    const W = { l: 'minmax(0,1.4fr)', t: 'minmax(0,1fr)', n: '110px', g: '90px', e: '140px' };
+    const D = {
+      proyectos: { act: 'Proyectos', titulo: 'Proyectos', nuevo: 'Nuevo proyecto', ph: 'Buscar por nombre', filtros: ['Dependencia', 'Área', 'Estado de registro'],
+        cols: ['Nombre', 'Dependencia', 'Área', 'Servicios', 'Solicitudes', 'Estado de registro'], kinds: 'ltt' + 'nne', pend: [4],
+        rows: [
+          ['Portal de trámites', 'Secretaría de ejemplo', 'Dirección de sistemas de ejemplo', '4', '3', 'Activo'],
+          ['Sistema de becas', 'Instituto de ejemplo', 'Coordinación académica de ejemplo', '3', '2', 'Activo'],
+          ['Control de inventarios', 'Secretaría de ejemplo', 'Dirección de administración de ejemplo', '2', '2', 'Activo'],
+          ['Portal de transparencia', 'Coordinación de ejemplo', 'Unidad de enlace de ejemplo', '1', '1', 'Activo'],
+          ['Repositorio documental', 'Instituto de ejemplo', 'Archivo general de ejemplo', '0', '1', 'Inactivo'],
+          ['Proyecto piloto de citas', 'Secretaría de ejemplo', 'Dirección de sistemas de ejemplo', '1', '0', 'Eliminado']
+        ] },
+      aplicaciones: { act: 'Aplicaciones', titulo: 'Aplicaciones', nuevo: 'Nueva aplicación', ph: 'Buscar por nombre', filtros: ['Proyecto', 'Tipo de componente', 'Arquitectura', 'Despliegue', 'Criticidad', 'Estado operativo', 'Estado de registro'],
+        cols: ['Nombre', 'Proyecto', 'Tipo de componente', 'Despliegue', 'Criticidad', 'Estado operativo', 'Servidor virtual', 'Estado de registro'], kinds: 'lttt' + 'ttte', pend: [4],
+        rows: [
+          ['Portal de becas', 'Sistema de becas', 'Fullstack', 'Contenedores', 'Alta', 'Producción', 'vm-becas-01', 'Activo'],
+          ['Portal de trámites', 'Portal de trámites', 'Frontend', 'Contenedores', 'Crítica', 'Producción', 'vm-web-01', 'Activo'],
+          ['Tablero de inventarios', 'Control de inventarios', 'Fullstack', 'Standalone', 'Media', 'Desarrollo', 'vm-pruebas-02', 'Activo'],
+          ['Consulta de citas', 'Portal de trámites', 'Backend', 'Serverless', 'Media', 'Producción', 'No aplica', 'Activo'],
+          ['Sitio de transparencia', 'Portal de transparencia', 'Frontend', 'PaaS', 'Baja', 'Producción', 'No aplica', 'Inactivo'],
+          ['Demo de gestión escolar', 'Gestión escolar', 'Fullstack', 'Contenedores', 'Baja', 'Desarrollo', 'vm-pruebas-02', 'Activo']
+        ] },
+      apis: { act: 'APIs', titulo: 'APIs', nuevo: 'Nueva API', ph: 'Buscar por nombre', filtros: ['Proyecto', 'Estilo de la API', 'Despliegue', 'Criticidad', 'Estado operativo', 'Estado de registro'],
+        cols: ['Nombre', 'Proyecto', 'Estilo de la API', 'Despliegue', 'Criticidad', 'Estado operativo', 'Servidor virtual', 'Estado de registro'], kinds: 'lttt' + 'ttte', pend: [],
+        rows: [
+          ['API de becas', 'Sistema de becas', 'REST', 'Contenedores', 'Alta', 'Producción', 'vm-becas-01', 'Activo'],
+          ['API de citas', 'Portal de trámites', 'REST', 'Serverless', 'Media', 'Producción', 'No aplica', 'Activo'],
+          ['API de inventarios', 'Control de inventarios', 'REST', 'Standalone', 'Media', 'Desarrollo', 'vm-pruebas-02', 'Inactivo'],
+          ['API de nómina', 'Nómina institucional', 'SOAP', 'Standalone', 'Crítica', 'Producción', 'vm-nomina-01', 'Activo'],
+          ['API de pruebas de citas', 'Portal de trámites', 'REST', 'Contenedores', 'Baja', 'Desarrollo', 'vm-pruebas-02', 'Activo']
+        ] },
+      bd: { act: 'Bases de datos', titulo: 'Bases de datos', nuevo: 'Nueva base de datos', ph: 'Buscar por nombre', filtros: ['Proyecto', 'Motor', 'Respaldo', 'Estado de registro'],
+        cols: ['Nombre', 'Proyecto', 'Motor', 'Versión', 'Servidor virtual', 'Respaldo', 'Estado de registro'], kinds: 'lttnt' + 'te', pend: [4],
+        rows: [
+          ['Base de datos de becas', 'Sistema de becas', 'PostgreSQL', '14.9', 'vm-bd-01', 'Sí', 'Activo'],
+          ['Base de datos de trámites', 'Portal de trámites', 'PostgreSQL', '15.4', 'vm-bd-01', 'Próximo a respaldar', 'Activo'],
+          ['Base de datos de inventarios', 'Control de inventarios', 'MySQL', '8.0', 'vm-pruebas-02', 'No', 'Inactivo'],
+          ['Base de datos de nómina', 'Nómina institucional', 'SQL Server', '2019', 'vm-nomina-01', 'Sí', 'Activo'],
+          ['Base de datos de pruebas de becas', 'Sistema de becas', 'PostgreSQL', '14.9', 'vm-pruebas-02', 'No', 'Inactivo']
+        ] },
+      vm: { act: 'Servidores virtuales', titulo: 'Servidores virtuales', nuevo: 'Nuevo servidor virtual', ph: 'Buscar por nombre', filtros: ['Ambiente', 'Host físico', 'Sistema operativo', 'Estado de registro'], extra: ['Migrar a nube', 'Convertir a contenedor'],
+        cols: ['Nombre', 'Ambiente', 'IP', 'Host físico', 'Sistema operativo', 'Servicios', 'Estado de registro'], kinds: 'ltttt' + 'ne', pend: [3],
+        rows: [
+          ['vm-becas-01', 'Producción', '192.0.2.10', 'host-fisico-01.example', 'Ubuntu 22.04.6 LTS', '3', 'Activo'],
+          ['vm-web-01', 'Producción', '192.0.2.11', 'host-fisico-01.example', 'Ubuntu 22.04.6 LTS', '2', 'Activo'],
+          ['vm-pruebas-02', 'Desarrollo', '198.51.100.20', 'host-fisico-02.example', 'CentOS 7.9', '4', 'Activo'],
+          ['vm-bd-01', 'Producción', '192.0.2.12', 'host-fisico-02.example', 'Ubuntu 20.04.6 LTS', '2', 'Activo'],
+          ['vm-nueva-01', 'Desarrollo', 'Sin IP', 'Sin host', 'Sin definir', '0', 'Inactivo'],
+          ['vm-retirada-03', 'Producción', '192.0.2.30', 'host-fisico-03.example', 'CentOS 6.5', '0', 'Eliminado']
+        ] },
+      hosts: { act: 'Hosts físicos', titulo: 'Hosts físicos', nuevo: 'Nuevo host físico', ph: 'Buscar por nombre o dominio', filtros: ['Estado de registro'],
+        cols: ['Nombre o dominio', 'Descripción', 'IP', 'Servidores virtuales', 'Estado de registro'], kinds: 'lttne', pend: [],
+        rows: [
+          ['host-fisico-01.example', 'Servidor de producción principal', '192.0.2.2', '2', 'Activo'],
+          ['host-fisico-02.example', 'Servidor de bases de datos y pruebas', '192.0.2.3', '3', 'Activo'],
+          ['host-fisico-03.example', 'Servidor de respaldo', '192.0.2.4', '1', 'Activo']
+        ] },
+      redes: { act: 'Redes', titulo: 'Redes', nuevo: 'Nueva red', ph: 'Buscar por nombre', filtros: ['Estado de registro'], def: true,
+        cols: ['Nombre', 'Descripción', 'VLANs', 'Estado de registro'], kinds: 'lt' + 'ne', pend: [],
+        rows: [
+          ['Red de servidores', 'Equipos de producción y bases de datos', '3', 'Activo'],
+          ['Red de usuarios', 'Equipos de oficina', '1', 'Activo'],
+          ['Red de impresión', 'Impresoras y multifuncionales', '1', 'Activo']
+        ] },
+      vlans: { act: 'VLANs', titulo: 'VLANs', nuevo: 'Nueva VLAN', ph: 'Buscar por nombre', filtros: ['Red', 'Estado de registro'], def: true,
+        cols: ['Nombre', 'Red', 'IP', 'Estado de registro'], kinds: 'ltne', pend: [],
+        rows: [
+          ['Infraestructura', 'Red de servidores', '12', 'Activo'],
+          ['Servidores', 'Red de servidores', '24', 'Activo'],
+          ['Pruebas', 'Red de servidores', '9', 'Inactivo'],
+          ['Usuarios', 'Red de usuarios', '58', 'Activo']
+        ] }
+    };
+    const c = D[v];
+    const kinds = c.kinds.split('');
+    const hayElim = c.rows.some((r) => r.indexOf('Eliminado') >= 0);
+    const filas = c.rows.map((r, ri) => ({
+      op: r.indexOf('Eliminado') >= 0 ? 0.6 : 1,
+      celdas: r.map((t, i) => { const kd = kinds[i]; const e = kd === 'e'; const d = dot(t); return { t, link: kd === 'l', pend: kd === 'l' && c.pend.indexOf(ri) >= 0, txt: kd === 't' || kd === 'n', tag: kd === 'g', est: e, dotDisp: e && t !== 'Eliminado' ? 'inline-block' : 'none', dotBg: d.bg, dotBd: d.bd }; })
+    }));
+    const q = quien('trab');
+    return {
+      usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: menuI(c.act),
+      titulo: c.titulo, nuevo: c.nuevo, ph: c.ph, hayDef: !!c.def,
+      filtros: c.filtros.map((label) => ({ label })),
+      checks: [{ t: 'Mostrar eliminados', on: hayElim }, { t: 'Con campos pendientes', on: false }].concat((c.extra || []).map((t) => ({ t, on: false }))),
+      cols: c.cols.map((t) => ({ t })), tpl: kinds.map((k) => W[k]).join(' '), filas,
+      pie: 'Mostrando 1–' + filas.length + ' de ' + filas.length,
+      paginas: ['‹', '1', '›'].map((label) => { const a = label === '1'; return { label, actual: a ? 'page' : 'false', color: a ? '#FFFFFF' : (label === '‹' ? '#8A8884' : '#285A48'), fondo: a ? '#285A48' : '#FFFFFF', borde: a ? '#285A48' : '#CFE3D9' }; }),
+      tamanos: ['12', '25', '50', '100', 'Todos'].map((label) => ({ label, sel: label === '12' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

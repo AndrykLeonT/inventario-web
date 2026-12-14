@@ -118,7 +118,7 @@ describe('rol_login (authentication, before knowing who it is)', () => {
     );
   });
 
-  it.each([
+  it.each<[string, (tx: Tx) => Promise<unknown>]>([
     ['proyecto', (tx: Tx) => tx.proyecto.findMany({ select: { id: true } })],
     ['solicitud', (tx: Tx) => tx.solicitud.findMany({ select: { id: true } })],
     ['historial_cambios', (tx: Tx) => tx.historial_cambios.findMany({ take: 1 })],

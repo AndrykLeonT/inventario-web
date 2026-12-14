@@ -17,7 +17,7 @@ Los códigos `RF-`/`RNF-` de las líneas «Cubre» vienen de un documento de req
 - Se respeta la eliminación lógica (nada se borra físicamente).
 - Los cambios al esquema van en SQL nuevo en `db/`; se vuelve a correr `db/05_pruebas.sql` completo y luego `prisma db pull` (D-98). No se usa `prisma migrate dev`.
 - Textos de la interfaz en español; mensajes de error claros; confirmación antes de eliminar o cancelar y aviso breve tras guardar.
-- `pnpm verify` (lint y pruebas) pasa.
+- `pnpm verify` (lint, formato, tipos y pruebas) pasa.
 - Si la historia cambia una decisión, se actualiza `docs/decisiones.md`.
 - Se marca la tarea en `BACKLOG.md`.
 
@@ -577,3 +577,4 @@ Prior. M · Tam. — · Hito posterior (después de H7) · Cubre: RF-GES-12
 | HT-26 | **Pruebas de rendimiento:** 30 usuarios concurrentes, consultas normales por debajo de 2 s, exportaciones de varios miles de registros y revisión de índices. | H9 | M | RNF-REN-01, RNF-REN-02, RNF-REN-03 |
 | HT-27 | **Roles de base de datos y RLS en NestJS:** conexión con `app_api` y rol asumido por petición (lecturas incluidas); inicio de sesión con `rol_login`; consultas del programador siempre con `select` de las columnas permitidas; `sugerencias_texto()` para sus datalists; pruebas de rechazo por rol contra la base real. | H1 | M | D-97, RNF-SEG-02 |
 | HT-28 | **Ejecutor de migraciones del esquema:** desde el primer despliegue a producción cada cambio es un archivo numerado en `db/migraciones/`; el ejecutor aplica en orden los que faltan y anota cada uno en una tabla de control. Antes del primer despliegue se edita `db/` y se recrea la base. | H9 | S | D-98, D-100 |
+| HT-29 | **Revisión de tipos en la verificación:** se corrigen los errores de TypeScript que las pruebas (Vitest) no revisan y `pnpm verify` agrega el paso `typecheck` en API, paquete compartido y web; las imágenes de Docker se construyen y `docker compose up` levanta. | H1 | S | HT-22, HT-13, D-99 |

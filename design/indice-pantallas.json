@@ -1,0 +1,1007 @@
+[
+ {
+  "titulo": "0.1 Inicio de sesión · Normal",
+  "archivo": "project/Main.dc.html",
+  "seccion": "Módulo 0 · Acceso"
+ },
+ {
+  "titulo": "0.1 Inicio de sesión · Error de credenciales",
+  "archivo": "project/Login-Error.dc.html",
+  "seccion": "Módulo 0 · Acceso"
+ },
+ {
+  "titulo": "0.1 Inicio de sesión · Cuenta bloqueada",
+  "archivo": "project/Login-Bloqueada.dc.html",
+  "seccion": "Módulo 0 · Acceso"
+ },
+ {
+  "titulo": "0.2 Estructura base · Administrador",
+  "archivo": "project/Base-Admin.dc.html",
+  "seccion": "Módulo 0 · Estructura base por rol"
+ },
+ {
+  "titulo": "0.2 Estructura base · DBA",
+  "archivo": "project/Base-DBA.dc.html",
+  "seccion": "Módulo 0 · Estructura base por rol"
+ },
+ {
+  "titulo": "0.2 Estructura base · Programador",
+  "archivo": "project/Base-Programador.dc.html",
+  "seccion": "Módulo 0 · Estructura base por rol"
+ },
+ {
+  "titulo": "0.3 Registro no encontrado",
+  "archivo": "project/Registro-No-Encontrado.dc.html",
+  "seccion": "Módulo 0 · Acceso denegado y registro no encontrado"
+ },
+ {
+  "titulo": "0.3 Acceso denegado",
+  "archivo": "project/Acceso-Denegado.dc.html",
+  "seccion": "Módulo 0 · Acceso denegado y registro no encontrado"
+ },
+ {
+  "titulo": "0.4 Mi cuenta · Normal",
+  "archivo": "project/Cuenta-Normal.dc.html",
+  "seccion": "Módulo 0 · Mi cuenta"
+ },
+ {
+  "titulo": "0.4 Mi cuenta · Error",
+  "archivo": "project/Cuenta-Error.dc.html",
+  "seccion": "Módulo 0 · Mi cuenta"
+ },
+ {
+  "titulo": "0.4 Mi cuenta · Guardado",
+  "archivo": "project/Cuenta-Guardado.dc.html",
+  "seccion": "Módulo 0 · Mi cuenta"
+ },
+ {
+  "titulo": "1.1 Inicio · DBA",
+  "archivo": "project/Inicio-DBA.dc.html",
+  "seccion": "Módulo 1 · Inicio"
+ },
+ {
+  "titulo": "1.2 Inicio · Administrador",
+  "archivo": "project/Inicio-Admin.dc.html",
+  "seccion": "Módulo 1 · Inicio"
+ },
+ {
+  "titulo": "1.2 Inicio · Administrador sin pendientes",
+  "archivo": "project/Inicio-Admin-Sin-Pendientes.dc.html",
+  "seccion": "Módulo 1 · Inicio"
+ },
+ {
+  "titulo": "2.1 Normal",
+  "archivo": "project/Listado-IP.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.1 Con filtros",
+  "archivo": "project/Listado-IP-Filtros.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.1 Sin resultados",
+  "archivo": "project/Listado-IP-SinResultados.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.1 Sin registros",
+  "archivo": "project/Listado-IP-Vacio.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.1 Mostrando eliminados",
+  "archivo": "project/Listado-IP-Eliminados.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.1 50 por página, con desplazamiento",
+  "archivo": "project/Listado-IP-50.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.1 Con campos pendientes",
+  "archivo": "project/Listado-IP-Pendientes.dc.html",
+  "seccion": "Módulo 2 · 2.1 Listado de IP"
+ },
+ {
+  "titulo": "2.2 Datos",
+  "archivo": "project/Detalle-IP.dc.html",
+  "seccion": "Módulo 2 · 2.2 Detalle de IP"
+ },
+ {
+  "titulo": "2.2 Relaciones",
+  "archivo": "project/Detalle-IP-Relaciones.dc.html",
+  "seccion": "Módulo 2 · 2.2 Detalle de IP"
+ },
+ {
+  "titulo": "2.2 Historial de cambios",
+  "archivo": "project/Detalle-IP-Historial.dc.html",
+  "seccion": "Módulo 2 · 2.2 Detalle de IP"
+ },
+ {
+  "titulo": "2.2 Inactiva, creada para una solicitud",
+  "archivo": "project/Detalle-IP-Inactiva.dc.html",
+  "seccion": "Módulo 2 · 2.2 Detalle de IP"
+ },
+ {
+  "titulo": "2.2 Eliminada",
+  "archivo": "project/Detalle-IP-Eliminado.dc.html",
+  "seccion": "Módulo 2 · 2.2 Detalle de IP"
+ },
+ {
+  "titulo": "2.2 Activa, sin solicitud",
+  "archivo": "project/Detalle-IP-Sin-Solicitud.dc.html",
+  "seccion": "Módulo 2 · 2.2 Detalle de IP"
+ },
+ {
+  "titulo": "2.3 Vacío",
+  "archivo": "project/Form-IP.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.3 Con errores",
+  "archivo": "project/Form-IP-Errores.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.3 Formato inválido",
+  "archivo": "project/Form-IP-Invalido.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.3 Edición",
+  "archivo": "project/Form-IP-Edicion.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.3 Sugerencias de VLAN",
+  "archivo": "project/Form-IP-Sugerencias.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.3 Creada para una solicitud",
+  "archivo": "project/Form-IP-Con-Solicitud.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.3 Sin solicitud",
+  "archivo": "project/Form-IP-Sin-Solicitud.dc.html",
+  "seccion": "Módulo 2 · 2.3 Alta y edición de IP"
+ },
+ {
+  "titulo": "2.4 Eliminar",
+  "archivo": "project/Dialogo-IP-Eliminar.dc.html",
+  "seccion": "Módulo 2 · 2.4 Diálogos de IP"
+ },
+ {
+  "titulo": "2.4 No se puede eliminar",
+  "archivo": "project/Dialogo-IP-Bloqueado.dc.html",
+  "seccion": "Módulo 2 · 2.4 Diálogos de IP"
+ },
+ {
+  "titulo": "2.4 Restaurar",
+  "archivo": "project/Dialogo-IP-Restaurar.dc.html",
+  "seccion": "Módulo 2 · 2.4 Diálogos de IP"
+ },
+ {
+  "titulo": "3.1 Vigentes",
+  "archivo": "project/Mis-Solicitudes.dc.html",
+  "seccion": "Módulo 3 · 3.1 Mis solicitudes (programador)"
+ },
+ {
+  "titulo": "3.1 Finalizadas y canceladas",
+  "archivo": "project/Mis-Solicitudes-Cerradas.dc.html",
+  "seccion": "Módulo 3 · 3.1 Mis solicitudes (programador)"
+ },
+ {
+  "titulo": "3.1 Sin solicitudes",
+  "archivo": "project/Mis-Solicitudes-Vacio.dc.html",
+  "seccion": "Módulo 3 · 3.1 Mis solicitudes (programador)"
+ },
+ {
+  "titulo": "3.2 Base",
+  "archivo": "project/Solicitud-Paso1.dc.html",
+  "seccion": "Módulo 3 · 3.2 Nueva solicitud · Paso 1"
+ },
+ {
+  "titulo": "3.2 Lista de proyectos",
+  "archivo": "project/Solicitud-Paso1-Lista.dc.html",
+  "seccion": "Módulo 3 · 3.2 Nueva solicitud · Paso 1"
+ },
+ {
+  "titulo": "3.2 Proyecto existente",
+  "archivo": "project/Solicitud-Paso1-Existente.dc.html",
+  "seccion": "Módulo 3 · 3.2 Nueva solicitud · Paso 1"
+ },
+ {
+  "titulo": "3.2 Proyecto nuevo",
+  "archivo": "project/Solicitud-Paso1-Nuevo.dc.html",
+  "seccion": "Módulo 3 · 3.2 Nueva solicitud · Paso 1"
+ },
+ {
+  "titulo": "3.2 Nombre parecido",
+  "archivo": "project/Solicitud-Paso1-Parecido.dc.html",
+  "seccion": "Módulo 3 · 3.2 Nueva solicitud · Paso 1"
+ },
+ {
+  "titulo": "3.2 Con errores",
+  "archivo": "project/Solicitud-Paso1-Errores.dc.html",
+  "seccion": "Módulo 3 · 3.2 Nueva solicitud · Paso 1"
+ },
+ {
+  "titulo": "3.3 Con tres elementos",
+  "archivo": "project/Solicitud-Paso2.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.3 Sin elementos",
+  "archivo": "project/Solicitud-Paso2-Vacio.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.3 Con error",
+  "archivo": "project/Solicitud-Paso2-Error.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.3 Solicitud de base de datos",
+  "archivo": "project/Solicitud-Paso2-BaseDatos.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.3 Confirmar configuración de base de datos",
+  "archivo": "project/Dialogo-BD-Configuracion.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.3 Solicitud de API",
+  "archivo": "project/Solicitud-Paso2-API.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.3 Solicitud de servidor virtual",
+  "archivo": "project/Solicitud-Paso2-VM.dc.html",
+  "seccion": "Módulo 3 · 3.3 Nueva solicitud · Paso 2"
+ },
+ {
+  "titulo": "3.4 Revisión",
+  "archivo": "project/Solicitud-Paso3.dc.html",
+  "seccion": "Módulo 3 · 3.4 Nueva solicitud · Paso 3 y envío"
+ },
+ {
+  "titulo": "3.4 Confirmar envío",
+  "archivo": "project/Dialogo-Enviar-Solicitud.dc.html",
+  "seccion": "Módulo 3 · 3.4 Nueva solicitud · Paso 3 y envío"
+ },
+ {
+  "titulo": "3.4 Solicitud enviada",
+  "archivo": "project/Solicitud-Enviada.dc.html",
+  "seccion": "Módulo 3 · 3.4 Nueva solicitud · Paso 3 y envío"
+ },
+ {
+  "titulo": "3.4 Revisión con base de datos",
+  "archivo": "project/Solicitud-Paso3-BaseDatos.dc.html",
+  "seccion": "Módulo 3 · 3.4 Nueva solicitud · Paso 3 y envío"
+ },
+ {
+  "titulo": "3.5 Solicitado",
+  "archivo": "project/Solicitud-Detalle.dc.html",
+  "seccion": "Módulo 3 · 3.5 Detalle de mi solicitud"
+ },
+ {
+  "titulo": "3.5 En curso",
+  "archivo": "project/Solicitud-Detalle-EnCurso.dc.html",
+  "seccion": "Módulo 3 · 3.5 Detalle de mi solicitud"
+ },
+ {
+  "titulo": "3.5 Pendiente",
+  "archivo": "project/Solicitud-Detalle-Pendiente.dc.html",
+  "seccion": "Módulo 3 · 3.5 Detalle de mi solicitud"
+ },
+ {
+  "titulo": "3.5 Finalizado",
+  "archivo": "project/Solicitud-Detalle-Finalizado.dc.html",
+  "seccion": "Módulo 3 · 3.5 Detalle de mi solicitud"
+ },
+ {
+  "titulo": "3.6 Editar · Paso 1",
+  "archivo": "project/Solicitud-Paso1-Edicion.dc.html",
+  "seccion": "Módulo 3 · 3.6 Editar y cancelar mi solicitud"
+ },
+ {
+  "titulo": "3.6 Editar · Último paso",
+  "archivo": "project/Solicitud-Paso3-Edicion.dc.html",
+  "seccion": "Módulo 3 · 3.6 Editar y cancelar mi solicitud"
+ },
+ {
+  "titulo": "3.6 Diálogo de cancelación",
+  "archivo": "project/Dialogo-Cancelar-Solicitud.dc.html",
+  "seccion": "Módulo 3 · 3.6 Editar y cancelar mi solicitud"
+ },
+ {
+  "titulo": "3.6 Ya no se puede editar",
+  "archivo": "project/Solicitud-Detalle-Asignado.dc.html",
+  "seccion": "Módulo 3 · 3.6 Editar y cancelar mi solicitud"
+ },
+ {
+  "titulo": "4.1 Todas las solicitudes",
+  "archivo": "project/Gestion-Listado.dc.html",
+  "seccion": "Módulo 4 · 4.1 Listado del administrador"
+ },
+ {
+  "titulo": "4.1 Sin asignar",
+  "archivo": "project/Gestion-Listado-Sin-Asignar.dc.html",
+  "seccion": "Módulo 4 · 4.1 Listado del administrador"
+ },
+ {
+  "titulo": "4.1 Filtros activos",
+  "archivo": "project/Gestion-Listado-Filtros.dc.html",
+  "seccion": "Módulo 4 · 4.1 Listado del administrador"
+ },
+ {
+  "titulo": "4.1 Sin resultados",
+  "archivo": "project/Gestion-Listado-Sin-Resultados.dc.html",
+  "seccion": "Módulo 4 · 4.1 Listado del administrador"
+ },
+ {
+  "titulo": "4.1 Sin asignar, vacío",
+  "archivo": "project/Gestion-Listado-Sin-Asignar-Vacio.dc.html",
+  "seccion": "Módulo 4 · 4.1 Listado del administrador"
+ },
+ {
+  "titulo": "4.2 Asignadas a mí",
+  "archivo": "project/Gestion-Listado-Asignadas.dc.html",
+  "seccion": "Módulo 4 · 4.2 Listados del DBA"
+ },
+ {
+  "titulo": "4.2 En curso",
+  "archivo": "project/Gestion-Listado-En-Curso.dc.html",
+  "seccion": "Módulo 4 · 4.2 Listados del DBA"
+ },
+ {
+  "titulo": "4.2 Pendientes",
+  "archivo": "project/Gestion-Listado-Pendientes.dc.html",
+  "seccion": "Módulo 4 · 4.2 Listados del DBA"
+ },
+ {
+  "titulo": "4.3 Archivo (administrador)",
+  "archivo": "project/Gestion-Listado-Archivo.dc.html",
+  "seccion": "Módulo 4 · 4.3 Archivo"
+ },
+ {
+  "titulo": "4.3 Archivo (DBA)",
+  "archivo": "project/Gestion-Listado-Archivo-DBA.dc.html",
+  "seccion": "Módulo 4 · 4.3 Archivo"
+ },
+ {
+  "titulo": "4.4 Solicitado (administrador)",
+  "archivo": "project/Gestion-Detalle-Solicitado.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 Asignado (administrador)",
+  "archivo": "project/Gestion-Detalle-Asignado-Admin.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 Asignado (DBA)",
+  "archivo": "project/Gestion-Detalle-Asignado.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 En curso, faltan elementos",
+  "archivo": "project/Gestion-Detalle.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 En curso, todo creado",
+  "archivo": "project/Gestion-Detalle-En-Curso-Listo.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 Pendiente",
+  "archivo": "project/Gestion-Detalle-Pendiente.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 Finalizado, con reabrir",
+  "archivo": "project/Gestion-Detalle-Finalizado.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.4 Cancelado",
+  "archivo": "project/Gestion-Detalle-Cancelado.dc.html",
+  "seccion": "Módulo 4 · 4.4 Detalle de la solicitud"
+ },
+ {
+  "titulo": "4.5 Asignar solicitud",
+  "archivo": "project/Gestion-Dialogo-Asignar.dc.html",
+  "seccion": "Módulo 4 · 4.5 Asignar y reasignar"
+ },
+ {
+  "titulo": "4.5 Reasignar solicitud",
+  "archivo": "project/Gestion-Dialogo-Reasignar.dc.html",
+  "seccion": "Módulo 4 · 4.5 Asignar y reasignar"
+ },
+ {
+  "titulo": "4.5 Confirmación al asignar",
+  "archivo": "project/Gestion-Dialogo-Asignada.dc.html",
+  "seccion": "Módulo 4 · 4.5 Asignar y reasignar"
+ },
+ {
+  "titulo": "4.6 Dejar pendiente",
+  "archivo": "project/Gestion-Dialogo-Pendiente.dc.html",
+  "seccion": "Módulo 4 · 4.6 Dejar pendiente, iniciar, retomar y cancelar"
+ },
+ {
+  "titulo": "4.6 Dejar pendiente, con error",
+  "archivo": "project/Gestion-Dialogo-Pendiente-Error.dc.html",
+  "seccion": "Módulo 4 · 4.6 Dejar pendiente, iniciar, retomar y cancelar"
+ },
+ {
+  "titulo": "4.6 Iniciar solicitud",
+  "archivo": "project/Gestion-Dialogo-Iniciar.dc.html",
+  "seccion": "Módulo 4 · 4.6 Dejar pendiente, iniciar, retomar y cancelar"
+ },
+ {
+  "titulo": "4.6 Retomar solicitud",
+  "archivo": "project/Gestion-Dialogo-Retomar.dc.html",
+  "seccion": "Módulo 4 · 4.6 Dejar pendiente, iniciar, retomar y cancelar"
+ },
+ {
+  "titulo": "4.6 Cancelar solicitud",
+  "archivo": "project/Gestion-Dialogo-Cancelar.dc.html",
+  "seccion": "Módulo 4 · 4.6 Dejar pendiente, iniciar, retomar y cancelar"
+ },
+ {
+  "titulo": "4.7 Reabrir solicitud",
+  "archivo": "project/Gestion-Dialogo-Reabrir.dc.html",
+  "seccion": "Módulo 4 · 4.7 Reabrir, elementos faltantes y finalizar"
+ },
+ {
+  "titulo": "4.7 Faltan elementos para finalizar",
+  "archivo": "project/Gestion-Dialogo-Faltan-Elementos.dc.html",
+  "seccion": "Módulo 4 · 4.7 Reabrir, elementos faltantes y finalizar"
+ },
+ {
+  "titulo": "4.7 Finalizar solicitud",
+  "archivo": "project/Gestion-Dialogo-Finalizar.dc.html",
+  "seccion": "Módulo 4 · 4.7 Reabrir, elementos faltantes y finalizar"
+ },
+ {
+  "titulo": "4.8 Comentarios internos",
+  "archivo": "project/Gestion-Detalle-Comentarios.dc.html",
+  "seccion": "Módulo 4 · 4.8 Comentarios internos e historial"
+ },
+ {
+  "titulo": "4.8 Historial",
+  "archivo": "project/Gestion-Detalle-Historial.dc.html",
+  "seccion": "Módulo 4 · 4.8 Comentarios internos e historial"
+ },
+ {
+  "titulo": "5.1 Listado de proyectos",
+  "archivo": "project/Inv-Listado.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Detalle · Datos",
+  "archivo": "project/Inv-Detalle.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Detalle · Servicios",
+  "archivo": "project/Inv-Detalle-Proyecto-Servicios.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Detalle · Solicitudes",
+  "archivo": "project/Inv-Detalle-Proyecto-Solicitudes.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Detalle · Historial de cambios",
+  "archivo": "project/Inv-Detalle-Proyecto-Historial.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Nuevo proyecto",
+  "archivo": "project/Inv-Form.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Escribiendo: sugerencias",
+  "archivo": "project/Inv-Form-Proyectosugerencias.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.1 Al terminar de escribir: nombre parecido",
+  "archivo": "project/Inv-Form-Proyectoparecido.dc.html",
+  "seccion": "Módulo 5 · 5.1 Proyectos"
+ },
+ {
+  "titulo": "5.2 Aplicaciones",
+  "archivo": "project/Inv-Listado-Aplicaciones.dc.html",
+  "seccion": "Módulo 5 · 5.2 Listados de aplicaciones, APIs y bases de datos"
+ },
+ {
+  "titulo": "5.2 APIs",
+  "archivo": "project/Inv-Listado-Apis.dc.html",
+  "seccion": "Módulo 5 · 5.2 Listados de aplicaciones, APIs y bases de datos"
+ },
+ {
+  "titulo": "5.2 Bases de datos",
+  "archivo": "project/Inv-Listado-Bd.dc.html",
+  "seccion": "Módulo 5 · 5.2 Listados de aplicaciones, APIs y bases de datos"
+ },
+ {
+  "titulo": "5.3 Aplicación · Datos",
+  "archivo": "project/Inv-Detalle-Aplicacion.dc.html",
+  "seccion": "Módulo 5 · 5.3 Detalle de servicios"
+ },
+ {
+  "titulo": "5.3 Aplicación · Relaciones",
+  "archivo": "project/Inv-Detalle-Aplicacion-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.3 Detalle de servicios"
+ },
+ {
+  "titulo": "5.3 Aplicación · Historial",
+  "archivo": "project/Inv-Detalle-Aplicacion-Historial.dc.html",
+  "seccion": "Módulo 5 · 5.3 Detalle de servicios"
+ },
+ {
+  "titulo": "5.3 Base de datos · Datos",
+  "archivo": "project/Inv-Detalle-Bd.dc.html",
+  "seccion": "Módulo 5 · 5.3 Detalle de servicios"
+ },
+ {
+  "titulo": "5.3 Base de datos · Relaciones",
+  "archivo": "project/Inv-Detalle-Bd-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.3 Detalle de servicios"
+ },
+ {
+  "titulo": "5.4 Nueva aplicación",
+  "archivo": "project/Inv-Form-Aplicacion.dc.html",
+  "seccion": "Módulo 5 · 5.4 Formularios de servicios"
+ },
+ {
+  "titulo": "5.4 Nueva base de datos",
+  "archivo": "project/Inv-Form-Bd.dc.html",
+  "seccion": "Módulo 5 · 5.4 Formularios de servicios"
+ },
+ {
+  "titulo": "5.5 Listado",
+  "archivo": "project/Inv-Listado-Vm.dc.html",
+  "seccion": "Módulo 5 · 5.5 Servidores virtuales"
+ },
+ {
+  "titulo": "5.5 Detalle · Datos",
+  "archivo": "project/Inv-Detalle-Vm.dc.html",
+  "seccion": "Módulo 5 · 5.5 Servidores virtuales"
+ },
+ {
+  "titulo": "5.5 Detalle · Relaciones",
+  "archivo": "project/Inv-Detalle-Vm-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.5 Servidores virtuales"
+ },
+ {
+  "titulo": "5.5 Nuevo servidor virtual",
+  "archivo": "project/Inv-Form-Vm.dc.html",
+  "seccion": "Módulo 5 · 5.5 Servidores virtuales"
+ },
+ {
+  "titulo": "5.6 Listado",
+  "archivo": "project/Inv-Listado-Hosts.dc.html",
+  "seccion": "Módulo 5 · 5.6 Hosts físicos"
+ },
+ {
+  "titulo": "5.6 Detalle · Datos",
+  "archivo": "project/Inv-Detalle-Host.dc.html",
+  "seccion": "Módulo 5 · 5.6 Hosts físicos"
+ },
+ {
+  "titulo": "5.6 Detalle · Relaciones",
+  "archivo": "project/Inv-Detalle-Host-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.6 Hosts físicos"
+ },
+ {
+  "titulo": "5.6 Nuevo host físico",
+  "archivo": "project/Inv-Form-Host.dc.html",
+  "seccion": "Módulo 5 · 5.6 Hosts físicos"
+ },
+ {
+  "titulo": "5.7 Listado de redes",
+  "archivo": "project/Inv-Listado-Redes.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 Red · Datos",
+  "archivo": "project/Inv-Detalle-Red.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 Red · Relaciones",
+  "archivo": "project/Inv-Detalle-Red-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 Listado de VLANs",
+  "archivo": "project/Inv-Listado-Vlans.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 VLAN · Datos",
+  "archivo": "project/Inv-Detalle-Vlan.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 VLAN · Relaciones",
+  "archivo": "project/Inv-Detalle-Vlan-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 Nueva red",
+  "archivo": "project/Inv-Form-Red.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.7 Nueva VLAN",
+  "archivo": "project/Inv-Form-Vlan.dc.html",
+  "seccion": "Módulo 5 · 5.7 Redes y VLANs"
+ },
+ {
+  "titulo": "5.8 API · Datos",
+  "archivo": "project/Inv-Detalle-Api.dc.html",
+  "seccion": "Módulo 5 · 5.8 API: detalle y alta"
+ },
+ {
+  "titulo": "5.8 API · Relaciones",
+  "archivo": "project/Inv-Detalle-Api-Relaciones.dc.html",
+  "seccion": "Módulo 5 · 5.8 API: detalle y alta"
+ },
+ {
+  "titulo": "5.8 API · Historial de cambios",
+  "archivo": "project/Inv-Detalle-Api-Historial.dc.html",
+  "seccion": "Módulo 5 · 5.8 API: detalle y alta"
+ },
+ {
+  "titulo": "5.8 Nueva API",
+  "archivo": "project/Inv-Form-Api.dc.html",
+  "seccion": "Módulo 5 · 5.8 API: detalle y alta"
+ },
+ {
+  "titulo": "5.8 Nueva API, con errores",
+  "archivo": "project/Inv-Form-Api-Errores.dc.html",
+  "seccion": "Módulo 5 · 5.8 API: detalle y alta"
+ },
+ {
+  "titulo": "5.8 Editar API",
+  "archivo": "project/Inv-Form-Api-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.8 API: detalle y alta"
+ },
+ {
+  "titulo": "5.9 Editar proyecto",
+  "archivo": "project/Inv-Form-Proyecto-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Editar aplicación",
+  "archivo": "project/Inv-Form-Aplicacion-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Editar base de datos",
+  "archivo": "project/Inv-Form-Bd-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Editar servidor virtual",
+  "archivo": "project/Inv-Form-Vm-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Editar host físico",
+  "archivo": "project/Inv-Form-Host-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Editar red",
+  "archivo": "project/Inv-Form-Red-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Editar VLAN",
+  "archivo": "project/Inv-Form-Vlan-Editar.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Cambios guardados",
+  "archivo": "project/Inv-Aviso-Guardado.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.9 Registro creado",
+  "archivo": "project/Inv-Aviso-Creada.dc.html",
+  "seccion": "Módulo 5 · 5.9 Editar registros del inventario"
+ },
+ {
+  "titulo": "5.10 API inactiva",
+  "archivo": "project/Inv-Detalle-Api-Inactivo.dc.html",
+  "seccion": "Módulo 5 · 5.10 Activar e inactivar"
+ },
+ {
+  "titulo": "5.10 Marcar como inactivo",
+  "archivo": "project/Inv-Dialogo-Inactivar.dc.html",
+  "seccion": "Módulo 5 · 5.10 Activar e inactivar"
+ },
+ {
+  "titulo": "5.10 Marcar como activo",
+  "archivo": "project/Inv-Dialogo-Activar.dc.html",
+  "seccion": "Módulo 5 · 5.10 Activar e inactivar"
+ },
+ {
+  "titulo": "5.11 Eliminar aplicación",
+  "archivo": "project/Inv-Dialogo-Eliminar-Aplicacion.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Eliminar API",
+  "archivo": "project/Inv-Dialogo-Eliminar-Api.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Eliminar base de datos",
+  "archivo": "project/Inv-Dialogo-Eliminar-Bd.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Registro eliminado",
+  "archivo": "project/Inv-Aviso-Eliminado.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Proyecto con servicios",
+  "archivo": "project/Inv-Dialogo-Bloqueado-Proyecto.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Servidor virtual con servicios",
+  "archivo": "project/Inv-Dialogo-Bloqueado-Vm.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Host con servidores virtuales",
+  "archivo": "project/Inv-Dialogo-Bloqueado-Host.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Red con VLANs",
+  "archivo": "project/Inv-Dialogo-Bloqueado-Red.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 VLAN con IP",
+  "archivo": "project/Inv-Dialogo-Bloqueado-Vlan.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Registro eliminado (administrador)",
+  "archivo": "project/Inv-Detalle-Aplicacion-Eliminado.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Restaurar registro",
+  "archivo": "project/Inv-Dialogo-Restaurar.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Restaurar, proyecto eliminado",
+  "archivo": "project/Inv-Dialogo-Restaurar-Bloqueado.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "5.11 Registro restaurado",
+  "archivo": "project/Inv-Aviso-Restaurado.dc.html",
+  "seccion": "Módulo 5 · 5.11 Eliminar y restaurar"
+ },
+ {
+  "titulo": "6.1 Catálogos · Sistema operativo",
+  "archivo": "project/Cat-Catalogos.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Vista del DBA",
+  "archivo": "project/Cat-Catalogos-So-Dba.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Criticidad",
+  "archivo": "project/Cat-Catalogos-Criticidad.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Estilo de la API",
+  "archivo": "project/Cat-Catalogos-Estilo-Api.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Agregar valor",
+  "archivo": "project/Cat-Dialogo-Agregar.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Agregar valor, con sugerencias",
+  "archivo": "project/Cat-Dialogo-Agregar-Sugerencias.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Agregar valor, ya existe",
+  "archivo": "project/Cat-Dialogo-Agregar-Error.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Renombrar valor",
+  "archivo": "project/Cat-Dialogo-Renombrar.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Desactivar valor en uso",
+  "archivo": "project/Cat-Dialogo-Desactivar.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Activar valor",
+  "archivo": "project/Cat-Dialogo-Activar.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.1 Valor agregado",
+  "archivo": "project/Cat-Dialogo-Agregado.dc.html",
+  "seccion": "Módulo 6 · 6.1 Catálogos: listas de valores"
+ },
+ {
+  "titulo": "6.2 Dependencias",
+  "archivo": "project/Cat-Catalogos-Dependencias.dc.html",
+  "seccion": "Módulo 6 · 6.2 Dependencias y áreas"
+ },
+ {
+  "titulo": "6.2 Áreas",
+  "archivo": "project/Cat-Catalogos-Areas.dc.html",
+  "seccion": "Módulo 6 · 6.2 Dependencias y áreas"
+ },
+ {
+  "titulo": "6.2 Agregar área",
+  "archivo": "project/Cat-Dialogo-Agregar-Area.dc.html",
+  "seccion": "Módulo 6 · 6.2 Dependencias y áreas"
+ },
+ {
+  "titulo": "6.2 Desactivar dependencia con áreas",
+  "archivo": "project/Cat-Dialogo-Desactivar-Dependencia.dc.html",
+  "seccion": "Módulo 6 · 6.2 Dependencias y áreas"
+ },
+ {
+  "titulo": "6.3 Listado de usuarios",
+  "archivo": "project/Usr-Listado.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Listado con filtros",
+  "archivo": "project/Usr-Listado-Filtros.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Sin resultados",
+  "archivo": "project/Usr-Listado-Sinresultados.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Nuevo usuario",
+  "archivo": "project/Usr-Form.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Nuevo usuario, con errores",
+  "archivo": "project/Usr-Form-Nuevo-Error.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Editar usuario",
+  "archivo": "project/Usr-Form-Editar.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Restablecer contraseña",
+  "archivo": "project/Usr-Dialogo-Restablecer.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Restablecer, con error",
+  "archivo": "project/Usr-Dialogo-Restablecer-Error.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Contraseña restablecida",
+  "archivo": "project/Usr-Dialogo-Restablecida.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Desactivar usuario",
+  "archivo": "project/Usr-Dialogo-Desactivar.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Desactivar, con solicitudes vigentes",
+  "archivo": "project/Usr-Dialogo-Desactivar-Advertencia.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "6.3 Activar usuario",
+  "archivo": "project/Usr-Dialogo-Activar.dc.html",
+  "seccion": "Módulo 6 · 6.3 Usuarios"
+ },
+ {
+  "titulo": "7.1 Panel · Administrador",
+  "archivo": "project/Ind-Panel.dc.html",
+  "seccion": "Módulo 7 · 7.1 Panel de indicadores"
+ },
+ {
+  "titulo": "7.1 Panel · DBA",
+  "archivo": "project/Ind-Panel-Dba.dc.html",
+  "seccion": "Módulo 7 · 7.1 Panel de indicadores"
+ },
+ {
+  "titulo": "7.2 Exportar a Excel",
+  "archivo": "project/Exp-Dialogo-Excel.dc.html",
+  "seccion": "Módulo 7 · 7.2 Exportación"
+ },
+ {
+  "titulo": "7.2 Exportar a PDF",
+  "archivo": "project/Exp-Dialogo-Pdf.dc.html",
+  "seccion": "Módulo 7 · 7.2 Exportación"
+ },
+ {
+  "titulo": "7.2 Archivo generado",
+  "archivo": "project/Exp-Dialogo-Generado.dc.html",
+  "seccion": "Módulo 7 · 7.2 Exportación"
+ },
+ {
+  "titulo": "7.2 Nada que exportar",
+  "archivo": "project/Exp-Dialogo-Vacio.dc.html",
+  "seccion": "Módulo 7 · 7.2 Exportación"
+ },
+ {
+  "titulo": "7.3 Importar · Paso 1 · Subir archivo",
+  "archivo": "project/Imp-Importacion.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ },
+ {
+  "titulo": "7.3 Importar · Paso 1 · Archivo elegido",
+  "archivo": "project/Imp-Importacion-Paso1archivo.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ },
+ {
+  "titulo": "7.3 Importar · Paso 2 · Revisar",
+  "archivo": "project/Imp-Importacion-Paso2.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ },
+ {
+  "titulo": "7.3 Importar · Paso 3 · Confirmar",
+  "archivo": "project/Imp-Importacion-Paso3.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ },
+ {
+  "titulo": "7.3 Importación terminada",
+  "archivo": "project/Imp-Importacion-Terminada.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ },
+ {
+  "titulo": "7.3 Importar APIs · Archivo elegido",
+  "archivo": "project/Imp-Importacion-Paso1apis.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ },
+ {
+  "titulo": "7.3 Importar · Vista del DBA",
+  "archivo": "project/Imp-Importacion-Paso1dba.dc.html",
+  "seccion": "Módulo 7 · 7.3 Importar"
+ }
+]

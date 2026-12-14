@@ -18,8 +18,11 @@ export class ServicioService {
     context: TransactionContext,
     input: CrearServicioInput,
   ): Promise<{ id: number; tipo: CrearServicioInput['tipo'] }> {
-    if (!isTipoServicio(input?.tipo))
-      throw new Error(`Unknown servicio type: ${String(input?.tipo)}`);
+    // Read as `unknown` on purpose: the caller may send anything at run time (a DTO is not validated yet),
+    // and after the guard TypeScript would take `input.tipo` for `never` in the message.
+    const tipoPedido: unknown = (input as { tipo?: unknown } | undefined)?.tipo;
+    if (!isTipoServicio(tipoPedido))
+      throw new Error(`Unknown servicio type: ${String(tipoPedido)}`);
     const cambioId = context.cambioId ?? randomUUID();
     try {
       return await this.transaction.run({ ...context, cambioId }, async (tx) => {

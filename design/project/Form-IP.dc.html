@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Formulario de IP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:900px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">Luis Mendoza</span>
+          <span style="font-size:12px;color:#408A71">DBA</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">LM</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#ip" style="color:#285A48;text-decoration:none">IP</a> › <span style="color:#091413">{{ruta}}</span></nav>
+        <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">{{titulo}}</h1>
+
+        <form onsubmit="return false" style="width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 24px;align-items:start">
+          <div>
+            <label for="ip" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Dirección IP <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+            <input id="ip" type="text" value="{{ip.val}}" aria-invalid="{{ip.inv}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:{{ip.bg}};border:1px solid {{ip.bd}};border-radius:6px">
+            <sc-if value="{{ip.hayError}}" hint-placeholder-val="{{false}}">
+              <p style="margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9B2C2C"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>{{ip.error}}</span><sc-if value="{{ip.hayEnlace}}" hint-placeholder-val="{{false}}"><a href="#ver-ip" style="color:#285A48;font-weight:600">Ver la IP existente</a></sc-if></p>
+            </sc-if>
+            <sc-if value="{{ip.hayAyuda}}" hint-placeholder-val="{{true}}">
+              <p style="margin:6px 0 0;font-size:12px;color:#55534F">Formato IPv4, por ejemplo 192.0.2.10</p>
+            </sc-if>
+          </div>
+
+          <div>
+            <label for="nombre" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Nombre</label>
+            <input id="nombre" type="text" value="{{nombre}}" list="nombres" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+            <datalist id="nombres"><option value="srv-db-01"></option><option value="srv-web-01"></option></datalist>
+          </div>
+
+          <div style="position:relative">
+            <label for="vlan" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">VLAN <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+            <input id="vlan" type="text" value="{{vlan.val}}" placeholder="Busca por nombre" aria-invalid="{{vlan.inv}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:{{vlan.bg}};border:1px solid {{vlan.bd}};border-radius:6px">
+            <sc-if value="{{vlan.hayError}}" hint-placeholder-val="{{false}}">
+              <p style="margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9B2C2C"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Elige una VLAN de la lista</p>
+            </sc-if>
+            <sc-if value="{{abierta}}" hint-placeholder-val="{{false}}">
+              <ul role="listbox" aria-label="Sugerencias de VLAN" style="position:absolute;z-index:2;left:0;right:0;top:62px;margin:0;padding:4px;list-style:none;background:#FFFFFF;border:1px solid #408A71;border-radius:6px;box-shadow:0 2px 4px rgba(9,20,19,0.06)">
+                <sc-for list="{{sugerencias}}" as="s" hint-placeholder-count="3">
+                  <li role="option" aria-selected="{{s.sel}}" style="padding:8px 10px;border-radius:4px;font-size:13px;background:{{s.fondo}};color:#091413">{{s.texto}}</li>
+                </sc-for>
+              </ul>
+            </sc-if>
+          </div>
+
+          <div>
+            <label for="tipo" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Tipo de asignación <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+            <select id="tipo" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:{{tipoColor}};background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+              <sc-for list="{{tipos}}" as="t" hint-placeholder-count="6">
+                <option value="{{t.valor}}" selected="{{t.sel}}">{{t.texto}}</option>
+              </sc-for>
+            </select>
+          </div>
+
+          <sc-if value="{{hayAsignada}}" hint-placeholder-val="{{true}}">
+            <div>
+              <label for="asig" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Asignada a</label>
+              <input id="asig" type="text" value="{{asig.val}}" placeholder="{{asig.ph}}" list="asignables" disabled="{{asig.off}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:{{asig.bg}};border:1px solid {{asig.bd}};border-radius:6px">
+              <datalist id="asignables"><option value="vm-db-01"></option><option value="vm-web-01"></option></datalist>
+              <p style="margin:6px 0 0;font-size:12px;color:#55534F">{{asig.ayuda}}</p>
+            </div>
+          </sc-if>
+          <sc-if value="{{hayNotaTipo}}" hint-placeholder-val="{{false}}">
+            <p style="grid-column:1 / -1;margin:0;padding:10px 12px;background:#E3F2EA;border:1px solid #CFE3D9;border-radius:6px;font-size:12px;color:#285A48">Para este tipo, el nombre de la IP describe a quién pertenece.</p>
+          </sc-if>
+          <div>
+            <fieldset style="margin:0;padding:0;border:0;min-width:0">
+              <legend style="padding:0;margin-bottom:8px;font-size:12px;font-weight:600">¿El servicio se encuentra activo? <span aria-hidden="true" style="color:#9B2C2C">*</span></legend>
+              <div style="display:flex;gap:24px;font-size:13px;height:36px;align-items:center">
+                <label style="display:inline-flex;align-items:center;gap:8px"><input type="radio" name="activo" checked="{{activoSi}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">Sí</label>
+                <label style="display:inline-flex;align-items:center;gap:8px"><input type="radio" name="activo" checked="{{activoNo}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">No</label>
+              </div>
+              <sc-if value="{{hayErrActivo}}" hint-placeholder-val="{{false}}">
+                <p style="margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9B2C2C"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Indica si el servicio se encuentra activo</p>
+              </sc-if>
+              <p style="margin:6px 0 0;font-size:12px;color:#55534F">Define el estado de registro: Activo o Inactivo.</p>
+            </fieldset>
+          </div>
+          <div>
+            <label for="tiem" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Tiempo de actividad</label>
+            <select id="tiem" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px"><option value="indefinido" selected="{{tiemInd}}">Indefinido</option><option value="temporal" selected="{{tiemTem}}">Temporal</option></select>
+          </div>
+          <sc-if value="{{hayMeses}}" hint-placeholder-val="{{false}}">
+            <div>
+              <label for="meses" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Duración (meses) <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+              <input id="meses" type="text" value="{{meses}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+              <p style="margin:6px 0 0;font-size:12px;color:#55534F">Número de meses que estará activo</p>
+            </div>
+          </sc-if>
+          <div style="grid-column:1 / -1;border-top:1px solid #CFE3D9;padding-top:20px;display:flex;flex-direction:column;gap:16px">
+            <fieldset style="margin:0;padding:0;border:0;min-width:0">
+              <legend style="padding:0;margin-bottom:8px;font-size:12px;font-weight:600">¿Fue creada para cumplir con una solicitud? <span aria-hidden="true" style="color:#9B2C2C">*</span></legend>
+              <div style="display:flex;gap:24px;font-size:13px">
+                <label style="display:inline-flex;align-items:center;gap:8px"><input type="radio" name="origen" checked="{{radioSi}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">Sí</label>
+                <label style="display:inline-flex;align-items:center;gap:8px"><input type="radio" name="origen" checked="{{radioNo}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">No</label>
+              </div>
+              <sc-if value="{{hayErrOrigen}}" hint-placeholder-val="{{false}}">
+                <p style="margin:6px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9B2C2C"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Indica si fue creada para una solicitud</p>
+              </sc-if>
+            </fieldset>
+            <sc-if value="{{haySol}}" hint-placeholder-val="{{false}}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 24px;align-items:start">
+                <div>
+                  <label for="sol" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Solicitud <span aria-hidden="true" style="color:#9B2C2C">*</span></label>
+                  <input id="sol" type="text" value="{{solVal}}" list="solicitudes" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                  <datalist id="solicitudes"><option value="SOL-2026-0031">Sistema de becas</option><option value="SOL-2026-0035">Portal de trámites</option></datalist>
+                  <p style="margin:6px 0 0;font-size:12px;color:#55534F">Sugerencias de las solicitudes vigentes.</p>
+                </div>
+                <div>
+                  <label for="mot1" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Motivo de creación</label>
+                  <input id="mot1" type="text" value="{{motAuto}}" disabled="" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:6px">
+                  <p style="margin:6px 0 0;font-size:12px;color:#55534F">Se agrega automáticamente. La IP quedará ligada a esa solicitud.</p>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{noSol}}" hint-placeholder-val="{{false}}">
+              <div style="max-width:560px">
+                <label for="mot2" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Motivo de creación</label>
+                <input id="mot2" type="text" value="{{motVal}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                <p style="margin:6px 0 0;font-size:12px;color:#55534F">Opcional. Por ejemplo: pruebas o un experimento. Puedes dejarlo en blanco.</p>
+              </div>
+            </sc-if>
+          </div>
+          </div>
+          <div>
+            <label for="notas" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Notas</label>
+            <textarea id="notas" rows="5" style="width:100%;box-sizing:border-box;padding:8px 12px;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;resize:vertical">{{notas}}</textarea>
+            <p style="margin:6px 0 0;font-size:12px;color:#55534F">Opcional.</p>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px">
+            <button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Cancelar</button>
+            <button type="submit" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["vacio","errores","invalido","edicion","sugerencias","consolicitud","sinsolicitud"],"default":"vacio"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'vacio';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const ok = { bg: '#FFFFFF', bd: '#CFE3D9', inv: 'false' };
+    const mal = { bg: '#FDF3F3', bd: '#9B2C2C', inv: 'true' };
+    let ip = { ...ok, val: '', hayError: false, hayEnlace: false, error: '', hayAyuda: true };
+    let vlan = { ...ok, val: '', hayError: false };
+    let tipo = '';
+    let nombre = '';
+    let asig = { val: '', ph: 'Elige un tipo de asignación primero', off: true, bg: '#ECEBEA', bd: '#D5D3D1', ayuda: 'Se habilita si el tipo es Servidor virtual o Host físico.' };
+    const asigOn = (val) => ({ val, ph: 'Busca un servidor virtual', off: false, bg: '#FFFFFF', bd: '#CFE3D9', ayuda: 'Sugerencias de los servidores virtuales registrados.' });
+    let titulo = 'Nueva IP', ruta = 'Nueva IP';
+    let abierta = false;
+    let orig = 'none', errOrigen = false, solVal = '', motAuto = '', motVal = '';
+    let activo = 'none', errActivo = false, tiem = 'indef', meses = '';
+    if (v === 'errores') {
+      ip = { ...mal, val: '192.0.2.11', hayError: true, hayEnlace: true, error: 'Esa dirección ya está registrada. ', hayAyuda: false };
+      vlan = { ...mal, val: 'Ser', hayError: true };
+      tipo = 'Servidor virtual'; nombre = 'srv-db-02'; asig = asigOn('');
+      errOrigen = true; errActivo = true;
+    }
+    if (v === 'invalido') {
+      ip = { ...mal, val: '192.0.2', hayError: true, hayEnlace: false, error: 'Escribe una dirección IPv4 válida', hayAyuda: false };
+      vlan = { ...ok, val: 'Usuarios', hayError: false };
+      tipo = 'Usuario'; nombre = 'pc-contabilidad-05';
+      orig = 'no'; activo = 'si';
+    }
+    if (v === 'edicion') {
+      titulo = 'Editar IP'; ruta = '192.0.2.11 › Editar IP';
+      ip = { ...ok, val: '192.0.2.11', hayError: false, hayEnlace: false, error: '', hayAyuda: true };
+      vlan = { ...ok, val: 'Servidores', hayError: false };
+      tipo = 'Servidor virtual'; nombre = 'srv-db-01'; asig = asigOn('vm-db-01');
+      orig = 'si'; activo = 'si'; solVal = 'SOL-2026-0018'; motAuto = 'Solicitud SOL-2026-0018 · Nómina institucional';
+    }
+    if (v === 'consolicitud' || v === 'sinsolicitud') {
+      ip = { ...ok, val: '192.0.2.12', hayError: false, hayEnlace: false, error: '', hayAyuda: true };
+      vlan = { ...ok, val: 'Servidores', hayError: false };
+      tipo = 'Servidor virtual'; nombre = 'srv-api-01'; asig = asigOn('');
+      activo = 'si';
+      if (v === 'consolicitud') { tiem = 'temp'; meses = '6'; orig = 'si'; solVal = 'SOL-2026-0031'; motAuto = 'Solicitud SOL-2026-0031 · Sistema de becas'; }
+      else { orig = 'no'; motVal = 'Pruebas de carga de la API de becas'; }
+    }
+    if (v === 'sugerencias') {
+      vlan = { ...ok, val: 'Ser', hayError: false };
+      abierta = true;
+    }
+    const tiposLista = ['Servidor virtual', 'Host físico', 'Usuario', 'Impresora', 'Otro'];
+    const tipos = [{ valor: '', texto: 'Selecciona un tipo', sel: tipo === '' }].concat(tiposLista.map((t) => ({ valor: t, texto: t, sel: t === tipo })));
+    const esAsignable = tipo === 'Servidor virtual' || tipo === 'Host físico';
+    const sinTipo = tipo === '';
+    const notas = v === 'edicion' ? 'Asignada al servidor de la base de datos de nómina.' : '';
+    return {
+      notas,
+      groups: [
+        { title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo']) },
+        { title: 'Inventario', items: mk(['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'], 'IP') }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }
+      ],
+      titulo, ruta, ip, vlan, nombre, asig, tipos,
+      activoSi: activo === 'si', activoNo: activo === 'no', hayErrActivo: errActivo, tiemInd: tiem === 'indef', tiemTem: tiem === 'temp', hayMeses: tiem === 'temp', meses,
+      radioSi: orig === 'si', radioNo: orig === 'no', haySol: orig === 'si', noSol: orig === 'no', hayErrOrigen: errOrigen, solVal, motAuto, motVal,
+      tipoColor: sinTipo ? '#6B6965' : '#091413',
+      hayAsignada: esAsignable || sinTipo,
+      hayNotaTipo: !esAsignable && !sinTipo,
+      abierta,
+      sugerencias: [
+        { texto: 'Infraestructura', fondo: 'transparent', sel: 'false' },
+        { texto: 'Servidores', fondo: '#E3F2EA', sel: 'true' },
+        { texto: 'Pruebas', fondo: 'transparent', sel: 'false' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

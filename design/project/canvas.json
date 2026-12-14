@@ -1,0 +1,2191 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Acceso-Denegado.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.3 Acceso denegado",
+      "w": 1440,
+      "x": 1520,
+      "y": 5650
+    },
+    "Base-Admin.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.2 Estructura base · Administrador",
+      "w": 1440,
+      "x": 0,
+      "y": 1700
+    },
+    "Base-DBA.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.2 Estructura base · DBA",
+      "w": 1440,
+      "x": 1520,
+      "y": 1700
+    },
+    "Base-Programador.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.2 Estructura base · Programador",
+      "w": 1440,
+      "x": 3040,
+      "y": 1700
+    },
+    "Cat-Catalogos-Areas.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.2 Áreas",
+      "w": 1440,
+      "x": 1520,
+      "y": 57900
+    },
+    "Cat-Catalogos-Criticidad.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Criticidad",
+      "w": 1440,
+      "x": 3040,
+      "y": 53250
+    },
+    "Cat-Catalogos-Dependencias.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.2 Dependencias",
+      "w": 1440,
+      "x": 0,
+      "y": 57900
+    },
+    "Cat-Catalogos-Estilo-Api.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Estilo de la API",
+      "w": 1440,
+      "x": 4560,
+      "y": 53250
+    },
+    "Cat-Catalogos-So-Dba.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Vista del DBA",
+      "w": 1440,
+      "x": 1520,
+      "y": 53250
+    },
+    "Cat-Catalogos.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Catálogos · Sistema operativo",
+      "w": 1440,
+      "x": 0,
+      "y": 53250
+    },
+    "Cat-Dialogo-Activar.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Activar valor",
+      "w": 1440,
+      "x": 0,
+      "y": 56250
+    },
+    "Cat-Dialogo-Agregado.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Valor agregado",
+      "w": 1440,
+      "x": 1520,
+      "y": 56250
+    },
+    "Cat-Dialogo-Agregar-Area.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.2 Agregar área",
+      "w": 1440,
+      "x": 3040,
+      "y": 57900
+    },
+    "Cat-Dialogo-Agregar-Error.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Agregar valor, ya existe",
+      "w": 1440,
+      "x": 3040,
+      "y": 54750
+    },
+    "Cat-Dialogo-Agregar-Sugerencias.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Agregar valor, con sugerencias",
+      "w": 1440,
+      "x": 1520,
+      "y": 54750
+    },
+    "Cat-Dialogo-Agregar.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Agregar valor",
+      "w": 1440,
+      "x": 0,
+      "y": 54750
+    },
+    "Cat-Dialogo-Desactivar-Dependencia.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.2 Desactivar dependencia con áreas",
+      "w": 1440,
+      "x": 4560,
+      "y": 57900
+    },
+    "Cat-Dialogo-Desactivar.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Desactivar valor en uso",
+      "w": 1440,
+      "x": 6080,
+      "y": 54750
+    },
+    "Cat-Dialogo-Renombrar.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "6.1 Renombrar valor",
+      "w": 1440,
+      "x": 4560,
+      "y": 54750
+    },
+    "Cuenta-Error.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.4 Mi cuenta · Error",
+      "w": 1440,
+      "x": 1520,
+      "y": 4400
+    },
+    "Cuenta-Guardado.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.4 Mi cuenta · Guardado",
+      "w": 1440,
+      "x": 3040,
+      "y": 4400
+    },
+    "Cuenta-Normal.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.4 Mi cuenta · Normal",
+      "w": 1440,
+      "x": 0,
+      "y": 4400
+    },
+    "Detalle-IP-Eliminado.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.2 Eliminada",
+      "w": 1440,
+      "x": 6080,
+      "y": 8550
+    },
+    "Detalle-IP-Historial.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.2 Historial de cambios",
+      "w": 1440,
+      "x": 3040,
+      "y": 8550
+    },
+    "Detalle-IP-Inactiva.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.2 Inactiva, creada para una solicitud",
+      "w": 1440,
+      "x": 4560,
+      "y": 8550
+    },
+    "Detalle-IP-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.2 Relaciones",
+      "w": 1440,
+      "x": 1520,
+      "y": 8550
+    },
+    "Detalle-IP-Sin-Solicitud.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.2 Activa, sin solicitud",
+      "w": 1440,
+      "x": 7600,
+      "y": 8550
+    },
+    "Detalle-IP.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.2 Datos",
+      "w": 1440,
+      "x": 0,
+      "y": 8550
+    },
+    "Dialogo-BD-Configuracion.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Confirmar configuración de base de datos",
+      "w": 1440,
+      "x": 6080,
+      "y": 15750
+    },
+    "Dialogo-Cancelar-Solicitud.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.6 Diálogo de cancelación",
+      "w": 1440,
+      "x": 3040,
+      "y": 20450
+    },
+    "Dialogo-Enviar-Solicitud.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "3.4 Confirmar envío",
+      "w": 1440,
+      "x": 1520,
+      "y": 17350
+    },
+    "Dialogo-IP-Bloqueado.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.4 No se puede eliminar",
+      "w": 1440,
+      "x": 1520,
+      "y": 11450
+    },
+    "Dialogo-IP-Eliminar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.4 Eliminar",
+      "w": 1440,
+      "x": 0,
+      "y": 11450
+    },
+    "Dialogo-IP-Restaurar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.4 Restaurar",
+      "w": 1440,
+      "x": 3040,
+      "y": 11450
+    },
+    "Exp-Dialogo-Excel.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.2 Exportar a Excel",
+      "w": 1440,
+      "x": -31,
+      "y": 65550
+    },
+    "Exp-Dialogo-Generado.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.2 Archivo generado",
+      "w": 1440,
+      "x": 3040,
+      "y": 65550
+    },
+    "Exp-Dialogo-Pdf.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.2 Exportar a PDF",
+      "w": 1440,
+      "x": 1520,
+      "y": 65550
+    },
+    "Exp-Dialogo-Vacio.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.2 Nada que exportar",
+      "w": 1440,
+      "x": 4560,
+      "y": 65550
+    },
+    "Form-IP-Con-Solicitud.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Creada para una solicitud",
+      "w": 1440,
+      "x": 7600,
+      "y": 10050
+    },
+    "Form-IP-Edicion.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Edición",
+      "w": 1440,
+      "x": 4560,
+      "y": 10050
+    },
+    "Form-IP-Errores.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Con errores",
+      "w": 1440,
+      "x": 1520,
+      "y": 10050
+    },
+    "Form-IP-Invalido.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Formato inválido",
+      "w": 1440,
+      "x": 3040,
+      "y": 10050
+    },
+    "Form-IP-Sin-Solicitud.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Sin solicitud",
+      "w": 1440,
+      "x": 9120,
+      "y": 10050
+    },
+    "Form-IP-Sugerencias.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Sugerencias de VLAN",
+      "w": 1440,
+      "x": 6080,
+      "y": 10050
+    },
+    "Form-IP.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "2.3 Vacío",
+      "w": 1440,
+      "x": 0,
+      "y": 10050
+    },
+    "Gestion-Detalle-Asignado-Admin.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 Asignado (administrador)",
+      "w": 1440,
+      "x": 1520,
+      "y": 26750
+    },
+    "Gestion-Detalle-Asignado.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 Asignado (DBA)",
+      "w": 1440,
+      "x": 3040,
+      "y": 26750
+    },
+    "Gestion-Detalle-Cancelado.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 Cancelado",
+      "w": 1440,
+      "x": 3040,
+      "y": 28450
+    },
+    "Gestion-Detalle-Comentarios.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.8 Comentarios internos",
+      "w": 1440,
+      "x": 0,
+      "y": 30150
+    },
+    "Gestion-Detalle-En-Curso-Listo.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 En curso, todo creado",
+      "w": 1440,
+      "x": 6080,
+      "y": 26750
+    },
+    "Gestion-Detalle-Finalizado.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 Finalizado, con reabrir",
+      "w": 1440,
+      "x": 1520,
+      "y": 28450
+    },
+    "Gestion-Detalle-Historial.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.8 Historial",
+      "w": 1440,
+      "x": 1520,
+      "y": 30150
+    },
+    "Gestion-Detalle-Pendiente.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 Pendiente",
+      "w": 1440,
+      "x": 0,
+      "y": 28450
+    },
+    "Gestion-Detalle-Solicitado.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 Solicitado (administrador)",
+      "w": 1440,
+      "x": 0,
+      "y": 26750
+    },
+    "Gestion-Detalle.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.4 En curso, faltan elementos",
+      "w": 1440,
+      "x": 4560,
+      "y": 26750
+    },
+    "Gestion-Dialogo-Asignada.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.5 Confirmación al asignar",
+      "w": 1440,
+      "x": 3040,
+      "y": 31850
+    },
+    "Gestion-Dialogo-Asignar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.5 Asignar solicitud",
+      "w": 1440,
+      "x": 0,
+      "y": 31850
+    },
+    "Gestion-Dialogo-Cancelar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.6 Cancelar solicitud",
+      "w": 1440,
+      "x": 6080,
+      "y": 33550
+    },
+    "Gestion-Dialogo-Faltan-Elementos.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.7 Faltan elementos para finalizar",
+      "w": 1440,
+      "x": 1520,
+      "y": 35250
+    },
+    "Gestion-Dialogo-Finalizar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.7 Finalizar solicitud",
+      "w": 1440,
+      "x": 3040,
+      "y": 35250
+    },
+    "Gestion-Dialogo-Iniciar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.6 Iniciar solicitud",
+      "w": 1440,
+      "x": 3040,
+      "y": 33550
+    },
+    "Gestion-Dialogo-Pendiente-Error.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.6 Dejar pendiente, con error",
+      "w": 1440,
+      "x": 1520,
+      "y": 33550
+    },
+    "Gestion-Dialogo-Pendiente.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.6 Dejar pendiente",
+      "w": 1440,
+      "x": 0,
+      "y": 33550
+    },
+    "Gestion-Dialogo-Reabrir.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.7 Reabrir solicitud",
+      "w": 1440,
+      "x": 0,
+      "y": 35250
+    },
+    "Gestion-Dialogo-Reasignar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.5 Reasignar solicitud",
+      "w": 1440,
+      "x": 1520,
+      "y": 31850
+    },
+    "Gestion-Dialogo-Retomar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "4.6 Retomar solicitud",
+      "w": 1440,
+      "x": 4560,
+      "y": 33550
+    },
+    "Gestion-Listado-Archivo-DBA.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.3 Archivo (DBA)",
+      "w": 1440,
+      "x": 1520,
+      "y": 25250
+    },
+    "Gestion-Listado-Archivo.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.3 Archivo (administrador)",
+      "w": 1440,
+      "x": 0,
+      "y": 25250
+    },
+    "Gestion-Listado-Asignadas.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.2 Asignadas a mí",
+      "w": 1440,
+      "x": 0,
+      "y": 23750
+    },
+    "Gestion-Listado-En-Curso.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.2 En curso",
+      "w": 1440,
+      "x": 1520,
+      "y": 23750
+    },
+    "Gestion-Listado-Filtros.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.1 Filtros activos",
+      "w": 1440,
+      "x": 3040,
+      "y": 22000
+    },
+    "Gestion-Listado-Pendientes.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.2 Pendientes",
+      "w": 1440,
+      "x": 3040,
+      "y": 23750
+    },
+    "Gestion-Listado-Sin-Asignar-Vacio.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.1 Sin asignar, vacío",
+      "w": 1440,
+      "x": 6080,
+      "y": 22000
+    },
+    "Gestion-Listado-Sin-Asignar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.1 Sin asignar",
+      "w": 1440,
+      "x": 1520,
+      "y": 22000
+    },
+    "Gestion-Listado-Sin-Resultados.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.1 Sin resultados",
+      "w": 1440,
+      "x": 4560,
+      "y": 22000
+    },
+    "Gestion-Listado.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "4.1 Todas las solicitudes",
+      "w": 1440,
+      "x": 0,
+      "y": 22000
+    },
+    "Imp-Importacion-Paso1apis.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importar APIs · Archivo elegido",
+      "w": 1440,
+      "x": 0,
+      "y": 68500
+    },
+    "Imp-Importacion-Paso1archivo.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importar · Paso 1 · Archivo elegido",
+      "w": 1440,
+      "x": 1520,
+      "y": 67100
+    },
+    "Imp-Importacion-Paso1dba.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importar · Vista del DBA",
+      "w": 1440,
+      "x": 1520,
+      "y": 68500
+    },
+    "Imp-Importacion-Paso2.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importar · Paso 2 · Revisar",
+      "w": 1440,
+      "x": 3040,
+      "y": 67100
+    },
+    "Imp-Importacion-Paso3.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importar · Paso 3 · Confirmar",
+      "w": 1440,
+      "x": 4560,
+      "y": 67100
+    },
+    "Imp-Importacion-Terminada.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importación terminada",
+      "w": 1440,
+      "x": 6080,
+      "y": 67100
+    },
+    "Imp-Importacion.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "7.3 Importar · Paso 1 · Subir archivo",
+      "w": 1440,
+      "x": 0,
+      "y": 67100
+    },
+    "Ind-Panel-Dba.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "7.1 Panel · DBA",
+      "w": 1440,
+      "x": 1520,
+      "y": 63900
+    },
+    "Ind-Panel.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "7.1 Panel · Administrador",
+      "w": 1440,
+      "x": 0,
+      "y": 63900
+    },
+    "Inicio-Admin-Sin-Pendientes.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "1.2 Inicio · Administrador sin pendientes",
+      "w": 1440,
+      "x": 3040,
+      "y": 3131
+    },
+    "Inicio-Admin.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "1.2 Inicio · Administrador",
+      "w": 1440,
+      "x": 1520,
+      "y": 3050
+    },
+    "Inicio-DBA.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "1.1 Inicio · DBA",
+      "w": 1440,
+      "x": 0,
+      "y": 3050
+    },
+    "Inv-Aviso-Creada.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.9 Registro creado",
+      "w": 1440,
+      "x": 6080,
+      "y": 75750
+    },
+    "Inv-Aviso-Eliminado.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Registro eliminado",
+      "w": 1440,
+      "x": 4560,
+      "y": 79350
+    },
+    "Inv-Aviso-Guardado.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.9 Cambios guardados",
+      "w": 1440,
+      "x": 4560,
+      "y": 75750
+    },
+    "Inv-Aviso-Restaurado.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Registro restaurado",
+      "w": 1440,
+      "x": 4560,
+      "y": 82550
+    },
+    "Inv-Detalle-Api-Historial.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.8 API · Historial de cambios",
+      "w": 1440,
+      "x": 3040,
+      "y": 70200
+    },
+    "Inv-Detalle-Api-Inactivo.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.10 API inactiva",
+      "w": 1440,
+      "x": 0,
+      "y": 77600
+    },
+    "Inv-Detalle-Api-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.8 API · Relaciones",
+      "w": 1440,
+      "x": 1520,
+      "y": 70200
+    },
+    "Inv-Detalle-Api.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.8 API · Datos",
+      "w": 1440,
+      "x": 0,
+      "y": 70200
+    },
+    "Inv-Detalle-Aplicacion-Eliminado.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Registro eliminado (administrador)",
+      "w": 1440,
+      "x": 0,
+      "y": 82550
+    },
+    "Inv-Detalle-Aplicacion-Historial.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.3 Aplicación · Historial",
+      "w": 1440,
+      "x": 3040,
+      "y": 42250
+    },
+    "Inv-Detalle-Aplicacion-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.3 Aplicación · Relaciones",
+      "w": 1440,
+      "x": 1520,
+      "y": 42250
+    },
+    "Inv-Detalle-Aplicacion.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.3 Aplicación · Datos",
+      "w": 1440,
+      "x": 0,
+      "y": 42250
+    },
+    "Inv-Detalle-Bd-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.3 Base de datos · Relaciones",
+      "w": 1440,
+      "x": 6080,
+      "y": 42250
+    },
+    "Inv-Detalle-Bd.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.3 Base de datos · Datos",
+      "w": 1440,
+      "x": 4560,
+      "y": 42250
+    },
+    "Inv-Detalle-Host-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.6 Detalle · Relaciones",
+      "w": 1440,
+      "x": 3040,
+      "y": 48100
+    },
+    "Inv-Detalle-Host.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.6 Detalle · Datos",
+      "w": 1440,
+      "x": 1520,
+      "y": 48100
+    },
+    "Inv-Detalle-Proyecto-Historial.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.1 Detalle · Historial de cambios",
+      "w": 1440,
+      "x": 6080,
+      "y": 37250
+    },
+    "Inv-Detalle-Proyecto-Servicios.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.1 Detalle · Servicios",
+      "w": 1440,
+      "x": 3040,
+      "y": 37250
+    },
+    "Inv-Detalle-Proyecto-Solicitudes.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.1 Detalle · Solicitudes",
+      "w": 1440,
+      "x": 4560,
+      "y": 37250
+    },
+    "Inv-Detalle-Red-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.7 Red · Relaciones",
+      "w": 1440,
+      "x": 3040,
+      "y": 49750
+    },
+    "Inv-Detalle-Red.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.7 Red · Datos",
+      "w": 1440,
+      "x": 1520,
+      "y": 49750
+    },
+    "Inv-Detalle-Vlan-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.7 VLAN · Relaciones",
+      "w": 1440,
+      "x": 0,
+      "y": 51250
+    },
+    "Inv-Detalle-Vlan.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.7 VLAN · Datos",
+      "w": 1440,
+      "x": 6080,
+      "y": 49750
+    },
+    "Inv-Detalle-Vm-Relaciones.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.5 Detalle · Relaciones",
+      "w": 1440,
+      "x": 3040,
+      "y": 46050
+    },
+    "Inv-Detalle-Vm.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.5 Detalle · Datos",
+      "w": 1440,
+      "x": 1520,
+      "y": 46050
+    },
+    "Inv-Detalle.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.1 Detalle · Datos",
+      "w": 1440,
+      "x": 1520,
+      "y": 37250
+    },
+    "Inv-Dialogo-Activar.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.10 Marcar como activo",
+      "w": 1440,
+      "x": 3040,
+      "y": 77600
+    },
+    "Inv-Dialogo-Bloqueado-Host.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Host con servidores virtuales",
+      "w": 1440,
+      "x": 3040,
+      "y": 80950
+    },
+    "Inv-Dialogo-Bloqueado-Proyecto.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Proyecto con servicios",
+      "w": 1440,
+      "x": 0,
+      "y": 80950
+    },
+    "Inv-Dialogo-Bloqueado-Red.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Red con VLANs",
+      "w": 1440,
+      "x": 4560,
+      "y": 80950
+    },
+    "Inv-Dialogo-Bloqueado-Vlan.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 VLAN con IP",
+      "w": 1440,
+      "x": 6080,
+      "y": 80950
+    },
+    "Inv-Dialogo-Bloqueado-Vm.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Servidor virtual con servicios",
+      "w": 1440,
+      "x": 1520,
+      "y": 80950
+    },
+    "Inv-Dialogo-Eliminar-Api.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Eliminar API",
+      "w": 1440,
+      "x": 1520,
+      "y": 79350
+    },
+    "Inv-Dialogo-Eliminar-Aplicacion.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Eliminar aplicación",
+      "w": 1440,
+      "x": 0,
+      "y": 79350
+    },
+    "Inv-Dialogo-Eliminar-Bd.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Eliminar base de datos",
+      "w": 1440,
+      "x": 3040,
+      "y": 79350
+    },
+    "Inv-Dialogo-Inactivar.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.10 Marcar como inactivo",
+      "w": 1440,
+      "x": 1520,
+      "y": 77600
+    },
+    "Inv-Dialogo-Restaurar-Bloqueado.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Restaurar, proyecto eliminado",
+      "w": 1440,
+      "x": 3040,
+      "y": 82550
+    },
+    "Inv-Dialogo-Restaurar.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "title": "5.11 Restaurar registro",
+      "w": 1440,
+      "x": 1520,
+      "y": 82550
+    },
+    "Inv-Form-Api-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.8 Editar API",
+      "w": 1440,
+      "x": 3040,
+      "y": 71800
+    },
+    "Inv-Form-Api-Errores.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.8 Nueva API, con errores",
+      "w": 1440,
+      "x": 1520,
+      "y": 71800
+    },
+    "Inv-Form-Api.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.8 Nueva API",
+      "w": 1440,
+      "x": 0,
+      "y": 71800
+    },
+    "Inv-Form-Aplicacion-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.9 Editar aplicación",
+      "w": 1440,
+      "x": 1520,
+      "y": 73850
+    },
+    "Inv-Form-Aplicacion.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.4 Nueva aplicación",
+      "w": 1440,
+      "x": 0,
+      "y": 44000
+    },
+    "Inv-Form-Bd-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.9 Editar base de datos",
+      "w": 1440,
+      "x": 3040,
+      "y": 73850
+    },
+    "Inv-Form-Bd.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.4 Nueva base de datos",
+      "w": 1440,
+      "x": 1520,
+      "y": 44000
+    },
+    "Inv-Form-Host-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.9 Editar host físico",
+      "w": 1440,
+      "x": 0,
+      "y": 75750
+    },
+    "Inv-Form-Host.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.6 Nuevo host físico",
+      "w": 1440,
+      "x": 4560,
+      "y": 48100
+    },
+    "Inv-Form-Proyecto-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.9 Editar proyecto",
+      "w": 1440,
+      "x": 0,
+      "y": 73850
+    },
+    "Inv-Form-Proyectoparecido.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.1 Al terminar de escribir: nombre parecido",
+      "w": 1440,
+      "x": 3040,
+      "y": 38750
+    },
+    "Inv-Form-Proyectosugerencias.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.1 Escribiendo: sugerencias",
+      "w": 1440,
+      "x": 1520,
+      "y": 38750
+    },
+    "Inv-Form-Red-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.9 Editar red",
+      "w": 1440,
+      "x": 1520,
+      "y": 75750
+    },
+    "Inv-Form-Red.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.7 Nueva red",
+      "w": 1440,
+      "x": 1520,
+      "y": 51250
+    },
+    "Inv-Form-Vlan-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.9 Editar VLAN",
+      "w": 1440,
+      "x": 3040,
+      "y": 75750
+    },
+    "Inv-Form-Vlan.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.7 Nueva VLAN",
+      "w": 1440,
+      "x": 3040,
+      "y": 51250
+    },
+    "Inv-Form-Vm-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.9 Editar servidor virtual",
+      "w": 1440,
+      "x": 4560,
+      "y": 73850
+    },
+    "Inv-Form-Vm.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.5 Nuevo servidor virtual",
+      "w": 1440,
+      "x": 4560,
+      "y": 46050
+    },
+    "Inv-Form.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "5.1 Nuevo proyecto",
+      "w": 1440,
+      "x": 0,
+      "y": 38750
+    },
+    "Inv-Listado-Apis.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.2 APIs",
+      "w": 1440,
+      "x": 1520,
+      "y": 40600
+    },
+    "Inv-Listado-Aplicaciones.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.2 Aplicaciones",
+      "w": 1440,
+      "x": 0,
+      "y": 40600
+    },
+    "Inv-Listado-Bd.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.2 Bases de datos",
+      "w": 1440,
+      "x": 3040,
+      "y": 40600
+    },
+    "Inv-Listado-Hosts.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.6 Listado",
+      "w": 1440,
+      "x": 0,
+      "y": 48100
+    },
+    "Inv-Listado-Redes.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.7 Listado de redes",
+      "w": 1440,
+      "x": 0,
+      "y": 49750
+    },
+    "Inv-Listado-Vlans.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.7 Listado de VLANs",
+      "w": 1440,
+      "x": 4560,
+      "y": 49750
+    },
+    "Inv-Listado-Vm.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "5.5 Listado",
+      "w": 1440,
+      "x": 0,
+      "y": 46050
+    },
+    "Inv-Listado.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "5.1 Listado de proyectos",
+      "w": 1440,
+      "x": 0,
+      "y": 37250
+    },
+    "Listado-IP-50.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 50 por página, con desplazamiento",
+      "w": 1440,
+      "x": 7600,
+      "y": 7050
+    },
+    "Listado-IP-Eliminados.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 Mostrando eliminados",
+      "w": 1440,
+      "x": 6080,
+      "y": 7050
+    },
+    "Listado-IP-Filtros.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 Con filtros",
+      "w": 1440,
+      "x": 1520,
+      "y": 7050
+    },
+    "Listado-IP-Pendientes.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 Con campos pendientes",
+      "w": 1440,
+      "x": 9120,
+      "y": 7050
+    },
+    "Listado-IP-SinResultados.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 Sin resultados",
+      "w": 1440,
+      "x": 3040,
+      "y": 7050
+    },
+    "Listado-IP-Vacio.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 Sin registros",
+      "w": 1440,
+      "x": 4560,
+      "y": 7050
+    },
+    "Listado-IP.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "2.1 Normal",
+      "w": 1440,
+      "x": 0,
+      "y": 7050
+    },
+    "Login-Bloqueada.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.1 Inicio de sesión · Cuenta bloqueada",
+      "w": 1440,
+      "x": 3040,
+      "y": 300
+    },
+    "Login-Error.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.1 Inicio de sesión · Error de credenciales",
+      "w": 1440,
+      "x": 1520,
+      "y": 300
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.1 Inicio de sesión · Normal",
+      "w": 1440,
+      "x": 0,
+      "y": 300
+    },
+    "Mis-Solicitudes-Cerradas.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "3.1 Finalizadas y canceladas",
+      "w": 1440,
+      "x": 1520,
+      "y": 12850
+    },
+    "Mis-Solicitudes-Vacio.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "3.1 Sin solicitudes",
+      "w": 1440,
+      "x": 3040,
+      "y": 12850
+    },
+    "Mis-Solicitudes.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "3.1 Vigentes",
+      "w": 1440,
+      "x": 0,
+      "y": 12850
+    },
+    "Registro-No-Encontrado.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "0.3 Registro no encontrado",
+      "w": 1440,
+      "x": 0,
+      "y": 5650
+    },
+    "Solicitud-Detalle-Asignado.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.6 Ya no se puede editar",
+      "w": 1440,
+      "x": 4560,
+      "y": 20450
+    },
+    "Solicitud-Detalle-EnCurso.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.5 En curso",
+      "w": 1440,
+      "x": 1520,
+      "y": 18850
+    },
+    "Solicitud-Detalle-Finalizado.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.5 Finalizado",
+      "w": 1440,
+      "x": 4560,
+      "y": 18850
+    },
+    "Solicitud-Detalle-Pendiente.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.5 Pendiente",
+      "w": 1440,
+      "x": 3040,
+      "y": 18850
+    },
+    "Solicitud-Detalle.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.5 Solicitado",
+      "w": 1440,
+      "x": 0,
+      "y": 18850
+    },
+    "Solicitud-Enviada.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "3.4 Solicitud enviada",
+      "w": 1440,
+      "x": 3040,
+      "y": 17350
+    },
+    "Solicitud-Paso1-Edicion.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.6 Editar · Paso 1",
+      "w": 1440,
+      "x": 0,
+      "y": 20450
+    },
+    "Solicitud-Paso1-Errores.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.2 Con errores",
+      "w": 1440,
+      "x": 7600,
+      "y": 14250
+    },
+    "Solicitud-Paso1-Existente.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.2 Proyecto existente",
+      "w": 1440,
+      "x": 3040,
+      "y": 14250
+    },
+    "Solicitud-Paso1-Lista.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.2 Lista de proyectos",
+      "w": 1440,
+      "x": 1520,
+      "y": 14250
+    },
+    "Solicitud-Paso1-Nuevo.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.2 Proyecto nuevo",
+      "w": 1440,
+      "x": 4560,
+      "y": 14250
+    },
+    "Solicitud-Paso1-Parecido.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.2 Nombre parecido",
+      "w": 1440,
+      "x": 6080,
+      "y": 14250
+    },
+    "Solicitud-Paso1.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.2 Base",
+      "w": 1440,
+      "x": 0,
+      "y": 14250
+    },
+    "Solicitud-Paso2-API.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Solicitud de API",
+      "w": 1440,
+      "x": 7600,
+      "y": 15750
+    },
+    "Solicitud-Paso2-BaseDatos.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Solicitud de base de datos",
+      "w": 1440,
+      "x": 4560,
+      "y": 15750
+    },
+    "Solicitud-Paso2-Error.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Con error",
+      "w": 1440,
+      "x": 3040,
+      "y": 15750
+    },
+    "Solicitud-Paso2-VM.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Solicitud de servidor virtual",
+      "w": 1440,
+      "x": 9120,
+      "y": 15750
+    },
+    "Solicitud-Paso2-Vacio.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Sin elementos",
+      "w": 1440,
+      "x": 1520,
+      "y": 15750
+    },
+    "Solicitud-Paso2.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.3 Con tres elementos",
+      "w": 1440,
+      "x": 0,
+      "y": 15750
+    },
+    "Solicitud-Paso3-BaseDatos.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "3.4 Revisión con base de datos",
+      "w": 1440,
+      "x": 4560,
+      "y": 17350
+    },
+    "Solicitud-Paso3-Edicion.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "3.6 Editar · Último paso",
+      "w": 1440,
+      "x": 1520,
+      "y": 20450
+    },
+    "Solicitud-Paso3.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "3.4 Revisión",
+      "w": 1440,
+      "x": 0,
+      "y": 17350
+    },
+    "Usr-Dialogo-Activar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Activar usuario",
+      "w": 1440,
+      "x": 1520,
+      "y": 62350
+    },
+    "Usr-Dialogo-Desactivar-Advertencia.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Desactivar, con solicitudes vigentes",
+      "w": 1440,
+      "x": 0,
+      "y": 62350
+    },
+    "Usr-Dialogo-Desactivar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Desactivar usuario",
+      "w": 1440,
+      "x": 6080,
+      "y": 60950
+    },
+    "Usr-Dialogo-Restablecer-Error.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Restablecer, con error",
+      "w": 1440,
+      "x": 3040,
+      "y": 60950
+    },
+    "Usr-Dialogo-Restablecer.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Restablecer contraseña",
+      "w": 1440,
+      "x": 1520,
+      "y": 60950
+    },
+    "Usr-Dialogo-Restablecida.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Contraseña restablecida",
+      "w": 1440,
+      "x": 4560,
+      "y": 60950
+    },
+    "Usr-Form-Editar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Editar usuario",
+      "w": 1440,
+      "x": 0,
+      "y": 60950
+    },
+    "Usr-Form-Nuevo-Error.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Nuevo usuario, con errores",
+      "w": 1440,
+      "x": 6080,
+      "y": 59550
+    },
+    "Usr-Form.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Nuevo usuario",
+      "w": 1440,
+      "x": 4560,
+      "y": 59550
+    },
+    "Usr-Listado-Filtros.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Listado con filtros",
+      "w": 1440,
+      "x": 1520,
+      "y": 59550
+    },
+    "Usr-Listado-Sinresultados.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Sin resultados",
+      "w": 1440,
+      "x": 3040,
+      "y": 59550
+    },
+    "Usr-Listado.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "6.3 Listado de usuarios",
+      "w": 1440,
+      "x": 0,
+      "y": 59550
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-06T18:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11",
+    "t12",
+    "t13",
+    "t14",
+    "t15",
+    "t16",
+    "t17",
+    "t18",
+    "t19",
+    "t20",
+    "t21",
+    "t22",
+    "t23",
+    "t24",
+    "t25",
+    "t26",
+    "t27",
+    "t28",
+    "t29",
+    "t30",
+    "t31",
+    "t32",
+    "t33",
+    "t34",
+    "t35",
+    "t36",
+    "t37",
+    "t38",
+    "t39",
+    "t40"
+  ],
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Módulo 0 · Acceso",
+      "w": 240,
+      "x": 0,
+      "y": 50
+    },
+    "t10": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 3 · 3.1 Mis solicitudes (programador)",
+      "w": 240,
+      "x": 0,
+      "y": 12600
+    },
+    "t11": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 3 · 3.2 Nueva solicitud · Paso 1",
+      "w": 240,
+      "x": 0,
+      "y": 14000
+    },
+    "t12": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 3 · 3.3 Nueva solicitud · Paso 2",
+      "w": 240,
+      "x": 0,
+      "y": 15500
+    },
+    "t13": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 3 · 3.4 Nueva solicitud · Paso 3 y envío",
+      "w": 240,
+      "x": 0,
+      "y": 17100
+    },
+    "t14": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 3 · 3.5 Detalle de mi solicitud",
+      "w": 240,
+      "x": 0,
+      "y": 18600
+    },
+    "t15": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 3 · 3.6 Editar y cancelar mi solicitud",
+      "w": 240,
+      "x": 0,
+      "y": 20200
+    },
+    "t16": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.1 Listado del administrador",
+      "w": 240,
+      "x": 0,
+      "y": 21750
+    },
+    "t17": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.2 Listados del DBA",
+      "w": 240,
+      "x": 0,
+      "y": 23500
+    },
+    "t18": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.3 Archivo",
+      "w": 240,
+      "x": 0,
+      "y": 25000
+    },
+    "t19": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.4 Detalle de la solicitud",
+      "w": 240,
+      "x": 0,
+      "y": 26500
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Módulo 0 · Estructura base por rol",
+      "w": 240,
+      "x": 0,
+      "y": 1450
+    },
+    "t20": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.8 Comentarios internos e historial",
+      "w": 240,
+      "x": 0,
+      "y": 29900
+    },
+    "t21": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.5 Asignar y reasignar",
+      "w": 240,
+      "x": 0,
+      "y": 31600
+    },
+    "t22": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.6 Dejar pendiente, iniciar, retomar y cancelar",
+      "w": 240,
+      "x": 0,
+      "y": 33300
+    },
+    "t23": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 4 · 4.7 Reabrir, elementos faltantes y finalizar",
+      "w": 240,
+      "x": 0,
+      "y": 35000
+    },
+    "t24": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.1 Proyectos",
+      "w": 240,
+      "x": 0,
+      "y": 37000
+    },
+    "t25": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.2 Listados de aplicaciones, APIs y bases de datos",
+      "w": 240,
+      "x": 0,
+      "y": 40350
+    },
+    "t26": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.3 Detalle de servicios",
+      "w": 240,
+      "x": 0,
+      "y": 42000
+    },
+    "t27": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.4 Formularios de servicios",
+      "w": 240,
+      "x": 0,
+      "y": 43750
+    },
+    "t28": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.5 Servidores virtuales",
+      "w": 240,
+      "x": 0,
+      "y": 45800
+    },
+    "t29": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.6 Hosts físicos",
+      "w": 240,
+      "x": 0,
+      "y": 47850
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Módulo 1 · Inicio",
+      "w": 240,
+      "x": 0,
+      "y": 2800
+    },
+    "t30": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.7 Redes y VLANs",
+      "w": 240,
+      "x": 0,
+      "y": 49500
+    },
+    "t31": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 6 · 6.1 Catálogos: listas de valores",
+      "w": 240,
+      "x": 0,
+      "y": 53000
+    },
+    "t32": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 6 · 6.2 Dependencias y áreas",
+      "w": 240,
+      "x": 0,
+      "y": 57650
+    },
+    "t33": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 6 · 6.3 Usuarios",
+      "w": 240,
+      "x": 0,
+      "y": 59300
+    },
+    "t34": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 7 · 7.1 Panel de indicadores",
+      "w": 240,
+      "x": 0,
+      "y": 63650
+    },
+    "t35": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 7 · 7.2 Exportación",
+      "w": 240,
+      "x": 0,
+      "y": 65300
+    },
+    "t36": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 7 · 7.3 Importar",
+      "w": 240,
+      "x": 0,
+      "y": 66850
+    },
+    "t37": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.8 API: detalle y alta",
+      "w": 240,
+      "x": 0,
+      "y": 69950
+    },
+    "t38": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.9 Editar registros del inventario",
+      "w": 240,
+      "x": 0,
+      "y": 73600
+    },
+    "t39": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.10 Activar e inactivar",
+      "w": 240,
+      "x": 0,
+      "y": 77350
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Módulo 0 · Mi cuenta",
+      "w": 240,
+      "x": 0,
+      "y": 4150
+    },
+    "t40": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 5 · 5.11 Eliminar y restaurar",
+      "w": 240,
+      "x": 0,
+      "y": 79100
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Módulo 0 · Acceso denegado y registro no encontrado",
+      "w": 240,
+      "x": 0,
+      "y": 5400
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 2 · 2.1 Listado de IP",
+      "w": 240,
+      "x": 0,
+      "y": 6800
+    },
+    "t7": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 2 · 2.2 Detalle de IP",
+      "w": 240,
+      "x": 0,
+      "y": 8300
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 2 · 2.3 Alta y edición de IP",
+      "w": 240,
+      "x": 0,
+      "y": 9800
+    },
+    "t9": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Módulo 2 · 2.4 Diálogos de IP",
+      "w": 240,
+      "x": 0,
+      "y": 11200
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Login-Error.dc.html",
+    "Login-Bloqueada.dc.html",
+    "Base-Admin.dc.html",
+    "Base-DBA.dc.html",
+    "Base-Programador.dc.html",
+    "Inicio-DBA.dc.html",
+    "Inicio-Admin.dc.html",
+    "Inicio-Admin-Sin-Pendientes.dc.html",
+    "Cuenta-Normal.dc.html",
+    "Cuenta-Error.dc.html",
+    "Cuenta-Guardado.dc.html",
+    "Registro-No-Encontrado.dc.html",
+    "Acceso-Denegado.dc.html",
+    "Listado-IP.dc.html",
+    "Listado-IP-Filtros.dc.html",
+    "Listado-IP-SinResultados.dc.html",
+    "Listado-IP-Vacio.dc.html",
+    "Listado-IP-Eliminados.dc.html",
+    "Listado-IP-50.dc.html",
+    "Listado-IP-Pendientes.dc.html",
+    "Detalle-IP.dc.html",
+    "Detalle-IP-Relaciones.dc.html",
+    "Detalle-IP-Historial.dc.html",
+    "Detalle-IP-Inactiva.dc.html",
+    "Detalle-IP-Eliminado.dc.html",
+    "Detalle-IP-Sin-Solicitud.dc.html",
+    "Form-IP.dc.html",
+    "Form-IP-Errores.dc.html",
+    "Form-IP-Invalido.dc.html",
+    "Form-IP-Edicion.dc.html",
+    "Form-IP-Sugerencias.dc.html",
+    "Form-IP-Con-Solicitud.dc.html",
+    "Form-IP-Sin-Solicitud.dc.html",
+    "Dialogo-IP-Eliminar.dc.html",
+    "Dialogo-IP-Bloqueado.dc.html",
+    "Dialogo-IP-Restaurar.dc.html",
+    "Mis-Solicitudes.dc.html",
+    "Mis-Solicitudes-Cerradas.dc.html",
+    "Mis-Solicitudes-Vacio.dc.html",
+    "Solicitud-Paso1.dc.html",
+    "Solicitud-Paso1-Lista.dc.html",
+    "Solicitud-Paso1-Existente.dc.html",
+    "Solicitud-Paso1-Nuevo.dc.html",
+    "Solicitud-Paso1-Parecido.dc.html",
+    "Solicitud-Paso1-Errores.dc.html",
+    "Solicitud-Paso2.dc.html",
+    "Solicitud-Paso2-Vacio.dc.html",
+    "Solicitud-Paso2-Error.dc.html",
+    "Solicitud-Paso2-BaseDatos.dc.html",
+    "Dialogo-BD-Configuracion.dc.html",
+    "Solicitud-Paso3.dc.html",
+    "Solicitud-Paso3-BaseDatos.dc.html",
+    "Dialogo-Enviar-Solicitud.dc.html",
+    "Solicitud-Enviada.dc.html",
+    "Solicitud-Detalle.dc.html",
+    "Solicitud-Detalle-EnCurso.dc.html",
+    "Solicitud-Detalle-Pendiente.dc.html",
+    "Solicitud-Detalle-Finalizado.dc.html",
+    "Solicitud-Paso1-Edicion.dc.html",
+    "Solicitud-Paso3-Edicion.dc.html",
+    "Dialogo-Cancelar-Solicitud.dc.html",
+    "Solicitud-Detalle-Asignado.dc.html",
+    "Gestion-Listado.dc.html",
+    "Gestion-Listado-Sin-Asignar.dc.html",
+    "Gestion-Listado-Filtros.dc.html",
+    "Gestion-Listado-Sin-Resultados.dc.html",
+    "Gestion-Listado-Sin-Asignar-Vacio.dc.html",
+    "Gestion-Listado-Asignadas.dc.html",
+    "Gestion-Listado-En-Curso.dc.html",
+    "Gestion-Listado-Pendientes.dc.html",
+    "Gestion-Listado-Archivo.dc.html",
+    "Gestion-Listado-Archivo-DBA.dc.html",
+    "Gestion-Detalle-Solicitado.dc.html",
+    "Gestion-Detalle-Asignado-Admin.dc.html",
+    "Gestion-Detalle-Asignado.dc.html",
+    "Gestion-Detalle.dc.html",
+    "Gestion-Detalle-En-Curso-Listo.dc.html",
+    "Gestion-Detalle-Pendiente.dc.html",
+    "Gestion-Detalle-Finalizado.dc.html",
+    "Gestion-Detalle-Cancelado.dc.html",
+    "Gestion-Detalle-Comentarios.dc.html",
+    "Gestion-Detalle-Historial.dc.html",
+    "Gestion-Dialogo-Asignar.dc.html",
+    "Gestion-Dialogo-Reasignar.dc.html",
+    "Gestion-Dialogo-Asignada.dc.html",
+    "Gestion-Dialogo-Pendiente.dc.html",
+    "Gestion-Dialogo-Pendiente-Error.dc.html",
+    "Gestion-Dialogo-Iniciar.dc.html",
+    "Gestion-Dialogo-Retomar.dc.html",
+    "Gestion-Dialogo-Cancelar.dc.html",
+    "Gestion-Dialogo-Reabrir.dc.html",
+    "Gestion-Dialogo-Faltan-Elementos.dc.html",
+    "Gestion-Dialogo-Finalizar.dc.html",
+    "Solicitud-Paso2-API.dc.html",
+    "Solicitud-Paso2-VM.dc.html",
+    "Inv-Listado.dc.html",
+    "Inv-Detalle.dc.html",
+    "Inv-Detalle-Proyecto-Servicios.dc.html",
+    "Inv-Detalle-Proyecto-Solicitudes.dc.html",
+    "Inv-Detalle-Proyecto-Historial.dc.html",
+    "Inv-Form.dc.html",
+    "Inv-Form-Proyectoparecido.dc.html",
+    "Inv-Listado-Aplicaciones.dc.html",
+    "Inv-Listado-Apis.dc.html",
+    "Inv-Listado-Bd.dc.html",
+    "Inv-Detalle-Aplicacion.dc.html",
+    "Inv-Detalle-Aplicacion-Relaciones.dc.html",
+    "Inv-Detalle-Aplicacion-Historial.dc.html",
+    "Inv-Detalle-Bd.dc.html",
+    "Inv-Detalle-Bd-Relaciones.dc.html",
+    "Inv-Form-Aplicacion.dc.html",
+    "Inv-Form-Bd.dc.html",
+    "Inv-Listado-Vm.dc.html",
+    "Inv-Detalle-Vm.dc.html",
+    "Inv-Detalle-Vm-Relaciones.dc.html",
+    "Inv-Form-Vm.dc.html",
+    "Inv-Listado-Hosts.dc.html",
+    "Inv-Detalle-Host.dc.html",
+    "Inv-Detalle-Host-Relaciones.dc.html",
+    "Inv-Form-Host.dc.html",
+    "Inv-Listado-Redes.dc.html",
+    "Inv-Detalle-Red.dc.html",
+    "Inv-Detalle-Red-Relaciones.dc.html",
+    "Inv-Listado-Vlans.dc.html",
+    "Inv-Detalle-Vlan.dc.html",
+    "Inv-Detalle-Vlan-Relaciones.dc.html",
+    "Inv-Form-Red.dc.html",
+    "Inv-Form-Vlan.dc.html",
+    "Inv-Form-Proyectosugerencias.dc.html",
+    "Cat-Catalogos.dc.html",
+    "Cat-Catalogos-So-Dba.dc.html",
+    "Cat-Catalogos-Criticidad.dc.html",
+    "Cat-Catalogos-Estilo-Api.dc.html",
+    "Cat-Dialogo-Agregar.dc.html",
+    "Cat-Dialogo-Agregar-Sugerencias.dc.html",
+    "Cat-Dialogo-Agregar-Error.dc.html",
+    "Cat-Dialogo-Renombrar.dc.html",
+    "Cat-Dialogo-Desactivar.dc.html",
+    "Cat-Dialogo-Activar.dc.html",
+    "Cat-Dialogo-Agregado.dc.html",
+    "Cat-Catalogos-Dependencias.dc.html",
+    "Cat-Catalogos-Areas.dc.html",
+    "Cat-Dialogo-Agregar-Area.dc.html",
+    "Cat-Dialogo-Desactivar-Dependencia.dc.html",
+    "Usr-Listado.dc.html",
+    "Usr-Listado-Filtros.dc.html",
+    "Usr-Listado-Sinresultados.dc.html",
+    "Usr-Form.dc.html",
+    "Usr-Form-Nuevo-Error.dc.html",
+    "Usr-Form-Editar.dc.html",
+    "Usr-Dialogo-Restablecer.dc.html",
+    "Usr-Dialogo-Restablecer-Error.dc.html",
+    "Usr-Dialogo-Restablecida.dc.html",
+    "Usr-Dialogo-Desactivar.dc.html",
+    "Usr-Dialogo-Desactivar-Advertencia.dc.html",
+    "Usr-Dialogo-Activar.dc.html",
+    "Ind-Panel.dc.html",
+    "Ind-Panel-Dba.dc.html",
+    "Exp-Dialogo-Excel.dc.html",
+    "Exp-Dialogo-Pdf.dc.html",
+    "Exp-Dialogo-Generado.dc.html",
+    "Exp-Dialogo-Vacio.dc.html",
+    "Imp-Importacion.dc.html",
+    "Imp-Importacion-Paso1archivo.dc.html",
+    "Imp-Importacion-Paso2.dc.html",
+    "Imp-Importacion-Paso3.dc.html",
+    "Imp-Importacion-Terminada.dc.html",
+    "Imp-Importacion-Paso1apis.dc.html",
+    "Imp-Importacion-Paso1dba.dc.html",
+    "Inv-Detalle-Api.dc.html",
+    "Inv-Detalle-Api-Relaciones.dc.html",
+    "Inv-Detalle-Api-Historial.dc.html",
+    "Inv-Form-Api.dc.html",
+    "Inv-Form-Api-Errores.dc.html",
+    "Inv-Form-Api-Editar.dc.html",
+    "Inv-Form-Proyecto-Editar.dc.html",
+    "Inv-Form-Aplicacion-Editar.dc.html",
+    "Inv-Form-Bd-Editar.dc.html",
+    "Inv-Form-Vm-Editar.dc.html",
+    "Inv-Form-Host-Editar.dc.html",
+    "Inv-Form-Red-Editar.dc.html",
+    "Inv-Form-Vlan-Editar.dc.html",
+    "Inv-Aviso-Guardado.dc.html",
+    "Inv-Aviso-Creada.dc.html",
+    "Inv-Detalle-Api-Inactivo.dc.html",
+    "Inv-Dialogo-Inactivar.dc.html",
+    "Inv-Dialogo-Activar.dc.html",
+    "Inv-Dialogo-Eliminar-Aplicacion.dc.html",
+    "Inv-Dialogo-Eliminar-Api.dc.html",
+    "Inv-Dialogo-Eliminar-Bd.dc.html",
+    "Inv-Aviso-Eliminado.dc.html",
+    "Inv-Dialogo-Bloqueado-Proyecto.dc.html",
+    "Inv-Dialogo-Bloqueado-Vm.dc.html",
+    "Inv-Dialogo-Bloqueado-Host.dc.html",
+    "Inv-Dialogo-Bloqueado-Red.dc.html",
+    "Inv-Dialogo-Bloqueado-Vlan.dc.html",
+    "Inv-Detalle-Aplicacion-Eliminado.dc.html",
+    "Inv-Dialogo-Restaurar.dc.html",
+    "Inv-Dialogo-Restaurar-Bloqueado.dc.html",
+    "Inv-Aviso-Restaurado.dc.html"
+  ],
+  "pages": [],
+  "title": "Inventario DBA - Pantallas módulos 0 a 3"
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inventario, formulario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1300px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#listado" style="color:#285A48;text-decoration:none">{{padre}}</a> › <span style="color:#091413">{{ruta}}</span></nav>
+        <div style="display:flex;align-items:center;gap:12px">
+          <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">{{titulo}}</h1>
+          <sc-if value="{{hayDef}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:11px;font-weight:600;color:#55534F;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:4px">Campos por definir</span></sc-if>
+        </div>
+
+        <form onsubmit="return false" style="width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 24px;align-items:start">
+            <sc-for list="{{campos}}" as="f" hint-placeholder-count="12">
+              <div style="grid-column:{{f.span}};position:relative">
+                <sc-if value="{{f.isH}}" hint-placeholder-val="{{false}}"><h2 style="margin:0;padding-top:20px;border-top:1px solid #CFE3D9;font-size:15px;font-weight:600;color:#285A48">{{f.label}}</h2></sc-if>
+                <sc-if value="{{f.isNote}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:10px 12px;background:#E3F2EA;border:1px solid #CFE3D9;border-radius:6px;font-size:12px;color:#285A48">{{f.label}}</p></sc-if>
+                <sc-if value="{{f.isIn}}" hint-placeholder-val="{{true}}">
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">{{f.label}}<sc-if value="{{f.req}}" hint-placeholder-val="{{false}}"> <span aria-hidden="true" style="color:#9B2C2C">*</span></sc-if></label>
+                  <input type="text" value="{{f.val}}" placeholder="{{f.ph}}" list="{{f.listId}}" disabled="{{f.off}}" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;border-radius:6px;background:{{f.bg}};border:1px solid {{f.bd}}">
+                  <datalist id="{{f.listId}}"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}"></option></sc-for></datalist>
+                  <sc-if value="{{f.sug}}" hint-placeholder-val="{{false}}"><ul role="listbox" aria-label="Sugerencias" style="position:absolute;z-index:2;left:0;right:0;top:62px;margin:0;padding:4px;list-style:none;background:#FFFFFF;border:1px solid #408A71;border-radius:6px;box-shadow:0 2px 4px rgba(9,20,19,0.06)"><sc-for list="{{f.sugs}}" as="s" hint-placeholder-count="2"><li role="option" aria-selected="true" style="padding:8px 10px;border-radius:4px;font-size:13px;background:#DDF3E8;color:#091413">{{s.t}}</li></sc-for></ul></sc-if>
+                  <sc-if value="{{f.warn}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;background:#FBEFD3;border:1px solid #F3D28E;border-radius:6px;font-size:13px;color:#7A5410"><span>{{f.warnTxt}}</span><a href="#ver" style="font-weight:600;color:#285A48">Ver el existente</a></div></sc-if>
+                  <sc-if value="{{f.errOn}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top:4px;font-size:12px;color:#9B2C2C">{{f.errTxt}}</div></sc-if>
+                  <sc-if value="{{f.hint}}" hint-placeholder-val="{{false}}"><p style="margin:6px 0 0;font-size:12px;color:#55534F">{{f.hintTxt}}</p></sc-if>
+                </sc-if>
+                <sc-if value="{{f.isSel}}" hint-placeholder-val="{{false}}">
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">{{f.label}}<sc-if value="{{f.req}}" hint-placeholder-val="{{false}}"> <span aria-hidden="true" style="color:#9B2C2C">*</span></sc-if></label>
+                  <select style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:{{f.bg}};border:1px solid {{f.bd}};border-radius:6px"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="4"><option selected="{{o.sel}}">{{o.t}}</option></sc-for></select>
+                  <sc-if value="{{f.errOn}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top:4px;font-size:12px;color:#9B2C2C">{{f.errTxt}}</div></sc-if>
+                </sc-if>
+                <sc-if value="{{f.isArea}}" hint-placeholder-val="{{false}}">
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">{{f.label}}</label>
+                  <textarea rows="5" style="width:100%;box-sizing:border-box;padding:8px 12px;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;resize:vertical">{{f.val}}</textarea>
+                  <sc-if value="{{f.hint}}" hint-placeholder-val="{{false}}"><p style="margin:6px 0 0;font-size:12px;color:#55534F">{{f.hintTxt}}</p></sc-if>
+                </sc-if>
+                <sc-if value="{{f.isRad}}" hint-placeholder-val="{{false}}">
+                  <fieldset style="margin:0;padding:0;border:0;min-width:0">
+                    <legend style="padding:0;margin-bottom:8px;font-size:12px;font-weight:600">{{f.label}} <span aria-hidden="true" style="color:#9B2C2C">*</span></legend>
+                    <div style="display:flex;gap:24px;font-size:13px;height:36px;align-items:center"><sc-for list="{{f.radios}}" as="o" hint-placeholder-count="2"><label style="display:inline-flex;align-items:center;gap:8px"><input type="radio" name="{{f.name}}" checked="{{o.on}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">{{o.t}}</label></sc-for></div>
+                  </fieldset>
+                </sc-if>
+                <sc-if value="{{f.isChk}}" hint-placeholder-val="{{false}}">
+                  <label style="display:flex;align-items:center;gap:10px;font-size:13px;height:36px;margin-top:20px"><input type="checkbox" checked="{{f.on}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">{{f.label}}</label>
+                </sc-if>
+                <sc-if value="{{f.isMul}}" hint-placeholder-val="{{false}}">
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">{{f.label}}</label>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:36px;box-sizing:border-box;padding:4px 8px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                    <sc-for list="{{f.chips}}" as="o" hint-placeholder-count="1"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 10px;font-size:12px;font-weight:500;color:#285A48;background:#DDF3E8;border:1px solid #B0E4CC;border-radius:4px">{{o.t}}<span aria-hidden="true">×</span></span></sc-for>
+                    <input type="text" placeholder="Escribe para buscar" list="{{f.listId}}" style="flex:1 1 120px;min-width:80px;height:26px;border:0;outline:0;font:inherit;font-size:13px;background:transparent">
+                    <datalist id="{{f.listId}}"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}"></option></sc-for></datalist>
+                  </div>
+                  <p style="margin:6px 0 0;font-size:12px;color:#55534F">Puedes elegir varios.</p>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px">
+            <button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Cancelar</button>
+            <button type="submit" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante": {"editor": "enum", "options": ["proyecto", "proyectosugerencias", "proyectoparecido", "aplicacion", "api", "bd", "vm", "host", "red", "vlan", "proyecto-editar", "aplicacion-editar", "api-editar", "bd-editar", "vm-editar", "host-editar", "red-editar", "vlan-editar", "api-errores"], "default": "proyecto"}, "$preview": {"width": 1440, "height": 1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'proyecto';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => rol === 'admin'
+      ? [{ title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }]
+      : [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const EST = {
+      'Solicitado': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Asignado': { bg: '#B0E4CC', fg: '#173D30', bd: '#86D5B4' },
+      'En curso': { bg: '#DCEBE4', fg: '#285A48', bd: '#B8D8CD' },
+      'Pendiente': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Finalizado': { bg: '#E3F1E6', fg: '#25613A', bd: '#C1E3C8' },
+      'Cancelado': { bg: '#ECEBEA', fg: '#55534F', bd: '#D5D3D1' }
+    };
+    const menuI = (act) => [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo']) }, { title: 'Inventario', items: mk(inv, act) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    let n = 0;
+    const base = { isH: false, isNote: false, isIn: false, isSel: false, isArea: false, isRad: false, isChk: false, isMul: false, label: '', req: false, val: '', ph: '', listId: 'l0', opts: [], off: false, bg: '#FFFFFF', bd: '#CFE3D9', warn: false, warnTxt: '', sug: false, sugs: [], errOn: false, errTxt: '', hint: false, hintTxt: '', options: [], radios: [], name: '', on: false, chips: [], span: 'auto' };
+    const mkf = (o) => ({ ...base, listId: 'lst' + (n++), ...o });
+    const I = (label, o = {}) => mkf({ isIn: true, label, req: !!o.req, val: o.val || '', ph: o.ph || '', opts: (o.opts || []).map((x) => ({ v: x })), hint: !!o.hint, hintTxt: o.hint || '', warn: !!o.warn, warnTxt: o.warn || '', off: !!o.off, bg: o.off ? '#ECEBEA' : '#FFFFFF', bd: o.off ? '#D5D3D1' : (o.sug ? '#408A71' : '#CFE3D9'), span: o.span || 'auto', sug: !!o.sug, sugs: (o.sug || []).map((t) => ({ t })) });
+    const S = (label, opts, sel, o = {}) => mkf({ isSel: true, label, req: !!o.req, options: opts.map((t) => ({ t, sel: t === sel })) });
+    const A = (label, o = {}) => mkf({ isArea: true, label, val: o.val || '', span: '1 / -1', hint: !!o.hint, hintTxt: o.hint || '' });
+    const R = (label, name, opts, sel) => mkf({ isRad: true, label, name, radios: opts.map((t) => ({ t, on: t === sel })) });
+    const H = (label) => mkf({ isH: true, label, span: '1 / -1' });
+    const N = (label) => mkf({ isNote: true, label, span: '1 / -1' });
+    const C = (label, on) => mkf({ isChk: true, label, on: !!on });
+    const M = (label, chips, opts) => mkf({ isMul: true, label, chips: chips.map((t) => ({ t })), opts: opts.map((x) => ({ v: x })) });
+    const comunes = (g, o) => {
+      const cr = g === 'a' ? 'creada' : 'creado';
+      const out = [H('Estado, vigencia y origen'), R('¿El servicio se encuentra activo?', 'activo', ['Sí', 'No'], 'Sí')];
+      if (o.tiempo !== false) { out.push(S('Tiempo de actividad', ['Indefinido', 'Temporal'], o.temporal ? 'Temporal' : 'Indefinido')); if (o.temporal) out.push(I('Duración (meses)', { req: true, val: '6', hint: 'Número de meses que estará activo' })); }
+      if (o.origen) {
+        out.push(R('¿Fue ' + cr + ' para cumplir con una solicitud?', 'origen', ['Sí', 'No'], o.sol ? 'Sí' : 'No'));
+        if (o.sol) { out.push(I('Solicitud', { req: true, val: 'SOL-2026-0027', opts: ['SOL-2026-0022', 'SOL-2026-0027', 'SOL-2026-0031'], hint: 'Solo aparecen solicitudes Asignadas, En curso o Pendientes.' })); out.push(I('Motivo de creación', { off: true, val: 'Creada para cumplir con la solicitud SOL-2026-0027', hint: 'Se agrega automáticamente. El registro quedará ligado a esa solicitud.' })); }
+        else out.push(I('Motivo de creación', { hint: 'Opcional. Por ejemplo: pruebas o un experimento. Puedes dejarlo en blanco.' }));
+      }
+      out.push(A('Notas', { hint: 'Opcional.' }));
+      return out;
+    };
+    const PROY = ['Portal de trámites', 'Sistema de becas', 'Control de inventarios', 'Portal de transparencia'];
+    const VMS = ['vm-becas-01', 'vm-web-01', 'vm-pruebas-02', 'vm-bd-01'];
+    const SEL = ['Selecciona'];
+    const D = {
+      proyecto: { act: 'Proyectos', padre: 'Proyectos', ruta: 'Nuevo proyecto', titulo: 'Nuevo proyecto', f: [I('Nombre', { req: true, opts: PROY, val: 'Gestión de convocatorias' }), I('Dependencia', { req: true, opts: ['Secretaría de ejemplo', 'Instituto de ejemplo', 'Coordinación de ejemplo'] }), I('Área', { opts: ['Dirección de sistemas de ejemplo', 'Coordinación académica de ejemplo'] }), A('Descripción')].concat(comunes('o', { origen: true })) },
+      proyectosugerencias: { act: 'Proyectos', padre: 'Proyectos', ruta: 'Nuevo proyecto', titulo: 'Nuevo proyecto', f: [I('Nombre', { req: true, opts: PROY, val: 'Sistema de b', sug: ['Sistema de becas'] }), I('Dependencia', { req: true, opts: ['Secretaría de ejemplo', 'Instituto de ejemplo', 'Coordinación de ejemplo'] }), I('Área', { opts: ['Dirección de sistemas de ejemplo', 'Coordinación académica de ejemplo'] }), A('Descripción')].concat(comunes('o', { origen: true })) },
+      proyectoparecido: { act: 'Proyectos', padre: 'Proyectos', ruta: 'Nuevo proyecto', titulo: 'Nuevo proyecto', f: [I('Nombre', { req: true, opts: PROY, val: 'Sistema de beca', warn: 'Ya existe un proyecto parecido: «Sistema de becas».' }), I('Dependencia', { req: true, opts: ['Secretaría de ejemplo', 'Instituto de ejemplo', 'Coordinación de ejemplo'] }), I('Área', { opts: ['Dirección de sistemas de ejemplo', 'Coordinación académica de ejemplo'] }), A('Descripción')].concat(comunes('o', { origen: true })) },
+      aplicacion: { act: 'Aplicaciones', padre: 'Aplicaciones', ruta: 'Nueva aplicación', titulo: 'Nueva aplicación', f: [I('Nombre', { req: true }), I('Proyecto', { req: true, opts: PROY, ph: 'Busca por nombre' }), S('Tipo de componente', ['Selecciona', 'Fullstack', 'Frontend', 'Backend']), S('Arquitectura', ['Selecciona', 'Cliente-servidor', 'Microservicios', 'Monolito']), S('Despliegue', ['Selecciona', 'Contenedores', 'Standalone', 'Serverless', 'PaaS']), S('Criticidad', ['Selecciona', 'Crítica', 'Alta', 'Media', 'Baja']), S('Estado operativo', ['Selecciona', 'Producción', 'Desarrollo', 'Pruebas']), I('Lenguaje o framework'), I('Versión del lenguaje'), I('Repositorio', { hint: 'Formato Grupo/Repositorio' }), S('Aplicación propia', ['Selecciona', 'Sí', 'No']), I('Propietario o líder técnico'), I('Host o FQDN', { hint: 'Dirección o dominio con el que se accede a la aplicación' }), I('Servidor virtual', { opts: VMS, hint: 'Déjalo vacío para Serverless o PaaS' }), H('Relaciones'), M('Consume', ['API de becas'], ['API de becas', 'API de citas', 'API de nómina', 'Consulta de citas']), M('Consulta', ['Base de datos de becas'], ['Base de datos de becas', 'Base de datos de trámites'])].concat(comunes('a', { origen: true })) },
+      api: { act: 'APIs', padre: 'APIs', ruta: 'Nueva API', titulo: 'Nueva API', def: true, f: [I('Nombre', { req: true }), I('Proyecto', { req: true, opts: PROY, ph: 'Busca por nombre' }), S('Estilo de la API', ['Selecciona', 'REST', 'SOAP', 'GraphQL']), I('Versión de la API'), S('Despliegue', ['Selecciona', 'Contenedores', 'Standalone', 'Serverless', 'PaaS']), S('Criticidad', ['Selecciona', 'Crítica', 'Alta', 'Media', 'Baja']), S('Estado operativo', ['Selecciona', 'Producción', 'Desarrollo', 'Pruebas']), I('Lenguaje o framework'), I('Versión del lenguaje'), I('Repositorio', { hint: 'Formato Grupo/Repositorio' }), I('Servidor virtual', { opts: VMS, hint: 'Déjalo vacío para Serverless o PaaS' }), H('Relaciones'), M('Consume', [], ['API de citas', 'API de nómina', 'Portal de trámites']), M('Consulta', [], ['Base de datos de becas', 'Base de datos de trámites'])].concat(comunes('a', { origen: true })) },
+      bd: { act: 'Bases de datos', padre: 'Bases de datos', ruta: 'Nueva base de datos', titulo: 'Nueva base de datos', f: [I('Nombre', { req: true }), I('Proyecto', { req: true, opts: PROY, ph: 'Busca por nombre' }), S('Criticidad', ['Selecciona', 'Crítica', 'Alta', 'Media', 'Baja']), S('Estado operativo', ['Selecciona', 'Producción', 'Desarrollo', 'Pruebas']), I('Servidor virtual', { opts: VMS, hint: 'Déjalo vacío si no está en un servidor virtual' }), H('Datos de la base de datos'), I('Motor', { opts: ['PostgreSQL', 'MySQL', 'SQL Server', 'Oracle'] }), I('Versión'), I('Puerto', { hint: 'Un número o varios, por ejemplo 5432' }), S('Contenedor', ['Selecciona', 'Sí', 'No']), I('Ruta en el servidor'), S('Respaldo', ['Selecciona', 'Sí', 'No', 'Próximo a respaldar']), I('Nombre del respaldo'), I('Ubicación del respaldo'), I('Ruta del respaldo'), I('Usuario de la base de datos'), N('No escribas contraseñas. Este sistema no las guarda.')].concat(comunes('a', { origen: true, sol: true })) },
+      vm: { act: 'Servidores virtuales', padre: 'Servidores virtuales', ruta: 'Nuevo servidor virtual', titulo: 'Nuevo servidor virtual', f: [I('Nombre', { req: true }), S('Ambiente', ['Selecciona', 'Producción', 'Desarrollo', 'Pruebas']), I('CPU(s)'), I('Memoria (GB)'), I('Número de discos'), I('Espacio en disco (GB)'), I('Sistema operativo', { opts: ['Ubuntu 22.04.6 LTS', 'Ubuntu 20.04.6 LTS', 'CentOS 7.9', 'Windows Server Std 2012'], hint: 'Si escribes un valor nuevo, se agrega a la lista.' }), I('Versión de Docker', { val: '20.10.18' }), I('Versión de Docker Compose', { val: '2.11.0' }), I('Host físico', { req: true, opts: ['host-fisico-01.example', 'host-fisico-02.example', 'host-fisico-03.example'], ph: 'Busca por nombre' }), I('IP', { opts: ['192.0.2.20', '192.0.2.21'], ph: 'Busca una IP libre', hint: 'Solo se sugieren IP libres de tipo servidor virtual.' }), C('Migrar a nube', false), C('Convertir a contenedor', false)].concat(comunes('o', { origen: true, temporal: true })) },
+      host: { act: 'Hosts físicos', padre: 'Hosts físicos', ruta: 'Nuevo host físico', titulo: 'Nuevo host físico', f: [I('Nombre o dominio', { req: true }), I('Descripción'), I('IP', { opts: ['192.0.2.5', '192.0.2.6'], ph: 'Busca una IP libre', hint: 'Solo se sugieren IP libres de tipo host físico.' }), N('Los hosts físicos solo se dan de alta aquí; no se solicitan.')].concat(comunes('o', { tiempo: false })) },
+      red: { act: 'Redes', padre: 'Redes', ruta: 'Nueva red', titulo: 'Nueva red', def: true, f: [I('Nombre', { req: true }), I('Descripción')].concat(comunes('a', { tiempo: false })) },
+      vlan: { act: 'VLANs', padre: 'VLANs', ruta: 'Nueva VLAN', titulo: 'Nueva VLAN', def: true, f: [I('Nombre', { req: true, hint: 'Texto libre, por ejemplo el nombre con el que se conoce la VLAN' }), I('Red', { req: true, opts: ['Red de servidores', 'Red de usuarios', 'Red de impresión'], ph: 'Busca por nombre' }), I('Descripción')].concat(comunes('a', {})) }
+    };
+    const EDV = {
+      proyecto: { nombre: 'Editar proyecto', vals: { 'Nombre': 'Sistema de becas', 'Dependencia': 'Instituto de ejemplo', 'Área': 'Coordinación académica de ejemplo', 'Descripción': 'Gestión de convocatorias y becas escolares.', 'Notas': 'Proyecto prioritario para el ciclo escolar 2026-2027.' }, sol: 'SOL-2026-0011' },
+      aplicacion: { nombre: 'Editar aplicación', vals: { 'Nombre': 'Portal de becas', 'Proyecto': 'Sistema de becas', 'Tipo de componente': 'Fullstack', 'Arquitectura': 'Cliente-servidor', 'Despliegue': 'Contenedores', 'Criticidad': 'Alta', 'Estado operativo': 'Producción', 'Lenguaje o framework': 'SvelteKit', 'Versión del lenguaje': '2.5', 'Repositorio': 'becas/portal-becas', 'Aplicación propia': 'Sí', 'Propietario o líder técnico': 'Rosa Vega', 'Host o FQDN': 'becas.example', 'Servidor virtual': 'vm-becas-01', 'Notas': 'Pendiente migrar la autenticación al servicio institucional.' }, sol: 'SOL-2026-0011' },
+      api: { nombre: 'Editar API', vals: { 'Nombre': 'API de becas', 'Proyecto': 'Sistema de becas', 'Estilo de la API': 'REST', 'Versión de la API': 'v2', 'Despliegue': 'Contenedores', 'Criticidad': 'Alta', 'Estado operativo': 'Producción', 'Lenguaje o framework': 'NestJS', 'Versión del lenguaje': '10', 'Repositorio': 'becas/api-becas', 'Servidor virtual': 'vm-becas-01', 'Notas': 'Documentación publicada en el portal interno.' }, chips: { 'Consume': ['API de citas'], 'Consulta': ['Base de datos de becas'] }, sol: 'SOL-2026-0011' },
+      bd: { nombre: 'Editar base de datos', vals: { 'Nombre': 'Base de datos de becas', 'Proyecto': 'Sistema de becas', 'Criticidad': 'Alta', 'Estado operativo': 'Producción', 'Servidor virtual': 'vm-bd-01', 'Motor': 'PostgreSQL', 'Versión': '14.9', 'Puerto': '5432', 'Contenedor': 'No', 'Ruta en el servidor': '/var/lib/postgresql/14/main', 'Respaldo': 'Sí', 'Nombre del respaldo': 'becas_diario', 'Ubicación del respaldo': 'Servidor de respaldos', 'Ruta del respaldo': '/respaldos/becas', 'Usuario de la base de datos': 'becas_app', 'Notas': 'Respaldo completo diario a las 02:00 h.' }, sol: 'SOL-2026-0011' },
+      vm: { nombre: 'Editar servidor virtual', vals: { 'Nombre': 'vm-becas-01', 'Ambiente': 'Producción', 'CPU(s)': '4', 'Memoria (GB)': '16', 'Número de discos': '2', 'Espacio en disco (GB)': '200', 'Sistema operativo': 'Ubuntu 22.04.6 LTS', 'Host físico': 'host-fisico-01.example', 'IP': '192.0.2.10', 'Notas': 'Reservar capacidad adicional durante el periodo de inscripciones.' }, checks: { 'Convertir a contenedor': true }, sol: 'SOL-2026-0011' },
+      host: { nombre: 'Editar host físico', vals: { 'Nombre o dominio': 'host-fisico-01.example', 'Descripción': 'Servidor de producción principal', 'IP': '192.0.2.2' } },
+      red: { nombre: 'Editar red', vals: { 'Nombre': 'Red de servidores', 'Descripción': 'Equipos de producción y bases de datos' } },
+      vlan: { nombre: 'Editar VLAN', vals: { 'Nombre': 'Servidores', 'Red': 'Red de servidores', 'Descripción': 'Servidores de producción' } }
+    };
+    const ERRV = { api: { 'Nombre': 'El nombre es obligatorio.', 'Proyecto': 'Elige un proyecto de la lista.' } };
+    const modo = /-editar$/.test(v) ? 'editar' : (/-errores$/.test(v) ? 'errores' : 'nuevo');
+    const bv = v.replace(/-(editar|errores)$/, '');
+    const c0 = D[bv];
+    let c = c0;
+    if (modo === 'editar') {
+      const ev = EDV[bv];
+      const quitar = (f) => !(f.label.indexOf('¿Fue cre') === 0 || f.label === 'Solicitud' || f.label === 'Motivo de creación');
+      const f2 = c0.f.filter(quitar).map((f) => {
+        const val = ev.vals[f.label];
+        let g = f;
+        if (val !== undefined && f.isIn) g = { ...f, val };
+        if (val !== undefined && f.isArea) g = { ...f, val };
+        if (val !== undefined && f.isSel) g = { ...f, options: f.options.map((o) => ({ ...o, sel: o.t === val })) };
+        if (ev.chips && ev.chips[f.label]) g = { ...g, chips: ev.chips[f.label].map((t) => ({ t })) };
+        if (ev.checks && ev.checks[f.label] !== undefined && f.isChk) g = { ...g, on: ev.checks[f.label] };
+        return g;
+      });
+      if (ev.sol) { const i = f2.findIndex((f) => f.label === 'Notas'); f2.splice(i, 0, mkf({ isNote: true, label: 'Creado para cumplir con la solicitud ' + ev.sol + '. El origen no se puede cambiar.', span: '1 / -1' })); }
+      c = { ...c0, ruta: ev.nombre, titulo: ev.nombre, f: f2 };
+    }
+    if (modo === 'errores') {
+      const er = ERRV[bv];
+      c = { ...c0, f: c0.f.map((f) => (er[f.label] && (f.isIn || f.isSel)) ? { ...f, errOn: true, errTxt: er[f.label], bg: '#FDF3F3', bd: '#9B2C2C' } : f) };
+    }
+    const q = quien('trab');
+    return { usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: menuI(c.act), padre: c.padre, ruta: c.ruta, titulo: c.titulo, hayDef: !!c.def, campos: c.f };
+  }
+}
+</script>
+</body>
+</html>

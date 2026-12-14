@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diálogo, agregar área</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative;min-height:1100px;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413">
+  <dc-import name="Cat-Catalogos" variante="areas" hint-size="100%,1100px"></dc-import>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(9,20,19,0.4);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:100%;max-width:480px;box-sizing:border-box;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h2 id="dlg-t" style="margin:0;font-size:18px;font-weight:600">Agregar área</h2>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#55534F">Cada área pertenece a una dependencia.</p>
+      <div><label for="dep" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Dependencia <span aria-hidden="true" style="color:#9B2C2C">*</span></label><input id="dep" type="text" value="Secretaría de ej" placeholder="" aria-invalid="false" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px"><ul role="listbox" aria-label="Sugerencias" style="margin:4px 0 0;padding:4px;list-style:none;background:#FFFFFF;border:1px solid #408A71;border-radius:6px;box-shadow:0 2px 4px rgba(9,20,19,0.06)"><li role="option" aria-selected="true" style="padding:6px 10px;border-radius:4px;font-size:13px;color:#091413;background:#DDF3E8">Secretaría de ejemplo</li></ul></div><div><label for="area" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Área <span aria-hidden="true" style="color:#9B2C2C">*</span></label><input id="area" type="text" value="" placeholder="Ej. Área de redes de ejemplo" aria-invalid="false" style="width:100%;box-sizing:border-box;height:36px;padding:0 12px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px"><button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;white-space:nowrap;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9">Cancelar</button><button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;white-space:nowrap;color:#FFFFFF;background:#285A48;border:0;">Agregar área</button></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

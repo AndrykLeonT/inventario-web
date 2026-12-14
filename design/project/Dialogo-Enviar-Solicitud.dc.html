@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diálogo, enviar la solicitud</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative;min-height:1000px;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413">
+  <dc-import name="Solicitud-Paso3" variante="revision" hint-size="100%,1000px"></dc-import>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(9,20,19,0.4);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="dlg-t" style="width:100%;max-width:480px;box-sizing:border-box;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h2 id="dlg-t" style="margin:0;font-size:18px;font-weight:600">¿Enviar la solicitud?</h2>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#55534F">El departamento la recibirá y podrás ver su avance en Mis solicitudes. Solo podrás editarla o cancelarla mientras siga en estado Solicitado.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px"><button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;white-space:nowrap">Regresar</button><button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer;white-space:nowrap">Enviar</button></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

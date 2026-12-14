@@ -56,6 +56,7 @@ Un nombre técnico en español, o uno de dominio en inglés, es un error de conv
 - **ESM en la API.** Los imports relativos de `src/` llevan extensión `.js` (`import { x } from './x.js'`). Los scripts y las pruebas que Node o Vitest ejecutan directamente (`scripts/`, `test/`) importan con `.ts`.
 - `import type` para los tipos. Sin `any` salvo con comentario que lo justifique.
 - **Comentarios:** explican el porqué y citan la decisión (`D-97`) o la tarea (`HT-05.3`), no repiten lo que hace la línea.
+- **Fechas (HT-23, D-90):** la zona de referencia es America/Mazatlan y se usa siempre mediante `@inventario/shared` (`todayLocal`, `tomorrowLocal`, `isValidVencimiento`...). Un día (vencimiento, fecha de oficio) viaja como texto `YYYY-MM-DD`; nunca se calcula «hoy» con `new Date().toISOString().slice(0, 10)` (da el día en UTC, y desde las 5 p. m. locales ya es el siguiente). Las columnas `date` de Prisma llegan y salen como `Date` a medianoche UTC: solo se convierten con `dateOnlyToDate()` y `dateToDateOnly()`. Las pruebas dan siempre el instante `now`, nunca dependen del reloj.
 - **Sin credenciales en el repositorio.** Las contraseñas y URL van al `.env` (ignorado); toda variable nueva se agrega a `.env.example` y se valida en `config/env.ts`.
 
 ## 4. Base de datos
@@ -98,11 +99,13 @@ Resumen de D-82, D-91 a D-98:
 
 ## 7. Pruebas
 
-- **Todas se corren con `pnpm verify`** (lint, formato y pruebas), que hay que pasar en limpio. Solo las pruebas: `pnpm test`. Necesitan PostgreSQL encendido y el `.env`; con Compose basta `docker compose up -d db`.
+- **Todas se corren con `pnpm verify`** (lint, formato, tipos y pruebas), que hay que pasar en limpio. Vitest no revisa tipos: por eso `pnpm typecheck` (`tsc --noEmit` en la API, incluidas las pruebas, y en el paquete compartido; `svelte-check` en la web) es un paso aparte de `verify` (HT-29). Solo las pruebas: `pnpm test`. Necesitan PostgreSQL encendido y el `.env`; con Compose basta `docker compose up -d db`.
 - **Base aislada:** antes de cualquier prueba se recrea `inventario_pruebas` con `db/00` a `db/04` y se corre `db/05_pruebas.sql`. La base de desarrollo no se toca y las utilidades se niegan a usar otra.
+- **Semilla de desarrollo (HT-15):** `apps/api/scripts/seed-dev.sql` se edita como cualquier archivo SQL del repositorio y su prueba (`seed-dev.spec.ts`, en una base temporal) falla si una regla de `db/` la vuelve inválida. Todo dato nuevo debe ser evidentemente ficticio: nombres con «Demo», IP de 192.0.2.0/24, 198.51.100.0/24 o 203.0.113.0/24 y dominios `.invalid`. Nunca se carga en las pruebas de la base ni en producción.
 - **Pruebas de reglas de la base:** se agregan en `db/05_pruebas.sql`, una sección `T<n>` por tema, con los ayudantes `afirmar` y `debe_fallar` que ya tiene. Si una falla, no corre ninguna otra.
 - **Pruebas de rechazo por rol** (obligatorias en cada historia): con `inTransactionAs(role, userId, fn)` se ejecuta como la API (rol asumido y usuario fijado, siempre con `ROLLBACK`) y `expectRejection(client, sql)` exige el rechazo. Cada una lleva un **control positivo** (lo que el rol sí puede hacer) para demostrar que no falla todo. El ejemplo está en `apps/api/test/roles.spec.ts`.
 - **Pruebas unitarias** (sin base): construir la clase a mano con sus dependencias simuladas, como en `health.spec.ts`.
+- **Pruebas con transacciones reales simultáneas** (la excepción al `ROLLBACK`: solo para lo que únicamente PostgreSQL garantiza, como dos guardados a la vez): `createCommittedFixture()` crea usuarios, solicitudes y tarjetas confirmados (o `beginCommitted()` y `trackCommitted()` si el spec los crea por su cuenta) y `removeCommitted()` los borra en el `afterAll` con el superusuario y devuelve `folio_contador` a su valor (`test/utils/committed.ts`); `waitUntilBlocked()` espera a que una sentencia esté bloqueada por un candado de fila, para que la prueba no dependa de tiempos. El ejemplo está en `solicitud-version-concurrente.spec.ts`; `folio.spec.ts` (HT-20, folios simultáneos) usa lo mismo.
 - **Títulos de pruebas en inglés**; una prueba comprueba una cosa.
 - **Web:** el runner está configurado; el entorno de navegador y las pruebas de componentes llegan con HT-03.
 
@@ -120,6 +123,7 @@ La definición completa está en `HISTORIAS-DE-USUARIO.md`. El flujo con el asis
 ## 10. Docker y entorno
 
 - Los servicios de Compose y las variables de entorno van en inglés. Toda variable nueva: `.env.example`, `compose.yaml` si Compose la usa, y la validación de `config/env.ts` si es de la API.
+- `TZ=America/Mazatlan` está en `compose.yaml` para `db`, `db-init`, `api` y `web`: solo hace coincidir logs y fechas del sistema; el código nombra la zona por su cuenta. La API usa `@inventario/shared` ya compilado: sus scripts `build`, `start:dev` y `test` lo compilan antes, y el `Dockerfile` copia `packages/shared`.
 - Las dos aplicaciones corren como usuario sin privilegios; la base no se publica en producción.
 - Los puertos de desarrollo son altos (9443, 9080, 5440) para no chocar con otros servicios.
 

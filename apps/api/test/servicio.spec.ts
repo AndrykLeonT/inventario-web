@@ -27,6 +27,19 @@ const PROGRAMADOR = { rol: 'rol_programador', usuarioId: 1 } as const;
 
 const serviceOver = (tx: Tx) => new ServicioService(transactionOver(tx));
 
+/** How many rows the extension table of `tipo` has for the servicio. (`tx[tipo].count` is a union of three.) */
+function countExtension(tx: Tx, tipo: 'aplicacion' | 'api' | 'base_datos', servicio_id: number) {
+  const where = { servicio_id };
+  switch (tipo) {
+    case 'aplicacion':
+      return tx.aplicacion.count({ where });
+    case 'api':
+      return tx.api.count({ where });
+    case 'base_datos':
+      return tx.base_datos.count({ where });
+  }
+}
+
 async function createProyecto(tx: Tx, nombre = 'Proyecto HT-17') {
   const dependencia = await tx.dependencia.create({ data: { nombre: `Dependencia ${nombre}` } });
   return tx.proyecto.create({ data: { nombre, dependencia_id: dependencia.id } });
@@ -99,7 +112,7 @@ describe('crear: servicio and extension in one transaction', () => {
       const proyecto = await createProyecto(tx);
       const servicio = await serviceOver(tx).crear(ADMIN, build(proyecto.id));
       await tx.$executeRaw`SET CONSTRAINTS ALL IMMEDIATE`; // the check that the COMMIT would make
-      const extension = await tx[tipo].count({ where: { servicio_id: servicio.id } });
+      const extension = await countExtension(tx, tipo, servicio.id);
       return { servicio, extension };
     });
     expect(created.servicio.tipo).toBe(tipo);

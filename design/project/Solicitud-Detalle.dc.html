@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle de mi solicitud</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">Ana Torres</span>
+          <span style="font-size:12px;color:#408A71">Programador</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">AT</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:2px;font-size:13px">
+      <a href="#mis-solicitudes" style="display:block;padding:8px 12px;border-radius:6px;text-decoration:none;background:#285A48;color:#FFFFFF;font-weight:500">Mis solicitudes</a>
+      <a href="#nueva-solicitud" style="display:block;padding:8px 12px;border-radius:6px;text-decoration:none;background:transparent;color:#091413;font-weight:400">Nueva solicitud</a>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#mis-solicitudes" style="color:#285A48;text-decoration:none">Mis solicitudes</a> › <span style="color:#091413">SOL-2026-0027</span></nav>
+        <sc-if value="{{hayMotivo}}" hint-placeholder-val="{{false}}">
+          <div role="alert" style="padding:12px 16px;background:#FBEFD3;border:1px solid #F3D28E;border-radius:6px;color:#7A5410;font-size:13px"><span style="font-weight:600">Solicitud en pausa.</span> Motivo: Falta confirmar el espacio en disco del servidor.</div>
+        </sc-if>
+        <sc-if value="{{hayTomada}}" hint-placeholder-val="{{false}}">
+          <p style="margin:0;padding:10px 12px;background:#ECEBEA;border:1px solid #D5D3D1;border-radius:6px;font-size:13px;color:#55534F">El departamento ya tomó esta solicitud. Para cambios, comunícate con el departamento.</p>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+            <h1 style="margin:0;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:28px;font-weight:600;letter-spacing:-0.01em">SOL-2026-0027</h1>
+            <span style="display: inline-block; padding: 3px 10px; font-size: 13px; font-weight: 500; border-radius: 0px; background: {{est.bg}}; color: {{est.fg}}; border: 1px solid {{est.bd}}; border-width: 1px">{{est.nombre}}</span>
+            <sc-if value="{{hayCierre}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#55534F">Cerrada el 30/10/2026</span></sc-if>
+          </div>
+          <sc-if value="{{hayBotones}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;gap:8px"><button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;white-space:nowrap">Editar</button><button type="button" style="height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer;white-space:nowrap;color:#9B2C2C">Cancelar solicitud</button></div>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+          <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+            <section style="background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:24px">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:600">Datos generales</h2>
+              <dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 32px">
+                <div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 295px">Proyecto</dt><dd style="margin:0;font-size:14px">Sistema de becas</dd></div><div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 283px">Número de oficio</dt><dd style="margin:0;font-size:14px">OF-0398/2026</dd></div><div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 296px">Fecha del oficio</dt><dd style="margin:0;font-size:14px">22/10/2026</dd></div><div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 283px">Dependencia o Entidad Solicitante</dt><dd style="margin:0;font-size:14px">Secretaría de Administración</dd></div><div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 294px">Área</dt><dd style="margin:0;font-size:14px">Dirección de Sistemas</dd></div><div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 283px">Responsable</dt><dd style="margin:0;font-size:14px">Ana Torres</dd></div>
+                <div><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 292px">Encargado</dt><dd style="margin:0;font-size:14px;color:{{encColor}}">{{encargado}}</dd></div>
+                <div style="grid-column:1 / -1"><dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 617px">Comentarios adicionales</dt><dd style="margin:0;font-size:14px">Se necesita el servicio para el nuevo módulo de citas del portal.</dd></div>
+              </dl>
+            </section>
+            <section style="background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:24px">
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:600">Elementos solicitados</h2>
+              <div style="overflow-x:auto"><div role="table" aria-label="Elementos solicitados" style="min-width:560px;border:1px solid #CFE3D9;border-radius:6px;overflow:hidden">
+                <div role="row" style="display:grid;grid-template-columns:150px 1.3fr 1.2fr 1.2fr;gap:12px;align-items:center;min-height:34px;padding:0 12px;background:#E3F2EA;border-bottom:1px solid #CFE3D9"><span role="columnheader" style="font-size:12px;font-weight:600;color:#285A48">Tipo</span><span role="columnheader" style="font-size:12px;font-weight:600;color:#285A48">Nombre</span><span role="columnheader" style="font-size:12px;font-weight:600;color:#285A48">Servidor virtual asignado</span><span role="columnheader" style="font-size:12px;font-weight:600;color:#285A48">IP asignada</span></div>
+                <sc-for list="{{elementos}}" as="e" hint-placeholder-count="4">
+                  <div role="row" style="display:grid;grid-template-columns:150px 1.3fr 1.2fr 1.2fr;gap:12px;align-items:center;min-height:42px;padding:0 12px;border-bottom:1px solid #CFE3D9;font-size:13px"><span role="cell">{{e.tipo}}</span><span role="cell" style="font-weight:500">{{e.nombre}}</span><span role="cell" style="color:{{e.cVm}}">{{e.vm}}</span><span role="cell" style="color:{{e.cIp}}">{{e.ip}}</span></div>
+                </sc-for>
+              </div></div>
+            </section>
+          </div>
+          <section style="flex:1 1 320px;min-width:0;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:8px;padding:24px">
+            <h2 style="margin:0 0 16px;font-size:18px;font-weight:600">Historial de estados</h2>
+            <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+              <sc-for list="{{historial}}" as="h" hint-placeholder-count="4">
+                <li style="display:flex;gap:12px;padding-bottom:16px;position:relative">
+                  <span aria-hidden="true" style="flex:0 0 12px;width:12px;height:12px;margin-top:4px;border-radius:50%;background:{{h.fg}};box-shadow:0 0 0 3px {{h.bg}}"></span>
+                  <span aria-hidden="true" style="position:absolute;left:5px;top:18px;bottom:0;width:2px;background:#CFE3D9"></span>
+                  <div style="min-width:0;display:flex;flex-direction:column;gap:4px">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="padding:2px 8px;font-size:12px;font-weight:500;border-radius:4px;background:{{h.bg}};color:{{h.fg}};border:1px solid {{h.bd}}">{{h.estado}}</span><span style="font-size:12px;color:#55534F">{{h.fecha}}</span></div>
+                    <sc-if value="{{h.detalle}}" hint-placeholder-val="{{false}}"><span style="font-size:13px">{{h.detalle}}</span></sc-if>
+                    <sc-if value="{{h.motivo}}" hint-placeholder-val="{{false}}"><span style="padding:8px 10px;background:#FBEFD3;border:1px solid #F3D28E;border-radius:6px;font-size:12px;color:#7A5410">Motivo: {{h.motivoTxt}}</span></sc-if>
+                  </div>
+                </li>
+              </sc-for>
+            </ol>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1100}, "variante": {"editor": "enum", "options": ["solicitado", "asignado", "encurso", "pendiente", "finalizado"], "default": "solicitado"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'solicitado';
+    const EST = {
+      'Solicitado': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Asignado': { bg: '#B0E4CC', fg: '#173D30', bd: '#86D5B4' },
+      'En curso': { bg: '#DCEBE4', fg: '#285A48', bd: '#B8D8CD' },
+      'Pendiente': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Finalizado': { bg: '#E3F1E6', fg: '#25613A', bd: '#C1E3C8' },
+      'Cancelado': { bg: '#ECEBEA', fg: '#55534F', bd: '#D5D3D1' }
+    };
+    const orden = ['solicitado', 'asignado', 'encurso', 'pendiente', 'finalizado'];
+    const nombres = { solicitado: 'Solicitado', asignado: 'Asignado', encurso: 'En curso', pendiente: 'Pendiente', finalizado: 'Finalizado' };
+    const H = (estado, fecha, detalle, motivoTxt) => ({ estado, fecha, detalle: detalle || '', motivo: !!motivoTxt, motivoTxt: motivoTxt || '', bg: EST[estado].bg, fg: EST[estado].fg, bd: EST[estado].bd });
+    const hist = {
+      solicitado: [H('Solicitado', '22/10/2026')],
+      asignado: [H('Solicitado', '22/10/2026'), H('Asignado', '23/10/2026', 'Asignado a Luis Mendoza')],
+      encurso: [H('Solicitado', '22/10/2026'), H('Asignado', '23/10/2026', 'Asignado a Luis Mendoza'), H('En curso', '24/10/2026')],
+      pendiente: [H('Solicitado', '22/10/2026'), H('Asignado', '23/10/2026', 'Asignado a Luis Mendoza'), H('En curso', '24/10/2026'), H('Pendiente', '26/10/2026', '', 'Falta confirmar el espacio en disco del servidor')],
+      finalizado: [H('Solicitado', '22/10/2026'), H('Asignado', '23/10/2026', 'Asignado a Luis Mendoza'), H('En curso', '24/10/2026'), H('Pendiente', '26/10/2026', '', 'Falta confirmar el espacio en disco del servidor'), H('En curso', '28/10/2026'), H('Finalizado', '30/10/2026')]
+    };
+    const no = 'Aún sin asignar';
+    const vmOk = v === 'encurso' || v === 'finalizado';
+    const ipOk = v === 'finalizado';
+    const cel = (txt, ok) => ({ t: ok ? txt : no, c: ok ? '#091413' : '#55534F' });
+    const na = { t: 'No aplica', c: '#55534F' };
+    const vm = cel('vm-becas-01', vmOk), ip = cel('192.0.2.21', ipOk);
+    const E = (tipo, nombre, a, b) => ({ tipo, nombre, vm: a.t, cVm: a.c, ip: b.t, cIp: b.c });
+    const enc = v === 'solicitado' ? 'Sin asignar' : 'Luis Mendoza';
+    return {
+      est: { nombre: nombres[v], bg: EST[nombres[v]].bg, fg: EST[nombres[v]].fg, bd: EST[nombres[v]].bd },
+      hayMotivo: v === 'pendiente', hayTomada: v === 'asignado', hayCierre: v === 'finalizado', hayBotones: v === 'solicitado',
+      encargado: enc, encColor: v === 'solicitado' ? '#55534F' : '#091413',
+      historial: hist[v],
+      elementos: [
+        E('Aplicación', 'Portal de becas', vm, na),
+        E('Base de datos', 'Base de datos de becas', vm, na),
+        E('Servidor virtual', 'vm-becas-01', vm, ip),
+        E('IP', 'IP de vm-becas-01', na, ip)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

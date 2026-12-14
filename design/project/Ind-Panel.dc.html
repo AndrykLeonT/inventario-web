@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel de indicadores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">Panel de indicadores</h1>
+          <p style="margin:4px 0 0;font-size:13px;color:#55534F">Los números se calculan automáticamente a partir del inventario; no se capturan a mano.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+          <sc-for list="{{tarjetas}}" as="t" hint-placeholder-count="4">
+            <a href="#indicador" style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:20px;color:#285A48;display:flex;flex-direction:column;gap:6px;text-decoration:none">
+              <span style="font-size:13px;font-weight:500">{{t.label}}</span>
+              <span style="font-size:36px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;color:#285A48">{{t.valor}}</span>
+              <span style="font-size:12px;color:#55534F">{{t.nota}}</span>
+            </a>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px">
+          <sc-for list="{{graficas}}" as="g" hint-placeholder-count="2">
+            <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:20px;color:#285A48;display:flex;flex-direction:column;gap:14px">
+              <h2 style="margin:0;font-size:15px;font-weight:600;color:#091413">{{g.titulo}}</h2>
+              <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">
+                <sc-for list="{{g.barras}}" as="b" hint-placeholder-count="4">
+                  <li style="display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px">
+                    <span style="color:#091413">{{b.label}}</span>
+                    <span aria-hidden="true" style="display:block;height:14px;background:#FFFFFF;border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:{{b.ancho}};background:{{b.color}};border-radius:3px"></span></span>
+                    <span style="text-align:right;font-weight:600;color:#091413">{{b.valor}}</span>
+                  </li>
+                </sc-for>
+              </ul>
+              <p style="margin:0;font-size:12px;color:#55534F">{{g.pie}}</p>
+            </section>
+          </sc-for>
+        </div>
+        <sc-if value="{{haySol}}" hint-placeholder-val="{{true}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:20px;color:#285A48;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px">
+              <h2 style="margin:0;font-size:15px;font-weight:600;color:#091413">Solicitudes</h2>
+              <span style="font-size:12px;color:#55534F">Solo las ve el administrador</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:24px;align-items:start">
+              <div>
+                <h3 style="margin:0 0 10px;font-size:13px;font-weight:600;color:#285A48">Por estado</h3>
+                <div role="table" aria-label="Solicitudes por estado" style="background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;overflow:hidden">
+                  <sc-for list="{{estados}}" as="e" hint-placeholder-count="4">
+                    <div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:12px;align-items:center;min-height:38px;padding:0 14px;border-bottom:1px solid #CFE3D9;font-size:13px">
+                      <span role="cell" style="color:#091413">{{e.label}}</span>
+                      <span role="cell" style="text-align:right;font-weight:600;color:#091413">{{e.valor}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div>
+                <h3 style="margin:0 0 10px;font-size:13px;font-weight:600;color:#285A48">Carga por encargado</h3>
+                <div role="table" aria-label="Carga por encargado" style="background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;overflow:hidden">
+                  <sc-for list="{{encargados}}" as="p" hint-placeholder-count="3">
+                    <div role="row" style="display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:12px;align-items:center;min-height:38px;padding:0 14px;border-bottom:1px solid #CFE3D9;font-size:13px">
+                      <span role="cell" style="color:#091413">{{p.label}}</span>
+                      <span role="cell" aria-hidden="true" style="display:block;height:10px;background:#F2F8F5;border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:{{p.ancho}};background:#408A71;border-radius:3px"></span></span>
+                      <span role="cell" style="text-align:right;font-weight:600;color:#091413">{{p.valor}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="margin:8px 0 0;font-size:12px;color:#55534F">Cuenta las solicitudes en Asignado, En curso y Pendiente.</p>
+              </div>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["admin","dba"],"default":"admin"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'admin';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => [
+      { title: 'Solicitudes', items: mk(rol === 'admin' ? ['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'] : ['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) },
+      { title: 'Inventario', items: mk(inv, act) },
+      { title: 'Administración', items: mk(rol === 'admin' ? ['Catálogos', 'Usuarios', 'Importar'] : ['Catálogos', 'Importar'], act) }
+    ];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const P = (xs) => xs.map((label) => { const a = label === '1'; return { label, actual: a ? 'page' : 'false', color: a ? '#FFFFFF' : (label === '‹' || label === '›' ? '#8A8884' : '#285A48'), fondo: a ? '#285A48' : '#FFFFFF', borde: a ? '#285A48' : '#CFE3D9' }; });
+    const TAM = ['12', '25', '50', '100', 'Todos'].map((label) => ({ label, sel: label === '12' }));
+    const rol = v === 'admin' ? 'admin' : 'trab';
+    const q = quien(rol);
+    const barras = (xs, max) => xs.map(([label, valor, color]) => ({ label, valor: String(valor), color, ancho: Math.round(valor / max * 100) + '%' }));
+    const VERDES = ['#285A48', '#408A71', '#7CC4A4', '#B0E4CC'];
+    const des = barras([['Contenedores', 36], ['Standalone', 14], ['Serverless', 5], ['PaaS', 3]].map((r, i) => [...r, VERDES[i]]), 58);
+    const cri = barras([['Crítica (Tier 1)', 9], ['Alta (Tier 2)', 17], ['Media (Tier 3)', 22], ['Baja (Tier 4)', 10]].map((r, i) => [...r, VERDES[i]]), 58);
+    return {
+      usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: menu(rol, 'Panel de indicadores'),
+      tarjetas: [
+        { label: 'Total de aplicaciones', valor: '58', nota: 'Registros activos e inactivos' },
+        { label: 'En producción', valor: '41', nota: '71 % del total' },
+        { label: 'En contenedores', valor: '36', nota: '62 % del total' },
+        { label: 'Registros incompletos', valor: '9', nota: 'Tienen campos pendientes' }
+      ],
+      graficas: [
+        { titulo: 'Aplicaciones por tipo de despliegue', barras: des, pie: 'Total: 58 aplicaciones' },
+        { titulo: 'Aplicaciones por criticidad', barras: cri, pie: 'Total: 58 aplicaciones' }
+      ],
+      haySol: v === 'admin',
+      estados: [{ label: 'Solicitado (sin asignar)', valor: '3' }, { label: 'Asignado', valor: '2' }, { label: 'En curso', valor: '3' }, { label: 'Pendiente', valor: '2' }],
+      encargados: [{ label: 'Luis Mendoza', ancho: '100%', valor: '4 solicitudes' }, { label: 'Rosa Vega', ancho: '50%', valor: '2 solicitudes' }, { label: 'Marta Ríos', ancho: '25%', valor: '1 solicitud' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

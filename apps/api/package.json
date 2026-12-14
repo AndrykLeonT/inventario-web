@@ -5,14 +5,17 @@
   "type": "module",
   "scripts": {
     "prisma:generate": "prisma generate",
-    "build": "prisma generate && nest build",
+    "build": "pnpm --filter @inventario/shared build && prisma generate && nest build",
     "start": "node dist/main.js",
-    "start:dev": "prisma generate && nest start --watch",
+    "start:dev": "pnpm --filter @inventario/shared build && prisma generate && nest start --watch",
     "db:create": "node scripts/create-db.ts",
     "db:pull": "node scripts/db-pull.ts",
-    "test": "prisma generate && vitest run"
+    "db:seed": "node scripts/seed-dev.ts",
+    "typecheck": "pnpm --filter @inventario/shared build && prisma generate && tsc -p tsconfig.json --noEmit",
+    "test": "pnpm --filter @inventario/shared build && prisma generate && vitest run"
   },
   "dependencies": {
+    "@inventario/shared": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",

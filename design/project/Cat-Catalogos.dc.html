@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">Catálogos</h1>
+          
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px">
+          <nav aria-label="Listas" style="flex:0 0 260px;box-sizing:border-box;background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:14px;font-size:13px">
+            <sc-for list="{{grupos}}" as="g" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span style="padding:2px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+                <sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+                  <a href="#lista" style="display:block;padding:6px 10px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+                </sc-for>
+              </div>
+            </sc-for>
+          </nav>
+          <section style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+              <div>
+                <h2 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em">{{titulo}}</h2>
+                <p style="margin:4px 0 0;font-size:13px;color:#55534F">{{ayuda}}</p>
+              </div>
+              <button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer;white-space:nowrap">{{btnAgregar}}</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <div style="position:relative">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:10px;top:9px"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" aria-label="Buscar" placeholder="{{buscarPh}}" value="{{buscarVal}}" style="box-sizing:border-box;width:320px;height:32px;padding:0 12px 0 32px;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+            </div>
+              <sc-if value="{{hayDep}}" hint-placeholder-val="{{false}}">
+                <select aria-label="Dependencia" style="height:32px;padding:0 28px 0 10px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px"><option>Dependencia: todas</option></select>
+              </sc-if>
+              <select aria-label="Estado" style="height:32px;padding:0 28px 0 10px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px"><option>Estado: todos</option></select>
+            </div>
+            <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+              <div style="overflow-x:auto">
+                <div role="table" aria-label="{{titulo}}" style="min-width:640px">
+                  <div role="row" style="display:grid;grid-template-columns:{{tpl}};gap:12px;align-items:center;min-height:40px;padding:0 16px;background:#285A48">
+                    <sc-for list="{{cols}}" as="h" hint-placeholder-count="4">
+                      <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF;white-space:nowrap">{{h.t}}</span>
+                    </sc-for>
+                  </div>
+                  <sc-for list="{{filas}}" as="r" hint-placeholder-count="5">
+                    <div role="row" style="display:grid;grid-template-columns:{{tpl}};gap:12px;align-items:center;min-height:44px;padding:0 16px;border-bottom:1px solid #CFE3D9;font-size:13px;opacity:{{r.op}}">
+                      <sc-for list="{{r.celdas}}" as="k" hint-placeholder-count="4">
+                        <span role="cell" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:{{k.peso}};color:{{k.color}}">
+                          <sc-if value="{{k.plano}}" hint-placeholder-val="{{true}}">{{k.t}}</sc-if>
+                          <sc-if value="{{k.acc}}" hint-placeholder-val="{{false}}">
+                            <span style="display:inline-flex;align-items:center;gap:14px">
+                              <sc-if value="{{k.verAreas}}" hint-placeholder-val="{{false}}"><a href="#areas" style="font-weight:500;color:#285A48">Ver áreas</a></sc-if>
+                              <a href="#renombrar" style="font-weight:500;color:#285A48">Renombrar</a>
+                              <a href="#estado" style="font-weight:500;color:#285A48">{{k.t}}</a>
+                            </span>
+                          </sc-if>
+                        </span>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:12px;color:#285A48">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px">
+                <label style="display:inline-flex;align-items:center;gap:8px">
+                  <span>Registros por página</span>
+                  <select aria-label="Registros por página" style="height:28px;padding:0 24px 0 8px;font:inherit;font-size:12px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                    <sc-for list="{{tamanos}}" as="o" hint-placeholder-count="5">
+                      <option selected="{{o.sel}}">{{o.label}}</option>
+                    </sc-for>
+                  </select>
+                </label>
+                <span>{{pie}}</span>
+              </div>
+              <nav aria-label="Paginación" style="display:flex;align-items:center;gap:4px">
+                <sc-for list="{{paginas}}" as="p" hint-placeholder-count="3">
+                  <a href="#pagina" aria-current="{{p.actual}}" style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;font-size:12px;font-weight:500;text-decoration:none;border-radius:6px;color:{{p.color}};background:{{p.fondo}};border:1px solid {{p.borde}}">{{p.label}}</a>
+                </sc-for>
+              </nav>
+            </div>
+            </section>
+            <div role="note" style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;font-size:13px;line-height:1.5;color:#285A48">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <span>Un valor en uso no se borra. Al desactivarlo deja de sugerirse en registros nuevos, pero se conserva donde ya se usó.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["so","so-dba","criticidad","estilo-api","dependencias","areas"],"default":"so"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'so';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => [
+      { title: 'Solicitudes', items: mk(rol === 'admin' ? ['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'] : ['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) },
+      { title: 'Inventario', items: mk(inv, act) },
+      { title: 'Administración', items: mk(rol === 'admin' ? ['Catálogos', 'Usuarios', 'Importar'] : ['Catálogos', 'Importar'], act) }
+    ];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const P = (xs) => xs.map((label) => { const a = label === '1'; return { label, actual: a ? 'page' : 'false', color: a ? '#FFFFFF' : (label === '‹' || label === '›' ? '#8A8884' : '#285A48'), fondo: a ? '#285A48' : '#FFFFFF', borde: a ? '#285A48' : '#CFE3D9' }; });
+    const TAM = ['12', '25', '50', '100', 'Todos'].map((label) => ({ label, sel: label === '12' }));
+    const GRUPOS = [
+      ['Servicios y aplicaciones', ['Tipo de componente', 'Arquitectura', 'Estilo de la API', 'Despliegue', 'Criticidad', 'Estado operativo', 'Ambiente']],
+      ['Servidores', ['Sistema operativo', 'Versión de Docker', 'Versión de Docker Compose', 'Respaldo']],
+      ['Red', ['Tipo de asignación de IP']],
+      ['Organización', ['Dependencias', 'Áreas']]
+    ];
+    const SO = { titulo: 'Sistema operativo', ayuda: 'Estos valores se sugieren al capturar servidores virtuales.', btn: 'Agregar valor',
+      filas: [['Ubuntu 22.04.6 LTS', 18, 'Activo'], ['Ubuntu 20.04.6 LTS', 11, 'Activo'], ['CentOS 7.9', 4, 'Activo'], ['CentOS 6.5', 0, 'Desactivado'], ['Windows Server Std 2012', 2, 'Activo']] };
+    const CR = { titulo: 'Criticidad', ayuda: 'Estos valores se sugieren al capturar aplicaciones, APIs y bases de datos.', btn: 'Agregar valor',
+      filas: [['Crítica (Tier 1)', 11, 'Activo'], ['Alta (Tier 2)', 20, 'Activo'], ['Media (Tier 3)', 27, 'Activo'], ['Baja (Tier 4)', 12, 'Activo']] };
+    const EA = { titulo: 'Estilo de la API', ayuda: 'Estos valores se sugieren al capturar APIs. Agrega los que hagan falta.', btn: 'Agregar valor',
+      filas: [['REST', 14, 'Activo'], ['SOAP', 3, 'Activo'], ['GraphQL', 1, 'Activo'], ['gRPC', 0, 'Activo'], ['XML-RPC', 0, 'Desactivado']] };
+    const DE = { titulo: 'Dependencias', ayuda: 'Se sugieren al capturar solicitudes y proyectos. Cada dependencia agrupa sus áreas.', btn: 'Agregar dependencia',
+      filas: [['Secretaría de ejemplo', 3, 14, 'Activo'], ['Instituto de ejemplo', 2, 9, 'Activo'], ['Coordinación de ejemplo', 1, 5, 'Activo'], ['Dirección de ejemplo', 0, 0, 'Desactivado']] };
+    const AR = { titulo: 'Áreas', ayuda: 'Cada área pertenece a una dependencia y se sugiere según la dependencia elegida.', btn: 'Agregar área',
+      filas: [['Área de sistemas de ejemplo', 'Secretaría de ejemplo', 8, 'Activo'], ['Área de planeación de ejemplo', 'Secretaría de ejemplo', 4, 'Activo'], ['Área jurídica de ejemplo', 'Secretaría de ejemplo', 2, 'Activo'], ['Área académica de ejemplo', 'Instituto de ejemplo', 6, 'Activo'], ['Área administrativa de ejemplo', 'Instituto de ejemplo', 3, 'Activo'], ['Área de informática de ejemplo', 'Coordinación de ejemplo', 5, 'Activo'], ['Área de archivo de ejemplo', 'Coordinación de ejemplo', 0, 'Desactivado']] };
+    const sel = { so: 'Sistema operativo', 'so-dba': 'Sistema operativo', criticidad: 'Criticidad', 'estilo-api': 'Estilo de la API', dependencias: 'Dependencias', areas: 'Áreas' }[v];
+    const rol = v === 'so-dba' ? 'trab' : 'admin';
+    const cel = (t, o = {}) => ({ t, plano: !o.acc, acc: !!o.acc, verAreas: !!o.ver, peso: o.peso || 400, color: o.color || '#285A48' });
+    const act = (e, ver) => cel(e === 'Activo' ? 'Desactivar' : 'Activar', { acc: true, ver });
+    let c, cols, tpl, filas;
+    if (v === 'dependencias') {
+      c = DE; cols = ['Dependencia', 'Áreas', 'En uso', 'Estado', 'Acciones']; tpl = 'minmax(0,1.6fr) 80px 80px 120px 280px';
+      filas = c.filas.map((r) => ({ op: r[3] === 'Activo' ? 1 : 0.6, celdas: [cel(r[0], { peso: 600 }), cel(String(r[1])), cel(String(r[2])), cel(r[3]), act(r[3], true)] }));
+    } else if (v === 'areas') {
+      c = AR; cols = ['Área', 'Dependencia', 'En uso', 'Estado', 'Acciones']; tpl = 'minmax(0,1.5fr) minmax(0,1.3fr) 80px 120px 190px';
+      filas = c.filas.map((r) => ({ op: r[3] === 'Activo' ? 1 : 0.6, celdas: [cel(r[0], { peso: 600 }), cel(r[1]), cel(String(r[2])), cel(r[3]), act(r[3], false)] }));
+    } else {
+      c = v === 'criticidad' ? CR : (v === 'estilo-api' ? EA : SO); cols = ['Valor', 'En uso', 'Estado', 'Acciones']; tpl = 'minmax(0,1.6fr) 100px 130px 200px';
+      filas = c.filas.map((r) => ({ op: r[2] === 'Activo' ? 1 : 0.6, celdas: [cel(r[0], { peso: 600 }), cel(String(r[1])), cel(r[2]), act(r[2], false)] }));
+    }
+    const q = quien(rol);
+    const grupos = GRUPOS.map(([title, xs]) => ({ title, items: mk(xs, sel) }));
+    return {
+      usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: menu(rol, 'Catálogos'), grupos,
+      titulo: c.titulo, ayuda: c.ayuda, btnAgregar: c.btn, hayDep: v === 'areas',
+      buscarPh: 'Buscar en ' + c.titulo.toLowerCase(), buscarVal: '',
+      cols: cols.map((t) => ({ t })), tpl, filas, pie: 'Mostrando 1–' + filas.length + ' de ' + filas.length, paginas: P(['‹', '1', '›']), tamanos: TAM
+    };
+  }
+}
+</script>
+</body>
+</html>

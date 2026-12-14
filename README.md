@@ -12,7 +12,7 @@ Requiere Node 24 o superior y pnpm (la versión exacta está en `packageManager`
 
 ```
 pnpm install      # instala las dependencias de todo el monorepo
-pnpm verify    # lint, formato y pruebas (necesita PostgreSQL encendido y el .env; ver "Pruebas")
+pnpm verify    # lint, formato, tipos y pruebas (necesita PostgreSQL encendido y el .env; ver "Pruebas")
 pnpm test         # solo las pruebas
 pnpm format      # da formato al código con Prettier
 ```
@@ -24,6 +24,7 @@ Estructura: `apps/web` (SvelteKit), `apps/api` (NestJS 12 con Prisma 7) y `packa
 cp .env.example .env                     # y cambia las contraseñas (el .env no se sube al repositorio)
 pnpm db:create                          # crea la base aplicando db/00 a db/04 (ver abajo)
 pnpm db:pull                             # actualiza prisma/schema.prisma desde la base (superusuario) y regenera el cliente
+pnpm db:seed                             # carga datos ficticios de desarrollo (HT-15); solo en una base recién creada
 pnpm --filter @inventario/api build   # genera el cliente de Prisma y compila
 pnpm --filter @inventario/api start    # arranca la API en el puerto API_PORT, con prefijo /api
 ```
@@ -41,6 +42,8 @@ La API se conecta con `app_api`, que no tiene permisos propios (D-97): al arranc
 ## Base de datos
 **Con el script (no requiere `psql`):** `pnpm db:create` aplica `db/00` a `db/04` tal como están, activa el acceso de `app_api` con la contraseña de `DATABASE_URL` y comprueba la conexión. Necesita en el `.env` el superusuario (`DB_ADMIN_URL`, que solo usa el script). Si la base ya existe se detiene sin tocar nada; `pnpm db:create --recreate` la borra y la vuelve a crear (solo desarrollo y pruebas). No ejecuta `db/05_pruebas.sql`: lo corren las pruebas.
 
+**Datos ficticios de desarrollo (HT-15, D-101):** `pnpm db:seed` carga `apps/api/scripts/seed-dev.sql` en la base `inventario`: usuarios de los tres roles, dependencias, redes, VLAN, IP, hosts, VM, proyectos, servicios con sus relaciones y respaldos, y siete solicitudes, una por cada estado y situación (asignada y editada después, reasignada, reabierta, cancelada con sus efectos). Todo es ficticio: los nombres dicen «Demo», las IP son de los rangos reservados para documentación y los dominios terminan en `.invalid`. Solo corre sobre una base recién creada (la base prohíbe borrar, así que para empezar de nuevo: `pnpm db:create --recreate` y `pnpm db:seed`) y se niega con `NODE_ENV=production`. Los usuarios no tienen contraseña válida hasta HT-04 y HT-18. Al terminar el proyecto se vacía la base y se importan los datos reales (H9). Las pruebas no la usan: empiezan con la base vacía, salvo `seed-dev.spec.ts`, que la carga en una base temporal para comprobar que sigue siendo válida.
+
 **A mano con `psql`:** orden de ejecución (conectado como superusuario; el detalle de cada archivo está en su encabezado):
 
 ```
@@ -53,7 +56,7 @@ psql -d inventario -v ON_ERROR_STOP=1 -f db/05_pruebas.sql    # debe terminar co
 ```
 
 ## Pruebas
-`pnpm verify` corre lint, formato y las pruebas (Vitest). Las pruebas de la API necesitan PostgreSQL 16 encendido y el `.env` de la raíz con `DB_ADMIN_URL` y `DATABASE_URL`.
+`pnpm verify` corre lint, formato, revisión de tipos y las pruebas (Vitest). Las pruebas de la API necesitan PostgreSQL 16 encendido y el `.env` de la raíz con `DB_ADMIN_URL` y `DATABASE_URL`.
 
 - Antes de cualquier prueba se recrea la base aislada `inventario_pruebas` con `db/00` a `db/04` (la de desarrollo, `inventario`, nunca se toca) y se corre `db/05_pruebas.sql`: si una regla de la base falla, no corre ninguna prueba y se muestra cuál fue. Las utilidades se niegan a usar otra base.
 - Para crear una base con otro nombre, solo se cambia en memoria el nombre en `CREATE/ALTER DATABASE` de `db/00`; el archivo no se edita.

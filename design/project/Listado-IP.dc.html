@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Listado de IP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:{{rootMin}};height:{{rootH}};overflow:{{rootOv}};display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">Marta Ríos</span>
+          <span style="font-size:12px;color:#408A71">Administrador</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">MR</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:{{filaWrap}};align-items:stretch">
+    <aside style="flex:0 0 240px;overflow-y:{{mainOv}};box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;overflow-y:{{mainOv}};box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.01em">IP</h1>
+          <a href="#nueva-ip" style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border-radius:6px;text-decoration:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Nueva IP
+          </a>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div style="position:relative">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:10px;top:9px"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" aria-label="Buscar por dirección o nombre" placeholder="Buscar por dirección o nombre" style="box-sizing:border-box;width:280px;height:32px;padding:0 12px 0 32px;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+            </div>
+            <sc-for list="{{filtros}}" as="f" hint-placeholder-count="4">
+              <select aria-label="{{f.label}}" style="height:32px;padding:0 28px 0 10px;font:inherit;font-size:13px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                <option>{{f.label}}</option>
+              </select>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#091413;margin-right:8px">
+              <input type="checkbox" checked="{{eliminadosOn}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">
+              Mostrar eliminados
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#091413;margin-right:8px">
+              <input type="checkbox" checked="{{pendOn}}" style="width:16px;height:16px;accent-color:#285A48;margin:0">
+              Con campos pendientes
+            </label>
+            <button type="button" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Exportar a Excel</button>
+            <button type="button" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">Exportar a PDF</button>
+          </div>
+        </div>
+
+        <sc-if value="{{hayChips}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <sc-for list="{{chips}}" as="c" hint-placeholder-count="2">
+              <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 10px;font-size:12px;font-weight:500;color:#285A48;background:#DDF3E8;border:1px solid #B0E4CC;border-radius:4px">
+                {{c.texto}}
+                <button type="button" aria-label="Quitar filtro {{c.texto}}" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;padding:0;background:none;border:0;color:#285A48;cursor:pointer"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg></button>
+              </span>
+            </sc-for>
+            <a href="#quitar-filtros" style="font-size:12px;font-weight:500;color:#285A48">Quitar filtros</a>
+          </div>
+        </sc-if>
+
+        <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+          <sc-if value="{{hayTabla}}" hint-placeholder-val="{{true}}">
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead>
+                  <tr style="background:#285A48;height:40px;text-align:left">
+                    <th aria-sort="ascending" style="padding: 0 12px; font-size: 12px; font-weight: 600; color:#FFFFFF; border-bottom:1px solid #285A48; white-space: nowrap">Dirección IP <span aria-hidden="true">↑</span></th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap">Nombre</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap">VLAN</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap">Tipo de asignación</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap">Asignada a</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap">Estado de registro</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap">Solicitud de origen</th>
+                    <th style="padding:0 12px;font-size:12px;font-weight:600;color:#FFFFFF;border-bottom:1px solid #285A48;white-space:nowrap;width:{{anchoAcc}}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody style="color:#285A48">
+                  <sc-for list="{{filas}}" as="r" hint-placeholder-count="8">
+                    <tr style="height:44px;opacity:{{r.op}}">
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:8px"><a href="#detalle" style="font-weight:600;color:#285A48;text-decoration:none">{{r.ip}}</a><sc-if value="{{r.pend}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Con campos pendientes" title="Con campos pendientes" style="display:inline-flex;color:#7A5410"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span></sc-if></span></td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;color:{{r.cNombre}}">{{r.nombre}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;white-space:nowrap">{{r.vlan}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;white-space:nowrap">{{r.tipo}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;color:{{r.cAsig}}">{{r.asig}}</td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;white-space:nowrap">
+                        <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><span aria-hidden="true" style="display:{{r.dotDisp}};width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:{{r.dotBg}};border:2px solid {{r.dotBd}}"></span>{{r.estado}}</span>
+                      </td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;white-space:nowrap">
+                        <sc-if value="{{r.hayOrigen}}" hint-placeholder-val="{{false}}">
+                          <a href="#solicitud" style="display:inline-flex;align-items:center;gap:6px;font-weight:500;color:#285A48"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"></path><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"></path></svg>{{r.origen}}</a>
+                        </sc-if>
+                      </td>
+                      <td style="padding:0 12px;border-bottom:1px solid #CFE3D9;text-align:right;white-space:nowrap">
+                        <sc-if value="{{r.restaurar}}" hint-placeholder-val="{{false}}">
+                          <a href="#restaurar" style="font-size:12px;font-weight:500;color:#285A48">Restaurar</a>
+                        </sc-if>
+                      </td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:12px;color:#285A48">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px">
+                <label style="display:inline-flex;align-items:center;gap:8px">
+                  <span>Registros por página</span>
+                  <select aria-label="Registros por página" style="height:28px;padding:0 24px 0 8px;font:inherit;font-size:12px;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                    <sc-for list="{{tamanos}}" as="o" hint-placeholder-count="5">
+                      <option selected="{{o.sel}}">{{o.label}}</option>
+                    </sc-for>
+                  </select>
+                </label>
+                <span>{{pie}}</span>
+              </div>
+              <nav aria-label="Paginación" style="display:flex;align-items:center;gap:4px">
+                <sc-for list="{{paginas}}" as="p" hint-placeholder-count="6">
+                  <a href="#pagina" aria-current="{{p.actual}}" style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;font-size:12px;font-weight:500;text-decoration:none;border-radius:6px;color:{{p.color}};background:{{p.fondo}};border:1px solid {{p.borde}}">{{p.label}}</a>
+                </sc-for>
+              </nav>
+            </div>
+          </sc-if>
+          <sc-if value="{{hayVacio}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:72px 24px;text-align:center">
+              <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#FFFFFF;color:#285A48"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+              <h2 style="margin:0;font-size:16px;font-weight:600;color:#285A48">{{vacioTitulo}}</h2>
+              <a href="#accion" style="display:inline-flex;align-items:center;height:36px;padding:0 16px;font-size:13px;font-weight:500;text-decoration:none;border-radius:6px;color:{{vacioColor}};background:{{vacioFondo}};border:1px solid {{vacioBorde}}">{{vacioBoton}}</a>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["normal","filtros","sinresultados","vacio","eliminados","pagina50","pendientes"],"default":"normal"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'normal';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const act = { dotDisp: 'inline-block', dotBg: '#408A71', dotBd: '#408A71', estado: 'Activo' };
+    const ina = { dotDisp: 'inline-block', dotBg: 'transparent', dotBd: '#8A8884', estado: 'Inactivo' };
+    const base = { op: 1, cNombre: '#285A48', cAsig: '#285A48', pend: false, hayOrigen: false, origen: '', restaurar: false };
+    const na = { asig: 'No aplica', cAsig: '#285A48' };
+    const filas = [
+      { ...base, ...act, ip: '192.0.2.10', nombre: 'srv-web-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-web-01' },
+      { ...base, ...act, ip: '192.0.2.11', nombre: 'srv-db-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-db-01' },
+      { ...base, ...ina, ip: '192.0.2.12', nombre: 'srv-api-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: '(sin asignar)' },
+      { ...base, ...act, ip: '192.0.2.20', nombre: 'host-fisico-01', vlan: 'Infraestructura', tipo: 'Host físico', asig: 'host-fisico-01' },
+      { ...base, ...act, ip: '192.0.2.21', nombre: 'srv-becas-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-becas-01' },
+      { ...base, ...act, ip: '192.0.2.22', nombre: 'srv-portal-01', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-portal-01' },
+      { ...base, ...act, ...na, ip: '198.51.100.30', nombre: 'pc-contabilidad-04', vlan: 'Usuarios', tipo: 'Usuario' },
+      { ...base, ...act, ...na, ip: '198.51.100.31', nombre: 'impresora-piso2', vlan: 'Usuarios', tipo: 'Impresora' },
+      { ...base, ...ina, ip: '198.51.100.32', nombre: 'srv-pruebas-02', vlan: 'Pruebas', tipo: 'Servidor virtual', asig: 'vm-pruebas-02' },
+      { ...base, ...act, ...na, ip: '198.51.100.33', nombre: '(sin nombre)', vlan: 'Pruebas', tipo: 'Otro' },
+      { ...base, ...act, ip: '198.51.100.34', nombre: 'host-fisico-02', vlan: 'Infraestructura', tipo: 'Host físico', asig: 'host-fisico-02' },
+      { ...base, ...ina, ...na, ip: '198.51.100.36', nombre: 'impresora-piso3', vlan: 'Usuarios', tipo: 'Impresora' }
+    ];
+    const marca = { '192.0.2.12': { pend: true, hayOrigen: true, origen: 'SOL-2026-0031' }, '192.0.2.21': { hayOrigen: true, origen: 'SOL-2026-0018' }, '192.0.2.22': { pend: true, hayOrigen: true, origen: 'SOL-2026-0018' }, '198.51.100.32': { hayOrigen: true, origen: 'SOL-2026-0027' }, '198.51.100.33': { pend: true } };
+    filas.forEach((r) => Object.assign(r, marca[r.ip] || {}));
+    let lista = filas;
+    let pie = 'Mostrando 1–12 de 248';
+    let chips = [];
+    let pagMax = ['‹', '1', '2', '3', '4', '…', '31', '›'];
+    if (v === 'filtros') { lista = filas.slice(0, 2); pie = 'Mostrando 1–2 de 2'; chips = [{ texto: 'VLAN: Servidores' }, { texto: 'Disponibilidad: asignada' }]; pagMax = ['‹', '1', '›']; }
+    if (v === 'sinresultados') { lista = []; chips = [{ texto: 'VLAN: Servidores' }, { texto: 'Disponibilidad: libre' }]; }
+    if (v === 'vacio') { lista = []; }
+    if (v === 'eliminados') {
+      const el = { dotDisp: 'none', dotBg: 'transparent', dotBd: 'transparent', estado: 'Eliminado', op: 0.6, restaurar: true };
+      lista = filas.map((r, i) => i === 2 ? { ...base, ...el, ip: '192.0.2.15', nombre: 'srv-viejo-03', vlan: 'Servidores', tipo: 'Servidor virtual', asig: 'vm-viejo-03' } : (i === 8 ? { ...base, ...el, ip: '198.51.100.35', nombre: 'pc-archivo-02', vlan: 'Usuarios', tipo: 'Usuario', ...na } : r));
+      pie = 'Mostrando 1–12 de 251';
+    }
+    if (v === 'pendientes') {
+      lista = filas.filter((r) => r.pend);
+      pie = 'Mostrando 1–3 de 3';
+      chips = [{ texto: 'Con campos pendientes' }];
+      pagMax = ['‹', '1', '›'];
+    }
+    let tam = '12';
+    if (v === 'pagina50') {
+      tam = '50';
+      const tipos = [
+        ['Servidor virtual', 'vm'], ['Host físico', 'host'], ['Usuario', 'pc'], ['Impresora', 'imp'], ['Servidor virtual', 'vm'], ['Otro', 'otro']
+      ];
+      lista = [];
+      for (let i = 0; i < 50; i++) {
+        const t = tipos[i % tipos.length];
+        const alta = i < 25;
+        const ip = alta ? '192.0.2.' + (10 + i) : '198.51.100.' + (10 + i - 25);
+        const sinAsig = t[1] === 'pc' || t[1] === 'imp' || t[1] === 'otro';
+        const n = String(i + 1).padStart(2, '0');
+        const nombre = t[1] === 'vm' ? 'srv-app-' + n : t[1] === 'host' ? 'host-fisico-' + n : t[1] === 'pc' ? 'pc-oficina-' + n : t[1] === 'imp' ? 'impresora-' + n : '(sin nombre)';
+        const inact = i % 9 === 4;
+        lista.push({ ...base, ...(inact ? ina : act), ...(sinAsig ? na : {}), ...(i % 7 === 3 ? { pend: true } : {}), ...(i % 5 === 1 ? { hayOrigen: true, origen: 'SOL-2026-00' + (10 + (i % 30)) } : {}), ip, nombre, vlan: alta ? 'Servidores' : (i % 2 ? 'Usuarios' : 'Pruebas'), tipo: t[0], asig: sinAsig ? 'No aplica' : (t[1] === 'host' ? nombre : 'vm-' + n) });
+      }
+      pie = 'Mostrando 1–50 de 248';
+      pagMax = ['‹', '1', '2', '3', '4', '5', '›'];
+    }
+    const sinTabla = v === 'sinresultados' || v === 'vacio';
+    return {
+      groups: [
+        { title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo']) },
+        { title: 'Inventario', items: mk(['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'], 'IP') },
+        { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }
+      ],
+      filtros: [{ label: 'VLAN' }, { label: 'Tipo de asignación' }, { label: 'Disponibilidad' }, { label: 'Estado de registro' }],
+      eliminadosOn: v === 'eliminados', pendOn: v === 'pendientes',
+      hayChips: chips.length > 0,
+      chips,
+      hayTabla: !sinTabla,
+      hayVacio: sinTabla,
+      vacioTitulo: v === 'vacio' ? 'Aún no hay IP registradas' : 'No encontramos IP con esos filtros',
+      vacioBoton: v === 'vacio' ? 'Crear la primera IP' : 'Quitar filtros',
+      vacioColor: v === 'vacio' ? '#FFFFFF' : '#091413',
+      vacioFondo: v === 'vacio' ? '#285A48' : '#FFFFFF',
+      vacioBorde: v === 'vacio' ? '#285A48' : '#CFE3D9',
+      tamanos: ['12', '25', '50', '100', 'Todos'].map((label) => ({ label, sel: label === tam })),
+      rootMin: v === 'pagina50' ? '0px' : '1000px',
+      rootH: v === 'pagina50' ? '1000px' : 'auto',
+      rootOv: v === 'pagina50' ? 'hidden' : 'visible',
+      filaWrap: v === 'pagina50' ? 'nowrap' : 'wrap',
+      mainOv: v === 'pagina50' ? 'auto' : 'visible',
+      filas: lista,
+      anchoAcc: v === 'eliminados' ? '90px' : '0px',
+      pie,
+      paginas: pagMax.map((label, i) => {
+        const actual = label === '1';
+        const desact = (label === '‹');
+        return { label, actual: actual ? 'page' : 'false', color: actual ? '#FFFFFF' : (desact ? '#8A8884' : '#285A48'), fondo: actual ? '#285A48' : '#FFFFFF', borde: actual ? '#285A48' : '#CFE3D9' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

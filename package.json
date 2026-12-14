@@ -11,12 +11,14 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "pnpm lint && pnpm format:check && pnpm test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "db:create": "pnpm --filter @inventario/api db:create",
     "test": "pnpm -r --if-present test",
     "docker:dev": "docker compose up -d --build",
     "docker:prod": "docker compose -f compose.yaml -f compose.prod.yaml up -d --build",
-    "db:pull": "pnpm --filter @inventario/api db:pull"
+    "db:pull": "pnpm --filter @inventario/api db:pull",
+    "db:seed": "pnpm --filter @inventario/api db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

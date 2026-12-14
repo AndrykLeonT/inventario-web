@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gestión de solicitudes, detalle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;background:#F2F8F5;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color:#091413;font-variant-numeric:tabular-nums">
+  <header style="min-height:60px;box-sizing:border-box;background:#FFFFFF;border-bottom:1px solid #CFE3D9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="./logo-sfa.png" alt="Secretaría de Finanzas y Administración, Gobierno de Baja California Sur" style="height:40px;width:auto;display:block;flex-shrink:0"><span aria-hidden="true" style="width:1px;height:28px;background:#CFE3D9;flex-shrink:0"></span>
+      <div style="display:flex;flex-direction:column;line-height:1.25">
+        <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#091413">Inventario de servicios y solicitudes</span>
+        <span style="font-size:11px;color:#55534F">Departamento de Base de Datos</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <a href="#mi-cuenta" title="Mi cuenta" style="display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:6px;text-decoration:none;color:#091413">
+        <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25">
+          <span style="font-size:14px;font-weight:500;color:#091413">{{usuario}}</span>
+          <span style="font-size:12px;color:#408A71">{{rolTxt}}</span>
+        </span>
+        <span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#B0E4CC;color:#285A48;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0">{{ini}}</span>
+      </a>
+      <div aria-hidden="true" style="width:1px;height:24px;background:#CFE3D9;margin:0 16px"></div>
+      <button type="button" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;white-space:nowrap;font:inherit;font-size:13px;font-weight:500;color:#091413;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55534F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch">
+    <aside style="flex:0 0 240px;box-sizing:border-box;background:#E3F2EA;border-right:1px solid #CFE3D9;padding:12px 12px 24px;display:flex;flex-direction:column;gap:16px;font-size:13px">
+      <a href="#inicio" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:#091413;font-weight:500;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Inicio
+      </a>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#285A48">{{g.title}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#285A48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding-left:4px">
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+              <a href="#opcion" style="display:block;padding:6px 12px;border-radius:6px;background:{{it.fondo}};color:{{it.color}};font-weight:{{it.peso}};text-decoration:none">{{it.label}}</a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </aside>
+    <main style="flex:999 1 560px;min-width:0;min-height:0;box-sizing:border-box;padding:32px;background:#F2F8F5">
+      <div style="max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <nav aria-label="Ruta de navegación" style="font-size:13px;color:#55534F"><a href="#solicitudes" style="color:#285A48;text-decoration:none">{{rutaPadre}}</a> › <span style="color:#091413">SOL-2026-0022</span></nav>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.015em">SOL-2026-0022</h1>
+            <span style="display:inline-flex;align-items:center;height:24px;padding:0 10px;font-size:12px;font-weight:600;border-radius:4px;color:{{estFg}};background:{{estBg}};border:1px solid {{estBd}}">{{estado}}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{acciones}}" as="a" hint-placeholder-count="2">
+              <button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;color:{{a.color}};background:{{a.fondo}};border:1px solid {{a.borde}}">{{a.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{hayAviso}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:{{avBg}};border:1px solid {{avBd}};border-radius:6px;font-size:13px;color:{{avFg}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div>
+              <div style="font-weight:600">{{avTitulo}}</div>
+              <div style="margin-top:2px">{{avTexto}}</div>
+            </div>
+          </div>
+        </sc-if>
+
+        <div role="tablist" aria-label="Secciones" style="display:flex;gap:4px;border-bottom:1px solid #CFE3D9">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <a href="#pestana" role="tab" aria-selected="{{t.sel}}" style="padding:10px 16px;font-size:13px;font-weight:{{t.peso}};color:{{t.color}};text-decoration:none;border-bottom:2px solid {{t.borde}};margin-bottom:-1px">{{t.label}}</a>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{tabDatos}}" hint-placeholder-val="{{true}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;color:#285A48">
+            <dl style="margin:0;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:20px 32px">
+              <sc-for list="{{campos}}" as="c" hint-placeholder-count="10">
+                <div>
+                  <dt style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #285A48; border-radius: 4px; margin-bottom: 6px; width: 507px">{{c.label}}</dt>
+                  <dd style="margin:0;font-size:14px;color:#285A48;font-weight:700">{{c.valor}}</dd>
+                </div>
+              </sc-for>
+            </dl>
+          </section>
+
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:16px 24px">
+              <h2 style="margin:0;font-size:16px;font-weight:600">Elementos solicitados</h2>
+              <span style="font-size:13px">{{resumenEl}}</span>
+            </div>
+            <div style="overflow-x:auto">
+              <div role="table" aria-label="Elementos solicitados" style="min-width:820px">
+                <div role="row" style="display:grid;grid-template-columns:{{tplEl}};gap:12px;align-items:center;min-height:40px;padding:0 24px;background:#285A48">
+                  <sc-for list="{{colsEl}}" as="h" hint-placeholder-count="5">
+                    <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF;white-space:nowrap">{{h.t}}</span>
+                  </sc-for>
+                </div>
+                <sc-for list="{{elementos}}" as="e" hint-placeholder-count="3">
+                  <div role="row" style="display:grid;grid-template-columns:{{tplEl}};gap:12px;align-items:center;min-height:48px;padding:0 24px;border-bottom:1px solid #CFE3D9;font-size:13px">
+                    <span role="cell" style="font-weight:600">{{e.tipo}}</span>
+                    <span role="cell" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{e.nombre}}</span>
+                    <span role="cell">{{e.tiempo}}</span>
+                    <span role="cell" style="display:inline-flex;align-items:center;gap:8px">
+                      <span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:{{e.dotBg}};border:2px solid {{e.dotBd}}"></span>
+                      <span>{{e.inv}}</span>
+                      <sc-if value="{{e.hayEnlace}}" hint-placeholder-val="{{false}}"><a href="#elemento" style="font-weight:600;color:#285A48">{{e.enlace}}</a></sc-if>
+                    </span>
+                    <sc-if value="{{hayColAccion}}" hint-placeholder-val="{{true}}">
+                      <span role="cell">
+                        <sc-if value="{{e.crear}}" hint-placeholder-val="{{false}}"><a href="#crear" style="font-size:13px;font-weight:600;color:#285A48">Crear en el inventario</a></sc-if>
+                      </span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{tabCom}}" hint-placeholder-val="{{false}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:20px;color:#285A48">
+            <p style="margin:0;font-size:13px">Solo el departamento ve estos comentarios. El programador no los ve.</p>
+            <sc-for list="{{comentarios}}" as="m" hint-placeholder-count="3">
+              <div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px">
+                <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#285A48;color:#FFFFFF;font-size:12px;font-weight:600;flex-shrink:0">{{m.ini}}</span>
+                <div style="min-width:0">
+                  <div style="font-size:13px"><span style="font-weight:600;color:#091413">{{m.autor}}</span> <span style="color:#55534F">· {{m.fecha}}</span></div>
+                  <p style="margin:4px 0 0;font-size:13px;color:#091413">{{m.texto}}</p>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <label for="nuevoComentario" style="font-size:13px;font-weight:600">Escribe un comentario</label>
+              <textarea id="nuevoComentario" rows="3" placeholder="Escribe un comentario" style="box-sizing:border-box;width:100%;padding:10px 12px;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #CFE3D9;border-radius:6px;resize:vertical"></textarea>
+              <div><button type="button" style="height:34px;padding:0 16px;font:inherit;font-size:13px;font-weight:500;color:#FFFFFF;background:#285A48;border:0;border-radius:6px;cursor:pointer">Agregar comentario</button></div>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{tabHist}}" hint-placeholder-val="{{false}}">
+          <section style="background:#E3F2EA;border:1px solid #CFE3D9;border-radius:8px;overflow:hidden;color:#285A48">
+            <div style="overflow-x:auto">
+              <div role="table" aria-label="Historial" style="min-width:820px">
+                <div role="row" style="display:grid;grid-template-columns:140px 130px 150px 110px 110px minmax(0,1fr);gap:12px;align-items:center;min-height:40px;padding:0 24px;background:#285A48">
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF">Fecha y hora</span>
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF">Usuario</span>
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF">Evento</span>
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF">Estado anterior</span>
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF">Estado nuevo</span>
+                  <span role="columnheader" style="font-size:12px;font-weight:600;color:#FFFFFF">Motivo o detalle</span>
+                </div>
+                <sc-for list="{{historial}}" as="h" hint-placeholder-count="8">
+                  <div role="row" style="display:grid;grid-template-columns:140px 130px 150px 110px 110px minmax(0,1fr);gap:12px;align-items:center;min-height:48px;padding:8px 24px;border-bottom:1px solid #CFE3D9;font-size:13px">
+                    <span role="cell">{{h.fecha}}</span>
+                    <span role="cell">{{h.usuario}}</span>
+                    <span role="cell" style="font-weight:600">{{h.accion}}</span>
+                    <span role="cell">{{h.ant}}</span>
+                    <span role="cell">{{h.nuevo}}</span>
+                    <span role="cell">{{h.detalle}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <p style="margin:0;padding:12px 24px;font-size:12px">El historial no se puede editar ni borrar.</p>
+          </section>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["solicitado","asignadoadmin","asignado","encurso","encursoadmin","encursolisto","pendiente","finalizado","cancelado","comentarios","historial"],"default":"encurso"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variante ?? 'encurso';
+    const mk = (xs, act) => xs.map((label) => ({ label, fondo: label === act ? '#285A48' : 'transparent', color: label === act ? '#FFFFFF' : '#091413', peso: label === act ? 500 : 400 }));
+    const inv = ['Panel de indicadores', 'Proyectos', 'Aplicaciones', 'APIs', 'Bases de datos', 'Servidores virtuales', 'Hosts físicos', 'IP', 'VLANs', 'Redes'];
+    const menu = (rol, act) => rol === 'admin'
+      ? [{ title: 'Solicitudes', items: mk(['Sin asignar', 'Todas las solicitudes', 'Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Usuarios', 'Importar']) }]
+      : [{ title: 'Solicitudes', items: mk(['Asignadas a mí', 'En curso y pendientes', 'Archivo'], act) }, { title: 'Inventario', items: mk(inv) }, { title: 'Administración', items: mk(['Catálogos', 'Importar']) }];
+    const quien = (rol) => rol === 'admin' ? { usuario: 'Marta Ríos', rolTxt: 'Administrador', ini: 'MR' } : { usuario: 'Luis Mendoza', rolTxt: 'DBA', ini: 'LM' };
+    const EST = {
+      'Solicitado': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Asignado': { bg: '#B0E4CC', fg: '#173D30', bd: '#86D5B4' },
+      'En curso': { bg: '#DCEBE4', fg: '#285A48', bd: '#B8D8CD' },
+      'Pendiente': { bg: '#FBEFD3', fg: '#7A5410', bd: '#F3D28E' },
+      'Finalizado': { bg: '#E3F1E6', fg: '#25613A', bd: '#C1E3C8' },
+      'Cancelado': { bg: '#ECEBEA', fg: '#55534F', bd: '#D5D3D1' }
+    };
+    const B = (label, tipo) => tipo === 'p' ? { label, color: '#FFFFFF', fondo: '#285A48', borde: '#285A48' } : tipo === 'd' ? { label, color: '#9B2C2C', fondo: '#FFFFFF', borde: '#CFE3D9' } : { label, color: '#091413', fondo: '#FFFFFF', borde: '#CFE3D9' };
+    const S = {
+      solicitado: { rol: 'admin', act: 'Sin asignar', padre: 'Sin asignar', est: 'Solicitado', acc: [B('Asignar', 'p'), B('Cancelar solicitud', 'd')] },
+      asignadoadmin: { rol: 'admin', act: 'Todas las solicitudes', padre: 'Todas las solicitudes', est: 'Asignado', acc: [B('Reasignar', 'p'), B('Cancelar solicitud', 'd')] },
+      asignado: { rol: 'trab', act: 'Asignadas a mí', padre: 'Asignadas a mí', est: 'Asignado', acc: [B('Iniciar solicitud', 'p'), B('Cancelar solicitud', 'd')] },
+      encurso: { rol: 'trab', act: 'En curso y pendientes', padre: 'En curso y pendientes', est: 'En curso', acc: [B('Dejar pendiente'), B('Finalizar solicitud', 'p'), B('Cancelar solicitud', 'd')] },
+      encursoadmin: { rol: 'admin', act: 'Todas las solicitudes', padre: 'Todas las solicitudes', est: 'En curso', acc: [B('Reasignar', 'p'), B('Cancelar solicitud', 'd')] },
+      encursolisto: { rol: 'trab', act: 'En curso y pendientes', padre: 'En curso y pendientes', est: 'En curso', acc: [B('Dejar pendiente'), B('Finalizar solicitud', 'p'), B('Cancelar solicitud', 'd')] },
+      pendiente: { rol: 'trab', act: 'En curso y pendientes', padre: 'En curso y pendientes', est: 'Pendiente', acc: [B('Retomar solicitud', 'p'), B('Cancelar solicitud', 'd')] },
+      finalizado: { rol: 'trab', act: 'Archivo', padre: 'Archivo', est: 'Finalizado', acc: [B('Reabrir solicitud', 'p')] },
+      cancelado: { rol: 'admin', act: 'Archivo', padre: 'Archivo', est: 'Cancelado', acc: [] },
+      comentarios: { rol: 'trab', act: 'En curso y pendientes', padre: 'En curso y pendientes', est: 'En curso', acc: [B('Dejar pendiente'), B('Finalizar solicitud', 'p'), B('Cancelar solicitud', 'd')], tab: 1 },
+      historial: { rol: 'trab', act: 'En curso y pendientes', padre: 'En curso y pendientes', est: 'En curso', acc: [B('Dejar pendiente'), B('Finalizar solicitud', 'p'), B('Cancelar solicitud', 'd')], tab: 2 }
+    };
+    const s = S[v];
+    const q = quien(s.rol);
+    const e = EST[s.est];
+    const encargado = (v === 'solicitado') ? 'Sin asignar' : 'Luis Mendoza';
+    const campos = [
+      ['Folio', 'SOL-2026-0022'], ['Proyecto', 'Control de inventarios'],
+      ['Dependencia o Entidad Solicitante', 'Dirección de Administración'], ['Programador', 'Diego Salas'],
+      ['Número de oficio', 'OF-0371/2026'], ['Fecha de la solicitud', '15/10/2026'],
+      ['Encargado', encargado]
+    ];
+    if (!['solicitado'].includes(v)) campos.push(['Fecha de asignación', '15/10/2026']);
+    if (!['solicitado', 'asignado', 'asignadoadmin'].includes(v)) campos.push(['Fecha de inicio', '16/10/2026']);
+    if (v === 'finalizado') campos.push(['Fecha de finalización', '05/11/2026']);
+    if (v === 'cancelado') campos.push(['Fecha de cancelación', '20/10/2026']);
+    campos.push(['Estado', s.est]);
+    let aviso = null;
+    if (v === 'pendiente') aviso = { bg: '#FBEFD3', bd: '#F3D28E', fg: '#7A5410', t: 'Solicitud pendiente', x: 'Motivo: Esperando la autorización de Redes para la VLAN solicitada. Registrado por Luis Mendoza el 24/10/2026.' };
+    if (v === 'finalizado') aviso = { bg: '#E3F1E6', bd: '#C1E3C8', fg: '#25613A', t: 'Solicitud finalizada el 05/11/2026', x: 'El tiempo de actividad de los servicios creados comenzó a contar desde esa fecha. Cualquier DBA puede reabrirla indicando un motivo.' };
+    if (v === 'cancelado') aviso = { bg: '#ECEBEA', bd: '#D5D3D1', fg: '#55534F', t: 'Solicitud cancelada el 20/10/2026', x: 'Motivo: El proyecto fue pospuesto por la dependencia solicitante. Cancelada por Marta Ríos.' };
+    if (v === 'encurso') aviso = { bg: '#FBEFD3', bd: '#F3D28E', fg: '#7A5410', t: 'Faltan elementos por crear', x: 'Para finalizar la solicitud, los 3 elementos solicitados deben existir en el inventario y estar vinculados a ella. Hasta ahora hay 1 creado.' };
+    const hechos = { solicitado: 0, asignadoadmin: 0, asignado: 0, encurso: 1, encursoadmin: 1, encursolisto: 3, pendiente: 1, finalizado: 3, cancelado: 0, comentarios: 1, historial: 1 }[v];
+    const base = [
+      { tipo: 'Base de datos', nombre: 'bd_inventarios', tiempo: 'Indefinido', enl: 'BD-0007' },
+      { tipo: 'Servidor virtual', nombre: 'vm-inventarios-01', tiempo: 'Temporal · 6 meses', enl: 'VM-0014' },
+      { tipo: 'API', nombre: 'API de inventarios', tiempo: 'Indefinido', enl: 'API-0009' }
+    ];
+    const enCurso = v === 'encurso' || v === 'encursolisto' || v === 'comentarios' || v === 'historial';
+    const elementos = base.map((x, i) => {
+      const hecho = i < hechos;
+      return { tipo: x.tipo, nombre: x.nombre, tiempo: x.tiempo, inv: hecho ? 'Creado' : 'Sin crear', dotBg: hecho ? '#408A71' : 'transparent', dotBd: hecho ? '#408A71' : '#8A8884', hayEnlace: hecho, enlace: x.enl, crear: enCurso && !hecho };
+    });
+    const hayColAccion = enCurso;
+    const colsEl = ['Tipo', 'Nombre solicitado', 'Tiempo de actividad', 'En el inventario'].concat(hayColAccion ? ['Acción'] : []).map((t) => ({ t }));
+    const tabLabels = ['Datos y elementos', 'Comentarios internos (3)', 'Historial'];
+    const ti = s.tab || 0;
+    const tabs = tabLabels.map((label, i) => ({ label, sel: i === ti ? 'true' : 'false', peso: i === ti ? 600 : 400, color: i === ti ? '#285A48' : '#55534F', borde: i === ti ? '#285A48' : 'transparent' }));
+    const H = [
+      ['15/10/2026 09:12', 'Diego Salas', 'Creada', '—', 'Solicitado', 'Se registró con 3 elementos.'],
+      ['15/10/2026 10:05', 'Marta Ríos', 'Asignada', 'Solicitado', 'Asignado', 'Encargada: Rosa Vega.'],
+      ['15/10/2026 16:40', 'Marta Ríos', 'Reasignada', 'Asignado', 'Asignado', 'De Rosa Vega a Luis Mendoza.'],
+      ['16/10/2026 08:30', 'Luis Mendoza', 'Cambio de estado', 'Asignado', 'En curso', '—'],
+      ['24/10/2026 11:15', 'Luis Mendoza', 'Cambio de estado', 'En curso', 'Pendiente', 'Esperando la autorización de Redes para la VLAN solicitada.'],
+      ['28/10/2026 09:00', 'Luis Mendoza', 'Cambio de estado', 'Pendiente', 'En curso', '—'],
+      ['29/10/2026 13:22', 'Luis Mendoza', 'Elemento creado', '—', '—', 'Base de datos bd_inventarios (BD-0007) vinculada a la solicitud.']
+    ].map(([fecha, usuario, accion, ant, nuevo, detalle]) => ({ fecha, usuario, accion, ant, nuevo, detalle }));
+    const C = [
+      { ini: 'ML', autor: 'Luis Mendoza', fecha: '16/10/2026 08:45', texto: 'Hablé con Diego: la base de datos debe usar el motor 16. Ya quedó confirmado por correo.' },
+      { ini: 'MR', autor: 'Marta Ríos', fecha: '16/10/2026 09:30', texto: 'Perfecto. Recuerden que la VM es temporal: el conteo empieza al finalizar la solicitud.' },
+      { ini: 'ML', autor: 'Luis Mendoza', fecha: '29/10/2026 13:30', texto: 'Ya creé la base de datos. Falta pedir a Redes la VLAN para la VM.' }
+    ].map((m) => m.ini === 'ML' ? { ...m, ini: 'LM' } : m);
+    const nEl = elementos.filter((x) => x.hayEnlace).length;
+    return {
+      usuario: q.usuario, rolTxt: q.rolTxt, ini: q.ini, groups: menu(s.rol, s.act),
+      rutaPadre: s.padre, estado: s.est, estFg: e.fg, estBg: e.bg, estBd: e.bd, acciones: s.acc,
+      hayAviso: !!aviso, avBg: aviso ? aviso.bg : '', avBd: aviso ? aviso.bd : '', avFg: aviso ? aviso.fg : '', avTitulo: aviso ? aviso.t : '', avTexto: aviso ? aviso.x : '',
+      tabs, tabDatos: ti === 0, tabCom: ti === 1, tabHist: ti === 2,
+      campos: campos.map(([label, valor]) => ({ label, valor })),
+      resumenEl: nEl + ' de 3 creados en el inventario',
+      colsEl, tplEl: hayColAccion ? '150px minmax(0,1.4fr) 170px 200px 190px' : '150px minmax(0,1.4fr) 170px 220px',
+      hayColAccion, elementos,
+      comentarios: C, historial: H
+    };
+  }
+}
+</script>
+</body>
+</html>

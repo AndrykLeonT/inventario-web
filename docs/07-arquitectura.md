@@ -42,7 +42,7 @@ apps/
     src/routes/           por ahora solo la página inicial
     Dockerfile
 packages/
-  shared/                 @inventario/shared: roles, estados y enums comunes (vacío por ahora)
+  shared/                 @inventario/shared: utilidades de fecha y zona horaria (HT-23); después roles, estados y enums comunes. Se compila a dist/ (`pnpm --filter @inventario/shared build`); la API lo compila antes de construirse y de probarse
 db/                       esquema de la base en SQL (00 a 05); ver sección 5
 docs/                     reglas de negocio, atributos, decisiones, arquitectura, convenciones, diseño
 proxy/                    plantilla de nginx y generador del certificado de desarrollo
@@ -52,7 +52,7 @@ compose.prod.yaml         producción
 BACKLOG.md, HISTORIAS-DE-USUARIO.md, CLAUDE.md, README.md
 ```
 
-Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato y las pruebas de todo el repositorio.
+Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipos (`pnpm typecheck`) y las pruebas de todo el repositorio.
 
 ## 3. La API (`apps/api`)
 
@@ -62,6 +62,7 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato y las pruebas de t
 - `TransactionService.run(contexto, fn)` (HT-05.3): el único acceso a la base. Abre una transacción interactiva, ejecuta `SET LOCAL ROLE` del rol pedido y fija con `set_config(..., true)` `app.usuario_id`, `app.solicitud_id`, `app.accion`, `app.nota` y `app.cambio_id`; entrega `tx` a la función y hace commit, o rollback si lanza. Valida todo antes de enviarlo (lista cerrada de roles, ids enteros positivos, acción del enum, uuid). Las lecturas pasan por el mismo método. `rolBaseDe()` convierte el rol de la sesión (`programador`, `trabajador`, `administrador`) en el rol de la base; `rol_login` es solo para autenticar. Al arrancar comprueba que `app_api` puede asumir un rol (`checkConnection`).
 - `EliminacionLogicaService` (HT-06, `src/inventario/`): `eliminar(contexto, tabla, id)` y `restaurar(contexto, tabla, id, motivo)` para las 8 tablas con `eliminado_en` (`ELIMINABLES`; aplicación, API y base de datos son `servicio`). Cada llamada es una transacción del helper; el motivo viaja en `nota`. `soloVigentes` y `filtroEliminados('vigentes' | 'eliminados' | 'todos')` son el filtro de toda consulta de listado, datalist o búsqueda del inventario.
 - `src/prisma/database-error.ts` (HT-06): `readDatabaseError()` lee el SQLSTATE y el mensaje real de PostgreSQL, y `translateDatabaseError()` los convierte en `RegistroConflictError` (`kind`: `dependientes_vigentes`, `padre_eliminado`, `valor_unico_vigente`, `motivo_requerido`) o `RegistroNotFoundError`. Sin formato HTTP: HT-25 lo define. Cualquier otro error (permisos, conexión) pasa sin cambios.
+- `SolicitudService` (HT-19, `src/solicitudes/`): `update(contexto, id, versionVista, datos)` guarda con un solo `UPDATE ... WHERE id AND version` y devuelve `{ id, version }` (nunca `notas`, que el programador no lee). La base suma 1 a `version` pero no la compara; la comparación es atómica porque, si dos guardan la misma versión a la vez, PostgreSQL hace esperar a la segunda, vuelve a evaluar la fila y no encuentra coincidencia. Si no coincide ninguna fila se vuelve a leer: otra versión → `RegistroConflictError('version_desactualizada')` («La solicitud cambió, recarga.»); fila invisible o que RLS no deja modificar (ajena, DBA que no es el encargado, cancelada o finalizada) → `RegistroNotFoundError`. Solo acepta las columnas generales (lista blanca) y rechaza una edición vacía. `updateInTransaction(tx, ...)` hace lo mismo dentro de una transacción ya abierta, para las ediciones que guardan algo más (tarjetas, evento `editada`: HU-24, HU-53). Los errores de los triggers (transiciones) pasan sin cambios.
 - `GET /api/health`: 200 `{ "status": "ok" }` si la base contesta, 503 `{ "status": "error" }` sin detalles si no. Sin sesión; lo usan los healthchecks de Docker.
 
 **Cómo se organizan los módulos nuevos:** un módulo de NestJS por área funcional, con el nombre de dominio en español y en plural (`src/servicios/`), con `servicio.module.ts`, `servicio.controller.ts`, `servicio.service.ts` y `dto/`. Los controladores solo validan la entrada y llaman al servicio; las reglas de negocio viven en el servicio, y las que también protege la base (D-96) se repiten ahí para dar mensajes claros.
@@ -75,7 +76,6 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato y las pruebas de t
 | Formato único de errores en español y traducción de los mensajes de la base | HT-25 |
 | Logs estructurados y filtro global de excepciones | HT-09.1 |
 | Seguridad web: CSRF, cabeceras, DTO con lista blanca, límite de intentos de acceso | HT-24 |
-| Concurrencia por `version`, folios, utilidades de zona horaria | HT-19, HT-20, HT-23 |
 
 ## 4. La web (`apps/web`)
 
@@ -175,7 +175,13 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HT-05.4 | Hecha | `historial.spec.ts`: crear, editar, eliminar y restaurar dejan una fila por campo con el usuario correcto; sin usuario se rechaza; el historial no se modifica desde la aplicación |
 | HT-27 | Hecha | Roles y RLS probados desde NestJS con la base real (`role-access.spec.ts`, `roles.spec.ts`, `programador-select.ts`, `sugerencias`); correcciones de D-103 (alta de solicitud con las columnas de Prisma y `validar_asignado()`) |
 | HT-06 | Hecha | `EliminacionLogicaService`, filtros de eliminados y errores de dominio de la base (`eliminacion-logica.spec.ts`, `database-error.spec.ts`); lo que falta de HU-15 (listar los dependientes en el diálogo) llega con H5 |
-| HT-17 en adelante | Pendiente | El resto de H1 |
+| HT-17 | Hecha | `ServicioService`: servicio y extensión en una transacción con el mismo `cambio_id`, relaciones y errores de dominio (`servicio.spec.ts`) |
+| HT-19 | Hecha | `SolicitudService.update()` con control de versión; pruebas en secuencia (`solicitud-version.spec.ts`) y con transacciones reales simultáneas (`solicitud-version-concurrente.spec.ts`, `test/utils/committed.ts`) |
+| HT-20 | Hecha | Sin código de producción: el folio lo asigna la base (`siguiente_folio()`); `folio.spec.ts` prueba con transacciones reales que ocho altas simultáneas no repiten ni saltan folio, que la segunda espera a la primera, que una alta que no se confirma no quema su número y que el folio no cambia al editar ni cancelar. `committed.ts` ahora también restaura `folio_contador` |
+| HT-23 | Hecha | `packages/shared/src/fechas.ts` (`todayLocal`, `tomorrowLocal`, `addDays`, `isSameLocalDay`, `isValidVencimiento`, `dateOnlyToDate`, `dateToDateOnly`): la zona va escrita en el código, un día viaja como `YYYY-MM-DD` y las columnas `date` de Prisma (medianoche UTC) se convierten solo con los dos conversores. Pruebas de límites con reloj fijo (`packages/shared/test/fechas.spec.ts`) y contra la base (`apps/api/test/fechas.spec.ts`: `hoy_local()`, la zona de la base y el trigger de vencimiento coinciden). `TZ=America/Mazatlan` en `db`, `db-init`, `api` y `web`; el proxy nginx conserva UTC en sus logs |
+| HT-29 | Hecha | Se corrigieron tres errores de TypeScript (uno, en `ServicioService.crear`, impedía construir la imagen de la API desde HT-17) y `pnpm verify` agrega `pnpm typecheck`; `docker compose up -d --build` levanta todo y `/api/health` responde por HTTPS |
+| HT-15 | Hecha | `pnpm db:seed` (`apps/api/scripts/seed-dev.sql` y `scripts/lib/seed-dev.ts`): datos ficticios de desarrollo, con los triggers activos y firmados por los usuarios que los harían; siete solicitudes en todos los estados. `seed-dev.spec.ts` la carga en una base temporal para que no se rompa en silencio cuando cambie `db/` |
+| H1 completo | Pendiente de revisión | Verificar el «Terminado cuando» de H1 punto por punto |
 
 ## 11. Cómo se mantiene este documento
 
