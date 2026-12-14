@@ -39,7 +39,9 @@ apps/
     test/                 pruebas (Vitest); utils/db.ts con las utilidades de rechazo por rol
     Dockerfile
   web/                    SvelteKit 3 (adapter-node), Svelte 5 en modo runes
-    src/routes/           por ahora solo la página inicial
+    src/app.css           valores del diseño (colores, tipografía) como variables de Tailwind
+    src/lib/components/   layout/ (AppShell, Header, Sidebar) y ui/ (Button, Input, Textarea, Checkbox, Label, FormField, Icon), hechos a mano
+    src/routes/           (app)/ las pantallas dentro del armazón; (dev)/vista-previa solo en desarrollo
     Dockerfile
 packages/
   shared/                 @inventario/shared: utilidades de fecha y zona horaria (HT-23); después roles, estados y enums comunes. Se compila a dist/ (`pnpm --filter @inventario/shared build`); la API lo compila antes de construirse y de probarse
@@ -81,7 +83,13 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipo
 
 SvelteKit 3 con `adapter-node`: se compila y corre como un servidor Node (`node build`) detrás del proxy. Usa Svelte 5 en modo runes. El navegador llama a la API en el mismo dominio (`/api/...`), así que no hay CORS.
 
-Hoy solo existe la página inicial. **Pendiente:** layout, navegación por rol, Tailwind y componentes sin estilo propio (HT-03); la tabla y el datalist se construyen en HU-16 y HU-06. La interfaz se diseña con las pantallas de `docs/diseno/` como referencia visual; si una pantalla contradice una decisión, manda `decisiones.md`.
+Existe el armazón (HT-03): encabezado y menú lateral fijos, con el menú de cada rol, y los componentes de formulario. **Pendiente:** el inicio de sesión (HU-01), «Acceso denegado» (HU-02), Mi cuenta (HU-04) y todas las pantallas de datos; la tabla y el datalist se construyen en HU-16 y HU-06, los diálogos y avisos en HT-25.
+
+- **Estilos:** Tailwind 4 con los valores de las pantallas de `design/` en `src/app.css` (`@theme`: verdes de la Secretaría, IBM Plex Sans instalada con `@fontsource`, sin Google Fonts porque es una intranet). Los componentes usan esos nombres (`bg-primary`, `border-line`), no colores sueltos.
+- **Menú por rol:** las reglas viven en `packages/shared` (`menuFor(rol)`, `activeItem()`), no en la web, para que la API las reutilice en HU-02. Cada opción tiene `disponible`: mientras su pantalla no exista se muestra deshabilitada (no lleva a un 404) y la historia que la entrega la activa.
+- **Usuario:** el armazón recibe `usuario` de `locals.usuario`, que llenará HT-04. Hasta entonces es `null` y se muestra solo el encabezado: no se simula ninguna sesión.
+- **Vista previa:** `/vista-previa?rol=programador|trabajador|administrador` muestra el armazón de cada rol y los componentes. Solo existe con `vite dev`; en la imagen de producción responde 404.
+- **Referencia visual:** `design/` (ver su `LEEME.md` e `INDICE-PANTALLAS.md`). Si una pantalla contradice una decisión, manda `decisiones.md` (lista en `docs/diseno/README.md`).
 
 ## 5. Base de datos
 
@@ -181,6 +189,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HT-23 | Hecha | `packages/shared/src/fechas.ts` (`todayLocal`, `tomorrowLocal`, `addDays`, `isSameLocalDay`, `isValidVencimiento`, `dateOnlyToDate`, `dateToDateOnly`): la zona va escrita en el código, un día viaja como `YYYY-MM-DD` y las columnas `date` de Prisma (medianoche UTC) se convierten solo con los dos conversores. Pruebas de límites con reloj fijo (`packages/shared/test/fechas.spec.ts`) y contra la base (`apps/api/test/fechas.spec.ts`: `hoy_local()`, la zona de la base y el trigger de vencimiento coinciden). `TZ=America/Mazatlan` en `db`, `db-init`, `api` y `web`; el proxy nginx conserva UTC en sus logs |
 | HT-29 | Hecha | Se corrigieron tres errores de TypeScript (uno, en `ServicioService.crear`, impedía construir la imagen de la API desde HT-17) y `pnpm verify` agrega `pnpm typecheck`; `docker compose up -d --build` levanta todo y `/api/health` responde por HTTPS |
 | HT-15 | Hecha | `pnpm db:seed` (`apps/api/scripts/seed-dev.sql` y `scripts/lib/seed-dev.ts`): datos ficticios de desarrollo, con los triggers activos y firmados por los usuarios que los harían; siete solicitudes en todos los estados. `seed-dev.spec.ts` la carga en una base temporal para que no se rompa en silencio cuando cambie `db/` |
+| HT-03 | Hecha | Armazón (`AppShell`, `Header`, `Sidebar`) y componentes de formulario hechos a mano con Tailwind 4, según las pantallas 0.2 del diseño; `menuFor(rol)` en `packages/shared`; la web usa `@inventario/shared` (el Dockerfile lo copia y compila); pruebas de componentes con jsdom |
 | H1 completo | Pendiente de revisión | Verificar el «Terminado cuando» de H1 punto por punto |
 
 ## 11. Cómo se mantiene este documento

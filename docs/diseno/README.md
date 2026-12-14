@@ -2,11 +2,11 @@
 
 Aquí van los diseños creados en Claude Design (módulos 0 a 7). Son la **referencia visual** de cada pantalla: distribución, componentes, textos y estados. No son la fuente de la lógica.
 
-## Cómo agregarlos
-Exporta cada módulo desde Claude Design (**Export → Hand off to Claude Code**, o descarga el `.zip`) y descomprímelo en su propia carpeta, por ejemplo `docs/diseno/modulo-0-acceso/`. Agrega los diseños de un módulo cuando llegues al hito que los usa, no todos de una vez.
+## Dónde están
+Las pantallas exportadas de Claude Design están en `design/` (raíz del repositorio): `design/project/` tiene las 201 pantallas, `design/INDICE-PANTALLAS.md` las lista por módulo y `design/LEEME.md` explica cómo leerlas. No se renombran sus archivos porque se importan entre sí. Este README conserva las reglas para quien implementa y la lista de lo que las decisiones cambiaron.
 
 ## Mapa módulo → historias
-Completar al agregar cada carpeta (no inventar: usar los nombres de las pantallas del diseño).
+La carpeta de cada módulo es `design/project/` (todas juntas); el archivo de cada pantalla está en `design/INDICE-PANTALLAS.md`.
 
 | Módulo | Carpeta | Historias | Hito |
 |---|---|---|---|

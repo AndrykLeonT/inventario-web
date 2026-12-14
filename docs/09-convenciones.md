@@ -59,6 +59,16 @@ Un nombre técnico en español, o uno de dominio en inglés, es un error de conv
 - **Fechas (HT-23, D-90):** la zona de referencia es America/Mazatlan y se usa siempre mediante `@inventario/shared` (`todayLocal`, `tomorrowLocal`, `isValidVencimiento`...). Un día (vencimiento, fecha de oficio) viaja como texto `YYYY-MM-DD`; nunca se calcula «hoy» con `new Date().toISOString().slice(0, 10)` (da el día en UTC, y desde las 5 p. m. locales ya es el siguiente). Las columnas `date` de Prisma llegan y salen como `Date` a medianoche UTC: solo se convierten con `dateOnlyToDate()` y `dateToDateOnly()`. Las pruebas dan siempre el instante `now`, nunca dependen del reloj.
 - **Sin credenciales en el repositorio.** Las contraseñas y URL van al `.env` (ignorado); toda variable nueva se agrega a `.env.example` y se valida en `config/env.ts`.
 
+### Interfaz web (HT-03)
+
+- **Estilos con Tailwind 4:** los colores, la tipografía y los radios salen de `apps/web/src/app.css` (`@theme`), tomados de las pantallas de `design/`. En los componentes se usan sus nombres (`bg-primary`, `text-muted`, `border-line`, `text-danger`), nunca un color suelto.
+- **Tipografía:** IBM Plex Sans (400, 500, 600 y 700, solo `latin`) instalada con `@fontsource/ibm-plex-sans`. No se carga nada de Google Fonts: la intranet puede no tener salida a internet.
+- **Componentes a mano** en `src/lib/components/ui` (formularios) y `src/lib/components/layout` (armazón). Los tamaños son los del diseño: botón y campo de 36 px en formularios, 40 px en el inicio de sesión, botón de 32 px en el encabezado. Un campo inválido lleva `aria-invalid` y su mensaje se asocia con `aria-describedby` (`FormField`). bits-ui se agrega cuando haga falta (diálogos en HT-25, calendario en HT-10).
+- **Importaciones (SvelteKit 3):** `$lib` ya no existe; se usa `#lib/...` (mapa `imports` del `package.json`) **con la extensión** en archivos `.ts` (`#lib/utils.ts`). `$app/environment` ahora es `$app/env`.
+- **Dependencias de la web en `devDependencies`:** la imagen final no lleva `node_modules`; `adapter-node` empaqueta lo que está ahí (incluido `@inventario/shared`, que se compila antes con los scripts `dev`, `build`, `check` y `test`).
+- **Opciones del menú sin pantalla** se muestran deshabilitadas (`disponible: false` en `packages/shared/src/roles.ts`); la historia que entrega la pantalla pone `true`.
+- **Rutas del menú provisionales:** las de `roles.ts` se confirman en cada historia.
+
 ## 4. Base de datos
 
 Resumen de D-82, D-91 a D-98:
@@ -107,7 +117,7 @@ Resumen de D-82, D-91 a D-98:
 - **Pruebas unitarias** (sin base): construir la clase a mano con sus dependencias simuladas, como en `health.spec.ts`.
 - **Pruebas con transacciones reales simultáneas** (la excepción al `ROLLBACK`: solo para lo que únicamente PostgreSQL garantiza, como dos guardados a la vez): `createCommittedFixture()` crea usuarios, solicitudes y tarjetas confirmados (o `beginCommitted()` y `trackCommitted()` si el spec los crea por su cuenta) y `removeCommitted()` los borra en el `afterAll` con el superusuario y devuelve `folio_contador` a su valor (`test/utils/committed.ts`); `waitUntilBlocked()` espera a que una sentencia esté bloqueada por un candado de fila, para que la prueba no dependa de tiempos. El ejemplo está en `solicitud-version-concurrente.spec.ts`; `folio.spec.ts` (HT-20, folios simultáneos) usa lo mismo.
 - **Títulos de pruebas en inglés**; una prueba comprueba una cosa.
-- **Web:** el runner está configurado; el entorno de navegador y las pruebas de componentes llegan con HT-03.
+- **Web:** Vitest con jsdom y `@testing-library/svelte` (el plugin `svelteTesting` va en `vite.config.ts`); las pruebas de componentes viven junto al componente (`layout.spec.ts`). Los componentes reciben todo por parámetros (el usuario, la ruta actual), sin leer `$app/*`, para probarlos sin SvelteKit. Las reglas puras (menú por rol) se prueban en `packages/shared`.
 
 ## 8. Git
 

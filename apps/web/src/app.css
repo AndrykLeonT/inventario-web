@@ -1,0 +1,44 @@
+/* Look of the application (HT-03). The values come from the screens of the design (design/project/*.dc.html):
+   IBM Plex Sans and the greens of the Secretaría. Change a color here and it changes everywhere. */
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+
+  --color-ink: #091413; /* text */
+  --color-muted: #55534f; /* secondary text */
+  --color-line: #cfe3d9; /* borders */
+  --color-page: #f2f8f5; /* page background */
+  --color-sidebar: #e3f2ea; /* side menu */
+  --color-primary: #285a48; /* buttons, current item, links */
+  --color-accent: #408a71; /* hover, icons, role */
+  --color-avatar: #b0e4cc;
+
+  --color-danger: #9b2c2c;
+  --color-danger-soft: #fdf3f3; /* background of an invalid field */
+  --color-danger-bg: #fbeaea; /* background of an error notice */
+  --color-danger-line: #e8b4b4;
+
+  --color-warning: #7a5410;
+  --color-warning-bg: #fbefd3;
+  --color-warning-line: #f3d28e;
+
+  --color-disabled: #ecebea;
+  --color-disabled-line: #d5d3d1;
+}
+
+@layer base {
+  html {
+    /* Figures of the same width in tables and folios (design). */
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    @apply bg-page text-ink;
+  }
+  a {
+    @apply text-primary hover:text-accent;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

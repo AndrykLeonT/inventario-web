@@ -2,6 +2,8 @@
 *.md
 docs/
 db/
+# Screens exported from Claude Design: they must stay identical to the originals (design/LEEME.md)
+design/
 .claude/
 
 # Generated

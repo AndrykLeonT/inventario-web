@@ -3,21 +3,32 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "dev": "pnpm --filter @inventario/shared build && vite dev",
+    "build": "pnpm --filter @inventario/shared build && vite build",
     "start": "node build",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "pnpm --filter @inventario/shared build && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "typecheck": "pnpm check",
-    "test": "vitest run"
+    "test": "pnpm --filter @inventario/shared build && vitest run"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@inventario/shared": "workspace:*",
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.4.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/svelte": "^5.4.2",
     "@types/node": "^24.19.4",
+    "clsx": "^2.1.1",
+    "jsdom": "^31.3.0",
     "svelte": "^5.60.0",
     "svelte-check": "^4.7.9",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

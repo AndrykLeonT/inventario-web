@@ -1,10 +1,12 @@
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig } from 'vitest/config';
 
-// Minimal web of HT-13: it only serves the home page behind the proxy. HT-03 adds layout, Tailwind and components.
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     sveltekit({
       compilerOptions: {
         // Runes mode in the whole project (except third-party libraries).
@@ -14,10 +16,12 @@ export default defineConfig({
       // Own Node server (run with `node build`), behind the HTTPS proxy (D-88).
       adapter: adapter(),
     }),
+    // Component tests (HT-03): loads Svelte for the browser and cleans up after each test.
+    svelteTesting(),
   ],
-  // vitest shares this configuration; the browser environment and component tests arrive in HT-03.
   test: {
     include: ['src/**/*.{spec,test}.ts'],
+    environment: 'jsdom',
     passWithNoTests: true,
   },
 });
