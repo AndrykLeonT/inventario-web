@@ -33,6 +33,7 @@ apps/
       prisma/             PrismaModule; PrismaService (conexión con app_api, interno) y TransactionService (único acceso a la base)
       health/             GET /api/health
       errors/             to-api-error.ts (traductor puro de cualquier error al error único) y ApiExceptionFilter (HT-25)
+      auth/               PasswordService, SessionService, cookie de sesión y AuthModule (HT-04.1)
       logging/            createLogger (logs en JSON o texto) y RequestLogMiddleware (una línea por petición, HT-09.1)
       generated/          cliente de Prisma generado (no se sube; ver .gitignore)
     prisma/schema.prisma  32 modelos y 6 enums generados con `pnpm db:pull` (no se edita a mano, salvo nombres de relaciones)
@@ -128,14 +129,21 @@ Sin eso, `app_api` no puede leer ni escribir nada. El programador tiene permisos
 
 **Eliminación lógica** con `eliminado_en`: nunca `DELETE` físico de registros de negocio (la base lo impide). **Búsqueda sin mayúsculas, espacios ni acentos** con `normalizar_texto()` y `normalizar_nombre()` (D-91). Clúster con `--data-checksums` (D-98).
 
-## 6. Autenticación y sesión (HT-04, pendiente)
+## 6. Autenticación y sesión (HT-04, en curso)
 
-Decidido (D-16, D-17, D-88), sin construir todavía:
+Decidido (D-16, D-17, D-88):
 - Cuentas propias; contraseñas con argon2id.
 - Sesión en servidor: cookie `httpOnly` y `secure`, sesión guardada en la tabla `sesion`, con una tarea que borra las expiradas.
 - Expira a los 60 minutos de inactividad; bloqueo de 15 minutos tras 5 intentos fallidos; mensaje genérico en los errores de acceso.
 - El inicio de sesión usa el rol `rol_login` (solo lee al usuario que se autentica y actualiza sus intentos).
 - El primer administrador sale de la semilla sin contraseña válida; un script de recuperación define la contraseña (HT-18).
+
+**Construido en HT-04.1** (`apps/api/src/auth/`, `AuthModule`):
+- `PasswordService`: `hash()` y `verify()` con `@node-rs/argon2` (argon2id, 19 MiB, 2 pasadas, 1 hilo; binarios ya compilados, también para Alpine). Un hash dañado o ajeno da `false`, no un error.
+- `SessionService`: `create(usuarioId)` genera 32 bytes al azar y devuelve el token; en `sesion.id` se guarda solo su SHA-256, así que una copia de la base no contiene sesiones usables. `validate(token)` descarta tokens mal formados sin tocar la base y, en un solo `UPDATE`, comprueba que la sesión no venció y que el usuario está activo, y la renueva 60 minutos desde ese momento; devuelve `{ usuarioId, rol, debeCambiarContrasena }` o `null`. `destroy(token)` cierra la sesión y `deleteExpired()` borra las vencidas. Todo va con `rol_login`, el único rol con permisos sobre `sesion`: ni el administrador la lee.
+- Limpieza: un `setInterval` de 10 minutos (con `unref`, se detiene al apagar la API); si falla se registra y la siguiente corrida lo reintenta.
+- Cookie (`session-cookie.ts`): `__Host-sid` con `HttpOnly`, `Secure`, `SameSite=Lax` y `Path=/`, sin `Domain` ni `Max-Age` (cookie de sesión del navegador; el vencimiento real lo manda el servidor). `readSessionToken()` la lee del encabezado `Cookie` sin `cookie-parser`.
+- **Pendiente:** inicio y cierre de sesión, bloqueo por intentos y la comparación que iguala el tiempo cuando el usuario no existe (HT-04.2); guard y contexto de la petición (HT-04.3).
 - No se guardan credenciales de los servicios inventariados.
 
 ## 7. Permisos: doble validación (D-97)
@@ -196,6 +204,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HT-03 | Hecha | Armazón (`AppShell`, `Header`, `Sidebar`) y componentes de formulario hechos a mano con Tailwind 4, según las pantallas 0.2 del diseño; `menuFor(rol)` en `packages/shared`; la web usa `@inventario/shared` (el Dockerfile lo copia y compila); pruebas de componentes con jsdom |
 | HT-25 | Hecha | Error único de la API (`packages/shared/src/api-error.ts`, `src/errors/`), cliente HTTP de la web, avisos (`toast`), diálogos de confirmación y bloqueante (`dialogs`, con `bits-ui`) y `Alert`; probado con los errores reales de PostgreSQL (`api-error.spec.ts`) |
 | HT-09.1 | Hecha | Logs estructurados (`apps/api/src/logging/`): `ConsoleLogger` de Nest en modo JSON (`LOG_FORMAT`: `json` en producción, `text` en desarrollo), una línea por petición con `requestId` (también en el encabezado `X-Request-Id`) y el error inesperado con el mismo `errorId` que ve la persona (`logging.spec.ts`). El filtro global ya existía desde HT-25 |
+| HT-04.1 | Hecha | Contraseñas argon2id, sesión en servidor con token hasheado, cookie `__Host-sid` y limpieza de sesiones vencidas (`password.spec.ts`, `session.spec.ts`, `session-cookie.spec.ts`); la imagen de la API carga el binario de argon2 en Alpine |
 | H1 completo | Pendiente de revisión | Verificar el «Terminado cuando» de H1 punto por punto |
 
 ## 11. Cómo se mantiene este documento

@@ -97,7 +97,7 @@ Resumen de D-82, D-91 a D-98:
 - **Sin SQL armado con texto.** Consultas con Prisma o con *tagged template* (`$queryRaw`\`...\`) para que los valores viajen como parámetros.
 - **Entrada validada** con DTO y lista blanca (HT-24). Los controladores no tienen lógica de negocio.
 - **Permisos en dos lugares** (guards y política de acceso a solicitudes, más la base). No se omite ninguno.
-- **Logs** con el `Logger` de NestJS, sin datos personales ni contraseñas. Un evento se escribe como `logger.log('event_name', { campo: valor })`: mensaje corto en inglés y los datos como objeto, que en JSON quedan como campos de la línea (HT-09.1). Para un error, `logger.error(error, { event, ...campos })`. Nunca se registran cuerpos de petición, cookies, cabeceras ni query strings.
+- **Logs** con el `Logger` de NestJS, sin datos personales ni contraseñas. Un evento se escribe como `logger.log('event_name', { campo: valor })`: mensaje corto en inglés y los datos como objeto, que en JSON quedan como campos de la línea (HT-09.1). Para un error, `logger.error(error, { event, ...campos })`. Nunca se registran cuerpos de petición, cookies, cabeceras ni query strings. Tampoco se guarda ni se registra el token de sesión ni una contraseña: de la sesión solo existe su SHA-256 en `sesion.id`, y de la contraseña su hash argon2id (HT-04.1).
 - **Documentación de rutas:** cuando una historia agregue endpoints, se anotan en `07-arquitectura.md`.
 
 ## 6. Errores y mensajes
