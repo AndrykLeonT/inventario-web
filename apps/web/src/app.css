@@ -19,6 +19,10 @@
   --color-danger-bg: #fbeaea; /* background of an error notice */
   --color-danger-line: #e8b4b4;
 
+  --color-success: #25613a; /* notice "Cambios guardados" */
+  --color-success-bg: #e3f1e6;
+  --color-success-line: #c1e3c8;
+
   --color-warning: #7a5410;
   --color-warning-bg: #fbefd3;
   --color-warning-line: #f3d28e;

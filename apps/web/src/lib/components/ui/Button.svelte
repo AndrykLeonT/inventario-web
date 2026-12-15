@@ -5,7 +5,7 @@
 
   // Sizes of the design: 32 px (header), 36 px (forms, default) and 40 px (sign in).
   interface Props extends HTMLButtonAttributes {
-    variant?: 'primary' | 'secondary';
+    variant?: 'primary' | 'secondary' | 'danger';
     size?: 'sm' | 'md' | 'lg';
     children: Snippet;
   }
@@ -22,6 +22,7 @@
     size === 'md' && 'h-9 px-4 text-[13px]',
     size === 'lg' && 'h-10 px-4 text-sm',
     variant === 'primary' && 'border-0 bg-primary text-white hover:bg-accent',
+    variant === 'danger' && 'border-0 bg-danger text-white hover:opacity-90',
     variant === 'secondary' && 'border border-line bg-white text-ink hover:bg-sidebar',
     className,
   )}

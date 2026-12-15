@@ -2,11 +2,14 @@
   import { ROLES, ROL_ETIQUETA, type Rol } from '@inventario/shared';
   import { page } from '$app/state';
   import AppShell from '#lib/components/layout/AppShell.svelte';
+  import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import Checkbox from '#lib/components/ui/Checkbox.svelte';
   import FormField from '#lib/components/ui/FormField.svelte';
   import Input from '#lib/components/ui/Input.svelte';
   import Textarea from '#lib/components/ui/Textarea.svelte';
+  import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
+  import { toast } from '#lib/feedback/toast.svelte.ts';
 
   // Development preview (HT-03): the frame of each role and the form components, before the sign in
   // (HT-04) exists. ?rol=programador|trabajador|administrador and ?ruta=/ to mark an item.
@@ -19,6 +22,12 @@
   let wrong = $state('203.0.113.999');
   let notas = $state('');
   let activo = $state(true);
+  let lastAnswer = $state('(ninguna todavía)');
+
+  async function ask(options: Parameters<typeof dialogs.confirm>[0]) {
+    const result = await dialogs.confirm(options);
+    lastAnswer = JSON.stringify(result);
+  }
 </script>
 
 <svelte:head><title>Vista previa</title></svelte:head>
@@ -54,6 +63,48 @@
         <Button variant="secondary">Cancelar</Button>
         <Button type="submit">Guardar cambios</Button>
       </div>
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-lg border border-line bg-white p-6">
+      <h2 class="text-sm font-semibold">Avisos, alertas y diálogos (HT-25)</h2>
+      <div class="flex flex-wrap gap-2">
+        <Button variant="secondary" onclick={() => toast.success("Cambios guardados")}>Aviso verde</Button>
+        <Button variant="secondary" onclick={() => toast.error("No se pudo guardar.", { detail: "Código: 7bee972b-9f91" })}>
+          Aviso rojo
+        </Button>
+        <Button
+          variant="secondary"
+          onclick={() =>
+            ask({ title: "¿Cancelar la solicitud?", description: "Esta acción no se puede deshacer.", reason: "optional", cancelLabel: "Regresar", confirmLabel: "Cancelar solicitud", tone: "danger" })}
+        >
+          Confirmar (motivo opcional)
+        </Button>
+        <Button
+          variant="secondary"
+          onclick={() => ask({ title: "¿Reabrir la solicitud?", reason: "required", confirmLabel: "Reabrir" })}
+        >
+          Confirmar (motivo obligatorio)
+        </Button>
+        <Button
+          variant="secondary"
+          onclick={() =>
+            dialogs.showBlocked({
+              title: "No se puede eliminar este proyecto",
+              description: "El proyecto Sistema de becas tiene servicios vigentes. Reasígnalos o elimínalos antes de continuar.",
+              items: [
+                { label: "Portal de becas", detail: "Aplicación" },
+                { label: "API de becas", detail: "API" },
+                { label: "BD de becas: sin crear", href: "/vista-previa" },
+              ],
+            })}
+        >
+          Diálogo bloqueante
+        </Button>
+      </div>
+      <p class="text-xs text-muted">Última respuesta de un diálogo: <code>{lastAnswer}</code></p>
+      <Alert tone="neutral">Aviso neutro dentro de la página.</Alert>
+      <Alert tone="warning">Aviso amarillo dentro de la página.</Alert>
+      <Alert tone="danger">Usuario o contraseña incorrectos. Revisa tus datos e intenta de nuevo.</Alert>
     </section>
   </div>
 </AppShell>

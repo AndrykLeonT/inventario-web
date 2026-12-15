@@ -23,6 +23,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^24.19.4",
+    "bits-ui": "^2.24.1",
     "clsx": "^2.1.1",
     "jsdom": "^31.3.0",
     "svelte": "^5.60.0",

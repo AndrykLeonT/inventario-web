@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type IconName = 'inicio' | 'solicitudes' | 'nueva-solicitud' | 'salir' | 'chevron' | 'alerta';
+  export type IconName = 'inicio' | 'solicitudes' | 'nueva-solicitud' | 'salir' | 'chevron' | 'alerta' | 'check' | 'cerrar';
 </script>
 
 <script lang="ts">
@@ -48,5 +48,10 @@
     <circle cx="12" cy="12" r="9" />
     <line x1="12" y1="8" x2="12" y2="12" />
     <line x1="12" y1="16" x2="12.01" y2="16" />
+  {:else if name === 'check'}
+    <polyline points="20 6 9 17 4 12" />
+  {:else if name === 'cerrar'}
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
   {/if}
 </svg>

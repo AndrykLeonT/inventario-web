@@ -3,8 +3,8 @@
 // SQLSTATE and the text of the triggers and constraints (db/02, in Spanish) are in
 // `meta.driverAdapterError.cause`.
 //
-// These errors carry no HTTP status or response format: HT-25 defines the single format of the API errors and
-// will map `kind` to it.
+// These errors carry no HTTP status or response format: src/errors/to-api-error.ts (HT-25) maps `kind` to the
+// single error of the API.
 
 export interface DatabaseErrorDetail {
   /** SQLSTATE (for example 23503, 23505, 42501). */
@@ -82,7 +82,7 @@ export class RegistroNotFoundError extends Error {
 }
 
 /** What a unique index protects, to say it in the message ("Ya existe un registro vigente con ..."). */
-const UNIQUE_LABEL: Record<string, string> = {
+export const UNIQUE_LABEL: Record<string, string> = {
   uq_red_nombre: 'ese nombre de red',
   uq_vlan_nombre: 'ese nombre de VLAN',
   uq_ip_direccion: 'esa dirección IP',

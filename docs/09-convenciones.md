@@ -104,8 +104,11 @@ Resumen de D-82, D-91 a D-98:
 
 - Los mensajes que ve el usuario van en **español**, claros y accionables.
 - Los mensajes técnicos (logs, línea de comandos, validación de entorno) van en **inglés**.
-- `GET /api/health` responde `{ "status": "ok" | "error" }` sin detalles internos.
-- El **formato único de errores** de la API y la traducción de los mensajes de la base (triggers y permisos) los define HT-25; hasta entonces no se inventa uno.
+- `GET /api/health` responde `{ "status": "ok" }`, o el error único (503) sin detalles internos.
+- **Error único de la API (HT-25):** `{ statusCode, code, message, fields?, items?, errorId? }` (tipo `ApiErrorBody` en `packages/shared`). `code` es estable, en inglés y en `snake_case` (la pantalla decide por `code`, nunca por el texto de `message`); `message` va en español y se puede mostrar tal cual.
+- **Lanzar errores en la API:** los de negocio con `RegistroConflictError(kind, mensaje)` o `RegistroNotFoundError(mensaje)`; un guard, con `UnauthorizedException`/`ForbiddenException` y un mensaje en español. Un `Error` normal es un fallo del programa: sale como 500 genérico y queda en el log, así que los mensajes técnicos en inglés nunca llegan al usuario. Un código nuevo se agrega a `ERROR_CODES` y a `to-api-error.ts`.
+- **Nunca** se muestra el texto de PostgreSQL en inglés ni nombres de tablas, columnas o restricciones; los mensajes de los triggers (`db/02`) sí, porque ya están en español.
+- **En la web:** se llama a la API con `api.get/post/...` (o `createApiClient({ fetch })` en el servidor). Todo fallo es un `ApiError` con `message` listo para mostrar. Un `409` con `items` se muestra con `dialogs.showBlocked({ title, items: error.items })`; un error sin formulario, con `toast.error(error.message, { detail })`; uno dentro de un formulario, con `Alert` o `fields` en `FormField`. Para confirmar: `await dialogs.confirm({ title, reason: 'none' | 'optional' | 'required', tone })`. «Cambios guardados»: `toast.success()`.
 
 ## 7. Pruebas
 
@@ -141,7 +144,6 @@ La definición completa está en `HISTORIAS-DE-USUARIO.md`. El flujo con el asis
 
 | Tema | Se decide en |
 |---|---|
-| Formato de los errores de la API | HT-25 |
 | Forma de los campos de dominio en las respuestas JSON de la API (siguen en español; `camelCase` o `snake_case` tal como los entrega Prisma) | La primera historia que exponga datos (H3) |
 | Estrategia de ramas y revisión de código | Cuando haya más de una persona programando |
 | Alta disponibilidad | P-85 (`decisiones.md`) |

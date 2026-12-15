@@ -2,3 +2,4 @@
 // It gets filled as each story needs it; the values come from db/ and docs/.
 export * from './fechas.js';
 export * from './roles.js';
+export * from './api-error.js';

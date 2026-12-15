@@ -32,6 +32,7 @@ apps/
       config/env.ts       validación de las variables de entorno
       prisma/             PrismaModule; PrismaService (conexión con app_api, interno) y TransactionService (único acceso a la base)
       health/             GET /api/health
+      errors/             to-api-error.ts (traductor puro de cualquier error al error único) y ApiExceptionFilter (HT-25)
       generated/          cliente de Prisma generado (no se sube; ver .gitignore)
     prisma/schema.prisma  32 modelos y 6 enums generados con `pnpm db:pull` (no se edita a mano, salvo nombres de relaciones)
     prisma.config.ts
@@ -40,7 +41,9 @@ apps/
     Dockerfile
   web/                    SvelteKit 3 (adapter-node), Svelte 5 en modo runes
     src/app.css           valores del diseño (colores, tipografía) como variables de Tailwind
-    src/lib/components/   layout/ (AppShell, Header, Sidebar) y ui/ (Button, Input, Textarea, Checkbox, Label, FormField, Icon), hechos a mano
+    src/lib/api/          client.ts: cliente HTTP (`ApiError`, `createApiClient`, `api`) que entiende el error único de la API (HT-25)
+    src/lib/feedback/     toast.svelte.ts (avisos) y dialogs.svelte.ts (`confirm()` y `showBlocked()` imperativos); sus componentes están en components/feedback/
+    src/lib/components/   feedback/ (Toaster, DialogHost, ConfirmDialog, BlockingDialog), layout/ (AppShell, Header, Sidebar) y ui/ (Button, Input, Textarea, Checkbox, Label, FormField, Icon), hechos a mano
     src/routes/           (app)/ las pantallas dentro del armazón; (dev)/vista-previa solo en desarrollo
     Dockerfile
 packages/
@@ -65,7 +68,8 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipo
 - `EliminacionLogicaService` (HT-06, `src/inventario/`): `eliminar(contexto, tabla, id)` y `restaurar(contexto, tabla, id, motivo)` para las 8 tablas con `eliminado_en` (`ELIMINABLES`; aplicación, API y base de datos son `servicio`). Cada llamada es una transacción del helper; el motivo viaja en `nota`. `soloVigentes` y `filtroEliminados('vigentes' | 'eliminados' | 'todos')` son el filtro de toda consulta de listado, datalist o búsqueda del inventario.
 - `src/prisma/database-error.ts` (HT-06): `readDatabaseError()` lee el SQLSTATE y el mensaje real de PostgreSQL, y `translateDatabaseError()` los convierte en `RegistroConflictError` (`kind`: `dependientes_vigentes`, `padre_eliminado`, `valor_unico_vigente`, `motivo_requerido`) o `RegistroNotFoundError`. Sin formato HTTP: HT-25 lo define. Cualquier otro error (permisos, conexión) pasa sin cambios.
 - `SolicitudService` (HT-19, `src/solicitudes/`): `update(contexto, id, versionVista, datos)` guarda con un solo `UPDATE ... WHERE id AND version` y devuelve `{ id, version }` (nunca `notas`, que el programador no lee). La base suma 1 a `version` pero no la compara; la comparación es atómica porque, si dos guardan la misma versión a la vez, PostgreSQL hace esperar a la segunda, vuelve a evaluar la fila y no encuentra coincidencia. Si no coincide ninguna fila se vuelve a leer: otra versión → `RegistroConflictError('version_desactualizada')` («La solicitud cambió, recarga.»); fila invisible o que RLS no deja modificar (ajena, DBA que no es el encargado, cancelada o finalizada) → `RegistroNotFoundError`. Solo acepta las columnas generales (lista blanca) y rechaza una edición vacía. `updateInTransaction(tx, ...)` hace lo mismo dentro de una transacción ya abierta, para las ediciones que guardan algo más (tarjetas, evento `editada`: HU-24, HU-53). Los errores de los triggers (transiciones) pasan sin cambios.
-- `GET /api/health`: 200 `{ "status": "ok" }` si la base contesta, 503 `{ "status": "error" }` sin detalles si no. Sin sesión; lo usan los healthchecks de Docker.
+- **Error único (HT-25):** toda respuesta de error tiene la forma `ApiErrorBody` de `packages/shared` (`statusCode`, `code`, `message` en español, y opcionales `fields`, `items` y `errorId`). `toApiError()` lo arma: los errores de dominio (`RegistroConflictError`: 409 o 422, `RegistroNotFoundError`: 404), los `HttpException` de Nest (sus textos en inglés se sustituyen), y los de la base por SQLSTATE (23503/23505: 409; 23514/23502: 422; 42501 y RLS: 403 sin decir qué se negó; 22xxx: 400; 40001/40P01: «inténtalo de nuevo»; conexión: 503). Los textos de los triggers de `db/02` ya están en español y se conservan; los de PostgreSQL en inglés se reemplazan por una frase genérica. Lo inesperado sale como 500 «Ocurrió un error inesperado» con un `errorId` y queda en el log. El filtro `ApiExceptionFilter` está registrado con `APP_FILTER`.
+- `GET /api/health`: 200 `{ "status": "ok" }` si la base contesta, 503 con el error único (`code: "unavailable"`) si no. Sin sesión; lo usan los healthchecks de Docker.
 
 **Cómo se organizan los módulos nuevos:** un módulo de NestJS por área funcional, con el nombre de dominio en español y en plural (`src/servicios/`), con `servicio.module.ts`, `servicio.controller.ts`, `servicio.service.ts` y `dto/`. Los controladores solo validan la entrada y llaman al servicio; las reglas de negocio viven en el servicio, y las que también protege la base (D-96) se repiten ahí para dar mensajes claros.
 
@@ -75,8 +79,7 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipo
 |---|---|
 | Guards de autenticación y de rol, usuario y rol en el contexto de la petición | HT-04.3 |
 | Política de acceso a solicitudes en un solo lugar (guard y servicio) | HT-21 |
-| Formato único de errores en español y traducción de los mensajes de la base | HT-25 |
-| Logs estructurados y filtro global de excepciones | HT-09.1 |
+| Logs estructurados (hoy el filtro escribe los errores inesperados con el `Logger` de Nest) | HT-09.1 |
 | Seguridad web: CSRF, cabeceras, DTO con lista blanca, límite de intentos de acceso | HT-24 |
 
 ## 4. La web (`apps/web`)
@@ -190,6 +193,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HT-29 | Hecha | Se corrigieron tres errores de TypeScript (uno, en `ServicioService.crear`, impedía construir la imagen de la API desde HT-17) y `pnpm verify` agrega `pnpm typecheck`; `docker compose up -d --build` levanta todo y `/api/health` responde por HTTPS |
 | HT-15 | Hecha | `pnpm db:seed` (`apps/api/scripts/seed-dev.sql` y `scripts/lib/seed-dev.ts`): datos ficticios de desarrollo, con los triggers activos y firmados por los usuarios que los harían; siete solicitudes en todos los estados. `seed-dev.spec.ts` la carga en una base temporal para que no se rompa en silencio cuando cambie `db/` |
 | HT-03 | Hecha | Armazón (`AppShell`, `Header`, `Sidebar`) y componentes de formulario hechos a mano con Tailwind 4, según las pantallas 0.2 del diseño; `menuFor(rol)` en `packages/shared`; la web usa `@inventario/shared` (el Dockerfile lo copia y compila); pruebas de componentes con jsdom |
+| HT-25 | Hecha | Error único de la API (`packages/shared/src/api-error.ts`, `src/errors/`), cliente HTTP de la web, avisos (`toast`), diálogos de confirmación y bloqueante (`dialogs`, con `bits-ui`) y `Alert`; probado con los errores reales de PostgreSQL (`api-error.spec.ts`) |
 | H1 completo | Pendiente de revisión | Verificar el «Terminado cuando» de H1 punto por punto |
 
 ## 11. Cómo se mantiene este documento
