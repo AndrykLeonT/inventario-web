@@ -47,6 +47,8 @@ services:
       # The application only uses app_api, with no privileges of its own (D-97); never the superuser.
       DATABASE_URL: postgresql://app_api:${APP_API_PASSWORD}@db:5432/inventario
       API_PORT: '3000'
+      # json = one JSON object per log line (HT-09.1); the development override uses text.
+      LOG_FORMAT: ${LOG_FORMAT:-json}
     depends_on:
       db-init:
         condition: service_completed_successfully

@@ -390,7 +390,10 @@ describe('ApiExceptionFilter', () => {
     const status = vi.fn(() => ({ json }));
     const response = { headersSent: false, status };
     const argumentsHost = {
-      switchToHttp: () => ({ getResponse: () => response }),
+      switchToHttp: () => ({
+        getResponse: () => response,
+        getRequest: () => ({ method: 'GET', originalUrl: '/api/algo?q=privado' }),
+      }),
     } as unknown as ArgumentsHost;
     return { argumentsHost, json, status, response };
   }
@@ -415,7 +418,14 @@ describe('ApiExceptionFilter', () => {
     new ApiExceptionFilter().catch(new Error('boom'), argumentsHost);
     const body = json.mock.calls[0]![0] as { errorId: string };
     expect(logged).toHaveBeenCalledOnce();
-    expect(String(logged.mock.calls[0]![0])).toContain(body.errorId);
+    // The record carries the errorId the person sees, and the path without its query string (HT-09.1).
+    expect(logged.mock.calls[0]![0]).toBeInstanceOf(Error);
+    expect(logged.mock.calls[0]![1]).toMatchObject({
+      event: 'unexpected_error',
+      errorId: body.errorId,
+      method: 'GET',
+      path: '/api/algo',
+    });
 
     logged.mockClear();
     new ApiExceptionFilter().catch(new ForbiddenException(), host().argumentsHost);

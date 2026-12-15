@@ -5,6 +5,10 @@ services:
     ports:
       - '127.0.0.1:${DB_PORT:-5440}:5432'
 
+  api:
+    environment:
+      LOG_FORMAT: ${LOG_FORMAT:-text}
+
   dev-certificate:
     image: alpine:3.21
     environment:

@@ -8,7 +8,13 @@ describe('validateEnv', () => {
     expect(validateEnv({ DATABASE_URL: VALID_URL })).toEqual({
       DATABASE_URL: VALID_URL,
       API_PORT: 3000,
+      LOG_FORMAT: 'json',
     });
+  });
+
+  it('accepts LOG_FORMAT json or text and rejects anything else', () => {
+    expect(validateEnv({ DATABASE_URL: VALID_URL, LOG_FORMAT: 'text' }).LOG_FORMAT).toBe('text');
+    expect(() => validateEnv({ DATABASE_URL: VALID_URL, LOG_FORMAT: 'xml' })).toThrow('LOG_FORMAT');
   });
 
   it('takes the port from API_PORT', () => {

@@ -33,6 +33,7 @@ apps/
       prisma/             PrismaModule; PrismaService (conexión con app_api, interno) y TransactionService (único acceso a la base)
       health/             GET /api/health
       errors/             to-api-error.ts (traductor puro de cualquier error al error único) y ApiExceptionFilter (HT-25)
+      logging/            createLogger (logs en JSON o texto) y RequestLogMiddleware (una línea por petición, HT-09.1)
       generated/          cliente de Prisma generado (no se sube; ver .gitignore)
     prisma/schema.prisma  32 modelos y 6 enums generados con `pnpm db:pull` (no se edita a mano, salvo nombres de relaciones)
     prisma.config.ts
@@ -69,6 +70,7 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipo
 - `src/prisma/database-error.ts` (HT-06): `readDatabaseError()` lee el SQLSTATE y el mensaje real de PostgreSQL, y `translateDatabaseError()` los convierte en `RegistroConflictError` (`kind`: `dependientes_vigentes`, `padre_eliminado`, `valor_unico_vigente`, `motivo_requerido`) o `RegistroNotFoundError`. Sin formato HTTP: HT-25 lo define. Cualquier otro error (permisos, conexión) pasa sin cambios.
 - `SolicitudService` (HT-19, `src/solicitudes/`): `update(contexto, id, versionVista, datos)` guarda con un solo `UPDATE ... WHERE id AND version` y devuelve `{ id, version }` (nunca `notas`, que el programador no lee). La base suma 1 a `version` pero no la compara; la comparación es atómica porque, si dos guardan la misma versión a la vez, PostgreSQL hace esperar a la segunda, vuelve a evaluar la fila y no encuentra coincidencia. Si no coincide ninguna fila se vuelve a leer: otra versión → `RegistroConflictError('version_desactualizada')` («La solicitud cambió, recarga.»); fila invisible o que RLS no deja modificar (ajena, DBA que no es el encargado, cancelada o finalizada) → `RegistroNotFoundError`. Solo acepta las columnas generales (lista blanca) y rechaza una edición vacía. `updateInTransaction(tx, ...)` hace lo mismo dentro de una transacción ya abierta, para las ediciones que guardan algo más (tarjetas, evento `editada`: HU-24, HU-53). Los errores de los triggers (transiciones) pasan sin cambios.
 - **Error único (HT-25):** toda respuesta de error tiene la forma `ApiErrorBody` de `packages/shared` (`statusCode`, `code`, `message` en español, y opcionales `fields`, `items` y `errorId`). `toApiError()` lo arma: los errores de dominio (`RegistroConflictError`: 409 o 422, `RegistroNotFoundError`: 404), los `HttpException` de Nest (sus textos en inglés se sustituyen), y los de la base por SQLSTATE (23503/23505: 409; 23514/23502: 422; 42501 y RLS: 403 sin decir qué se negó; 22xxx: 400; 40001/40P01: «inténtalo de nuevo»; conexión: 503). Los textos de los triggers de `db/02` ya están en español y se conservan; los de PostgreSQL en inglés se reemplazan por una frase genérica. Lo inesperado sale como 500 «Ocurrió un error inesperado» con un `errorId` y queda en el log. El filtro `ApiExceptionFilter` está registrado con `APP_FILTER`.
+- **Logs (HT-09.1):** `createLogger(LOG_FORMAT)` es el logger de toda la API (`app.useLogger` en `main.ts`, con `bufferLogs` para que el arranque también salga con el formato). En `json` cada línea es un objeto con `level`, `timestamp`, `context`, `message` y los campos del evento en la raíz; en `text`, el formato legible de Nest. `RequestLogMiddleware` escribe una línea `request` por petición (`requestId`, `method`, `path` sin query string, `statusCode`, `durationMs`; `warn` en 4xx, `error` en 5xx; sin `/api/health`) y devuelve el `requestId` en `X-Request-Id`. Es un middleware para ver también los 404 y los rechazos de los guards. El error inesperado lo escribe el filtro con `event: 'unexpected_error'`, el `errorId` que ve la persona, el `requestId` y el stack, que nunca sale en la respuesta. Nunca se registran cuerpos, cabeceras, cookies ni query string, y `password`, `token`, `cookie` y `authorization` se ocultan aunque alguien los registre. El `usuarioId` se agrega a la línea de petición con el guard de HT-04.3.
 - `GET /api/health`: 200 `{ "status": "ok" }` si la base contesta, 503 con el error único (`code: "unavailable"`) si no. Sin sesión; lo usan los healthchecks de Docker.
 
 **Cómo se organizan los módulos nuevos:** un módulo de NestJS por área funcional, con el nombre de dominio en español y en plural (`src/servicios/`), con `servicio.module.ts`, `servicio.controller.ts`, `servicio.service.ts` y `dto/`. Los controladores solo validan la entrada y llaman al servicio; las reglas de negocio viven en el servicio, y las que también protege la base (D-96) se repiten ahí para dar mensajes claros.
@@ -79,7 +81,6 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipo
 |---|---|
 | Guards de autenticación y de rol, usuario y rol en el contexto de la petición | HT-04.3 |
 | Política de acceso a solicitudes en un solo lugar (guard y servicio) | HT-21 |
-| Logs estructurados (hoy el filtro escribe los errores inesperados con el `Logger` de Nest) | HT-09.1 |
 | Seguridad web: CSRF, cabeceras, DTO con lista blanca, límite de intentos de acceso | HT-24 |
 
 ## 4. La web (`apps/web`)
@@ -170,7 +171,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 - **Respaldo y restauración:** pendiente, con su restauración de prueba (HT-09.2). Antes del primer despliegue debe existir.
 - **Cambios al esquema en producción:** ejecutor de migraciones pendiente (HT-28, D-100).
 - **Rendimiento esperado:** unos 30 usuarios concurrentes y consultas normales por debajo de 2 s; se mide en H9 (HT-26).
-- **Observabilidad:** registros en la salida estándar de cada contenedor; logs estructurados pendientes (HT-09.1).
+- **Observabilidad:** registros en la salida estándar de cada contenedor, ya estructurados (HT-09.1, sección «Logs»).
 
 ## 10. Estado de construcción (cierre de H0)
 
@@ -194,6 +195,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HT-15 | Hecha | `pnpm db:seed` (`apps/api/scripts/seed-dev.sql` y `scripts/lib/seed-dev.ts`): datos ficticios de desarrollo, con los triggers activos y firmados por los usuarios que los harían; siete solicitudes en todos los estados. `seed-dev.spec.ts` la carga en una base temporal para que no se rompa en silencio cuando cambie `db/` |
 | HT-03 | Hecha | Armazón (`AppShell`, `Header`, `Sidebar`) y componentes de formulario hechos a mano con Tailwind 4, según las pantallas 0.2 del diseño; `menuFor(rol)` en `packages/shared`; la web usa `@inventario/shared` (el Dockerfile lo copia y compila); pruebas de componentes con jsdom |
 | HT-25 | Hecha | Error único de la API (`packages/shared/src/api-error.ts`, `src/errors/`), cliente HTTP de la web, avisos (`toast`), diálogos de confirmación y bloqueante (`dialogs`, con `bits-ui`) y `Alert`; probado con los errores reales de PostgreSQL (`api-error.spec.ts`) |
+| HT-09.1 | Hecha | Logs estructurados (`apps/api/src/logging/`): `ConsoleLogger` de Nest en modo JSON (`LOG_FORMAT`: `json` en producción, `text` en desarrollo), una línea por petición con `requestId` (también en el encabezado `X-Request-Id`) y el error inesperado con el mismo `errorId` que ve la persona (`logging.spec.ts`). El filtro global ya existía desde HT-25 |
 | H1 completo | Pendiente de revisión | Verificar el «Terminado cuando» de H1 punto por punto |
 
 ## 11. Cómo se mantiene este documento

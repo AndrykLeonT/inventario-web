@@ -1,7 +1,11 @@
+import type { LogFormat } from '../logging/logger.js';
+
 // API environment variables: validated at startup. If one is missing or invalid, the API does not start.
 export interface Env {
   DATABASE_URL: string;
   API_PORT: number;
+  /** json (production: one JSON object per line) or text (readable, development). */
+  LOG_FORMAT: LogFormat;
 }
 
 function requirePostgresUrl(value: unknown, name: string): string {
@@ -33,5 +37,10 @@ export function validateEnv(config: Record<string, unknown>): Env {
     throw new Error('API_PORT must be a number between 1 and 65535.');
   }
 
-  return { DATABASE_URL, API_PORT };
+  const LOG_FORMAT = String(config.LOG_FORMAT ?? 'json');
+  if (LOG_FORMAT !== 'json' && LOG_FORMAT !== 'text') {
+    throw new Error('LOG_FORMAT must be json or text.');
+  }
+
+  return { DATABASE_URL, API_PORT, LOG_FORMAT };
 }
