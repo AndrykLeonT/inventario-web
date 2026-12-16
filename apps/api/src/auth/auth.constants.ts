@@ -21,3 +21,7 @@ export const ARGON2_OPTIONS = {
   timeCost: 2,
   parallelism: 1,
 } as const;
+
+/** Failed passwords in a row that lock the account, and for how long (RNF-SEG-04, D-88). */
+export const LOGIN_MAX_ATTEMPTS = 5;
+export const LOGIN_LOCK_MINUTES = 15;

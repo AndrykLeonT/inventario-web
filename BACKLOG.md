@@ -89,7 +89,7 @@
 | [x] | HT-25 | Formato único de errores del API en español, cliente HTTP del web y componentes base: diálogo de confirmación, diálogo bloqueante con lista y aviso breve. Traducción de los mensajes de la base (triggers y permisos) a mensajes claros. | M | M | HT-03 |
 | [x] | HT-09.1 | Logs estructurados y filtro global de excepciones en NestJS. | S | M | HT-25 |
 | [x] | HT-04.1 | Hash argon2id, tabla `sesion` (ya creada en `db/01`), cookie httpOnly y secure, expiración a 60 minutos de inactividad y tarea que borra las sesiones expiradas. | M | M | HT-16.1 |
-| [ ] | HT-04.2 | Inicio y cierre de sesión en la API (con `rol_login`), bloqueo de 15 minutos tras 5 intentos, mensaje genérico. | M | M | HT-04.1 |
+| [x] | HT-04.2 | Inicio y cierre de sesión en la API (con `rol_login`), bloqueo de 15 minutos tras 5 intentos, mensaje genérico. | M | M | HT-04.1 |
 | [ ] | HT-04.3 | Guard de autenticación y de rol (decoradores), usuario y rol en el contexto de la petición (alimentan el helper de HT-05.3) y obligación de cambiar la contraseña inicial o temporal. | M | M | HT-04.2 |
 | [ ] | HT-04.4 | Pruebas: bloqueo, expiración, rechazo por rol. | S | M | HT-04.3, HT-22 |
 | [ ] | HT-18 | Primer administrador: la semilla `db/04_semilla.sql` lo crea sin contraseña válida; script de recuperación que define la contraseña y permite recuperar el acceso. | S | M | HT-04.2 |
