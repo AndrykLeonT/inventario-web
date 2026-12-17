@@ -4,6 +4,7 @@ import {
   ROLES,
   ROL_ETIQUETA,
   activeItem,
+  inicioPara,
   menuFor,
   menuItems,
   type Menu,
@@ -77,10 +78,12 @@ describe('menu per role', () => {
     }
   });
 
-  it('only the screens that exist are available (today, only Inicio)', () => {
+  it('only the screens that exist are available (today, Inicio and Mis solicitudes: the landing screens)', () => {
     for (const rol of ROLES) {
       const available = menuItems(menuFor(rol)).filter((i) => i.disponible);
-      expect(available.map((i) => i.id)).toEqual(rol === 'programador' ? [] : ['inicio']);
+      expect(available.map((i) => i.id)).toEqual(
+        rol === 'programador' ? ['mis-solicitudes'] : ['inicio'],
+      );
     }
   });
 
@@ -136,5 +139,20 @@ describe('activeItem', () => {
     const menu = menuFor('trabajador');
     expect(activeItem(menu, '/inventario/ip')).toBeUndefined();
     expect(activeItem(menu, '/no-existe')).toBeUndefined();
+  });
+});
+
+describe('inicioPara', () => {
+  it('the programador lands on their requests; the department on Inicio', () => {
+    expect(inicioPara('programador')).toBe('/mis-solicitudes');
+    expect(inicioPara('trabajador')).toBe('/');
+    expect(inicioPara('administrador')).toBe('/');
+  });
+
+  it('lands on a screen that is in the menu of the role and is available', () => {
+    for (const rol of ROLES) {
+      const target = menuItems(menuFor(rol)).find((i) => i.ruta === inicioPara(rol));
+      expect(target?.disponible, rol).toBe(true);
+    }
   });
 });

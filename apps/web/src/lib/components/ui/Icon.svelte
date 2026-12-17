@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type IconName = 'inicio' | 'solicitudes' | 'nueva-solicitud' | 'salir' | 'chevron' | 'alerta' | 'check' | 'cerrar';
+  export type IconName = 'inicio' | 'solicitudes' | 'nueva-solicitud' | 'salir' | 'chevron' | 'alerta' | 'check' | 'cerrar' | 'ojo' | 'candado' | 'buscar';
 </script>
 
 <script lang="ts">
@@ -50,6 +50,15 @@
     <line x1="12" y1="16" x2="12.01" y2="16" />
   {:else if name === 'check'}
     <polyline points="20 6 9 17 4 12" />
+  {:else if name === 'ojo'}
+    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+  {:else if name === 'candado'}
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 018 0v3" />
+  {:else if name === 'buscar'}
+    <circle cx="11" cy="11" r="7" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
   {:else if name === 'cerrar'}
     <line x1="18" y1="6" x2="6" y2="18" />
     <line x1="6" y1="6" x2="18" y2="18" />

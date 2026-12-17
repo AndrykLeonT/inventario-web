@@ -114,7 +114,7 @@ export class AuthService {
    * lock is set once. Dates are always JavaScript's (as in SessionService): the database's `now()` and the
    * `Date` of the adapter do not agree on a session time zone other than UTC, so they are never compared.
    */
-  private async recordFailure(usuarioId: number): Promise<boolean> {
+  async recordFailure(usuarioId: number): Promise<boolean> {
     const now = new Date();
     const lockUntil = new Date(now.getTime() + LOGIN_LOCK_MINUTES * 60_000);
     return this.transaction.run({ rol: 'rol_login', usuarioId }, async (tx) => {
@@ -157,6 +157,19 @@ export class AuthService {
       }),
     );
     return count > 0;
+  }
+
+  /**
+   * A password that was checked and was right outside of the login (the current password in Mi cuenta): the
+   * count of failures starts again. Unlike a login it does not touch the last access.
+   */
+  async clearFailures(usuarioId: number): Promise<void> {
+    await this.transaction.run({ rol: 'rol_login', usuarioId }, (tx) =>
+      tx.usuario.updateMany({
+        where: { id: usuarioId },
+        data: { intentos_fallidos: 0, bloqueado_hasta: null },
+      }),
+    );
   }
 
   private getDummyHash(): Promise<string> {

@@ -90,6 +90,7 @@ export const UNIQUE_LABEL: Record<string, string> = {
   uq_servidor_virtual_nombre: 'ese nombre de servidor virtual',
   uq_proyecto_nombre: 'ese nombre de proyecto',
   uq_servicio_nombre: 'ese nombre, tipo y proyecto',
+  uq_usuario_usuario: 'ese nombre de usuario',
 };
 
 /**

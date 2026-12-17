@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, createApiClient } from './client.ts';
+import { ApiError, api, createApiClient, onSessionEnded } from './client.ts';
 
 /** A `fetch` that answers what the test says. */
 function answering(status: number, body?: unknown, raw?: string): typeof fetch {
@@ -169,5 +169,35 @@ describe('api client', () => {
       }).get('/x'),
     );
     expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+});
+
+describe('onSessionEnded', () => {
+  it('a 401 of the browser client runs the handler of the screen; undoing it stops it', async () => {
+    const handler = vi.fn();
+    const undo = onSessionEnded(handler);
+    vi.stubGlobal('fetch', answering(401, { statusCode: 401, code: 'unauthorized', message: 'x' }));
+    try {
+      await failure(api.get('/solicitudes'));
+      expect(handler).toHaveBeenCalledTimes(1);
+      undo();
+      await failure(api.get('/solicitudes'));
+      expect(handler).toHaveBeenCalledTimes(1);
+    } finally {
+      undo();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('without a handler (the sign in) a 401 is only an error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      answering(401, { statusCode: 401, code: 'unauthorized', message: 'Incorrectos' }),
+    );
+    try {
+      expect((await failure(api.post('/auth/login', {}))).message).toBe('Incorrectos');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

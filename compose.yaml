@@ -71,6 +71,8 @@ services:
       TZ: America/Mazatlan
       # SvelteKit uses ORIGIN to check that forms come from this site.
       ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in the .env}
+      # Where the web server asks the API who is signed in (HU-01): the internal network, not the HTTPS proxy.
+      API_INTERNAL_URL: http://api:3000
     healthcheck:
       test:
         - CMD

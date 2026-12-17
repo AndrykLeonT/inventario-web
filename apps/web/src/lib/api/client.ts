@@ -124,5 +124,17 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   };
 }
 
+// What to do when the session ended in the middle of a screen (401). Only the screens that need a session register
+// it (HU-01); the sign in does not, because there a 401 is just wrong credentials.
+let sessionEndedHandler: (() => void) | undefined;
+
+/** Sets what happens on a 401 and returns how to undo it (for the layout that registers it when it is closed). */
+export function onSessionEnded(handler: () => void): () => void {
+  sessionEndedHandler = handler;
+  return () => {
+    if (sessionEndedHandler === handler) sessionEndedHandler = undefined;
+  };
+}
+
 /** The client of the browser: same domain, `/api`. */
-export const api = createApiClient();
+export const api = createApiClient({ onUnauthorized: () => sessionEndedHandler?.() });

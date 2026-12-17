@@ -5,7 +5,7 @@ declare global {
   namespace App {
     // interface Error {}
     interface Locals {
-      /** Signed-in user; HT-04 sets it in hooks.server.ts. Until then it is always undefined. */
+      /** Signed-in user, set by hooks.server.ts; undefined without a valid session. */
       usuario?: UsuarioSesion;
     }
     // interface PageData {}

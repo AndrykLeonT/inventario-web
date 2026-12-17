@@ -7,6 +7,7 @@ import { SESSION_CLEANUP_INTERVAL_MS, SESSION_IDLE_MS } from './auth.constants.j
 /** Who a valid session belongs to; what the guard of HT-04.3 puts in the context of the request. */
 export interface SessionUser {
   usuarioId: number;
+  nombreCompleto: string;
   rol: RolUsuario;
   /** The initial or temporary password must be changed before anything else (HU-04). */
   debeCambiarContrasena: boolean;
@@ -81,13 +82,16 @@ export class SessionService implements OnModuleInit, OnModuleDestroy {
       const sesion = await tx.sesion.findUnique({
         where: { id },
         select: {
-          usuario: { select: { id: true, rol: true, debe_cambiar_contrasena: true } },
+          usuario: {
+            select: { id: true, nombre_completo: true, rol: true, debe_cambiar_contrasena: true },
+          },
         },
       });
       if (!sesion) return null;
       const { usuario } = sesion;
       return {
         usuarioId: usuario.id,
+        nombreCompleto: usuario.nombre_completo,
         rol: usuario.rol,
         debeCambiarContrasena: usuario.debe_cambiar_contrasena,
       };
@@ -100,6 +104,20 @@ export class SessionService implements OnModuleInit, OnModuleDestroy {
     await this.transaction.run({ rol: 'rol_login' }, (tx) =>
       tx.sesion.deleteMany({ where: { id: hashToken(token) } }),
     );
+  }
+
+  /**
+   * Closes every session of the user except the one with `keepToken` (the person who just changed the password
+   * stays in; whoever else was in with the old one is out). Without a valid token it closes all of them.
+   */
+  async destroyOthers(usuarioId: number, keepToken: string | undefined): Promise<number> {
+    const keep = keepToken && TOKEN_FORMAT.test(keepToken) ? hashToken(keepToken) : undefined;
+    const { count } = await this.transaction.run({ rol: 'rol_login' }, (tx) =>
+      tx.sesion.deleteMany({
+        where: { usuario_id: usuarioId, ...(keep ? { id: { not: keep } } : {}) },
+      }),
+    );
+    return count;
   }
 
   /** Deletes the expired sessions and returns how many there were. */

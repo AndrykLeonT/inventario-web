@@ -8,6 +8,7 @@ export const ERROR_CODES = [
   'invalid_request', // 400: a value is not valid (HT-24 fills `fields`)
   'unauthorized', // 401: no valid session (HT-04)
   'forbidden', // 403: the role cannot do this
+  'password_change_required', // 403: the initial or temporary password must be changed first (HU-04)
   'not_found', // 404
   // Business rules (409 / 422)
   'dependientes_vigentes',

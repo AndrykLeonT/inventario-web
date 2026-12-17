@@ -5,6 +5,7 @@ import { validateEnv } from './config/env.js';
 import { ApiExceptionFilter } from './errors/api-exception.filter.js';
 import { RequestLogMiddleware } from './logging/request-log.middleware.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CuentaModule } from './cuenta/cuenta.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
@@ -17,6 +18,7 @@ import { SugerenciasModule } from './sugerencias/sugerencias.module.js';
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['../../.env'], validate: validateEnv }),
     PrismaModule,
     AuthModule,
+    CuentaModule,
     HealthModule,
     SugerenciasModule,
     InventarioModule,

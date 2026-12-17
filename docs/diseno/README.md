@@ -29,5 +29,6 @@ La carpeta de cada módulo es `design/project/` (todas juntas); el archivo de ca
    - Usuario "Sistema" en el historial: lo firma quien ejecuta la acción (D-93).
    - Solicitar VM o IP: la solicitud pide solo proyecto y servicios (D-87).
    - Restaurar solo para el administrador: restauran todos los usuarios del departamento, con motivo (D-87).
+   - Inicio de sesión · Cuenta bloqueada (`Login-Bloqueada`): no se usa. El login responde siempre el mismo mensaje, sin distinguir cuenta bloqueada, inexistente ni contraseña mala (HU-01, HT-04.2), para no revelar qué cuentas existen; se muestra la variante de error de credenciales.
 3. Si un diseño contradice un documento y no está en la lista, preguntar antes de cambiar nada, y actualizar el documento si cambia una decisión.
 4. Textos de la interfaz en español. Solo navegadores de escritorio (D-63).

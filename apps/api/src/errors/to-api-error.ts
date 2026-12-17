@@ -10,6 +10,8 @@
 import { HttpException } from '@nestjs/common';
 import type { ApiErrorBody, ErrorCode } from '@inventario/shared';
 import { randomUUID } from 'node:crypto';
+import { PasswordChangeRequiredException } from '../auth/password-change-required.exception.js';
+import { FieldsException } from './fields.exception.js';
 import {
   RegistroConflictError,
   RegistroNotFoundError,
@@ -181,6 +183,20 @@ export function toApiError(exception: unknown): MappedError {
   }
   if (exception instanceof RegistroNotFoundError) {
     return { body: body(404, 'not_found', exception.message), unexpected: false };
+  }
+  if (exception instanceof PasswordChangeRequiredException) {
+    return {
+      body: body(403, 'password_change_required', exception.message),
+      unexpected: false,
+    };
+  }
+  if (exception instanceof FieldsException) {
+    return {
+      body: body(exception.getStatus(), exception.code, exception.message, {
+        fields: exception.fields,
+      }),
+      unexpected: false,
+    };
   }
   if (exception instanceof HttpException) return fromHttpException(exception);
   if ((exception as { code?: unknown } | undefined)?.code === 'P2025') {

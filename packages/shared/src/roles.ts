@@ -79,7 +79,10 @@ const MENUS: Record<Rol, Menu> = {
     secciones: [
       {
         items: [
-          item('mis-solicitudes', 'Mis solicitudes', '/mis-solicitudes', { icono: 'solicitudes' }),
+          item('mis-solicitudes', 'Mis solicitudes', '/mis-solicitudes', {
+            icono: 'solicitudes',
+            disponible: true,
+          }),
           item('nueva-solicitud', 'Nueva solicitud', '/solicitudes/nueva', {
             icono: 'nueva-solicitud',
           }),
@@ -126,6 +129,11 @@ const MENUS: Record<Rol, Menu> = {
     ],
   },
 };
+
+/** The screen each role lands on after signing in (HU-02): the programador, their requests; the department, Inicio. */
+export function inicioPara(rol: Rol): string {
+  return rol === 'programador' ? '/mis-solicitudes' : '/';
+}
 
 /** The menu of a role. The result is a copy: whoever receives it cannot change the rules. */
 export function menuFor(rol: Rol): Menu {

@@ -90,15 +90,15 @@
 | [x] | HT-09.1 | Logs estructurados y filtro global de excepciones en NestJS. | S | M | HT-25 |
 | [x] | HT-04.1 | Hash argon2id, tabla `sesion` (ya creada en `db/01`), cookie httpOnly y secure, expiración a 60 minutos de inactividad y tarea que borra las sesiones expiradas. | M | M | HT-16.1 |
 | [x] | HT-04.2 | Inicio y cierre de sesión en la API (con `rol_login`), bloqueo de 15 minutos tras 5 intentos, mensaje genérico. | M | M | HT-04.1 |
-| [ ] | HT-04.3 | Guard de autenticación y de rol (decoradores), usuario y rol en el contexto de la petición (alimentan el helper de HT-05.3) y obligación de cambiar la contraseña inicial o temporal. | M | M | HT-04.2 |
-| [ ] | HT-04.4 | Pruebas: bloqueo, expiración, rechazo por rol. | S | M | HT-04.3, HT-22 |
+| [x] | HT-04.3 | Guard de autenticación y de rol (decoradores), usuario y rol en el contexto de la petición (alimentan el helper de HT-05.3) y obligación de cambiar la contraseña inicial o temporal. | M | M | HT-04.2 |
+| [x] | HT-04.4 | Pruebas: bloqueo, expiración, rechazo por rol. | S | M | HT-04.3, HT-22 |
 | [ ] | HT-18 | Primer administrador: la semilla `db/04_semilla.sql` lo crea sin contraseña válida; script de recuperación que define la contraseña y permite recuperar el acceso. | S | M | HT-04.2 |
 | [ ] | HT-21 | Política de acceso a solicitudes en un solo lugar (guard y servicio) con pruebas de rechazo. La base repite las reglas con RLS (HT-27); aquí se prueba que NestJS responde con el mensaje adecuado antes de llegar a la base. | M | M | HT-04.3 |
 | [ ] | HT-24 | Seguridad web: CSRF, cabeceras de seguridad, validación de toda entrada (DTO con lista blanca), consultas parametrizadas, escape de salida y límite de intentos de login. | M | M | HT-04.3 |
-| [ ] | HU-01 | Iniciar y cerrar sesión. | M | M | HT-04.3, HT-03 |
-| [ ] | HU-02 | Navegación restringida por rol y pantalla "Acceso denegado". | S | M | HU-01 |
+| [x] | HU-01 | Iniciar y cerrar sesión. | M | M | HT-04.3, HT-03 |
+| [x] | HU-02 | Navegación restringida por rol y pantalla "Acceso denegado". | S | M | HU-01 |
 | [ ] | HU-03 | Gestionar usuarios. | M | M | HU-01, HT-25 |
-| [ ] | HU-04 | Mi cuenta (contraseña y nombre de usuario). | S | M | HU-01 |
+| [x] | HU-04 | Mi cuenta (contraseña y nombre de usuario). | S | M | HU-01 |
 
 *(HT-04 es una sola tarea L entregada en cuatro partes; el hito tiene 11 tareas.)*
 

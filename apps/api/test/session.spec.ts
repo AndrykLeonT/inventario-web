@@ -51,6 +51,7 @@ describe('SessionService', () => {
       const token = await sessions.create(1);
       expect(await sessions.validate(token)).toEqual({
         usuarioId: 1,
+        nombreCompleto: expect.any(String),
         rol: 'administrador',
         debeCambiarContrasena: expect.any(Boolean),
       });
