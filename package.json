@@ -18,7 +18,8 @@
     "docker:dev": "docker compose up -d --build",
     "docker:prod": "docker compose -f compose.yaml -f compose.prod.yaml up -d --build",
     "db:pull": "pnpm --filter @inventario/api db:pull",
-    "db:seed": "pnpm --filter @inventario/api db:seed"
+    "db:seed": "pnpm --filter @inventario/api db:seed",
+    "db:admin-password": "pnpm --filter @inventario/api db:admin-password"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { ROLES, ROL_ETIQUETA, type Rol } from '@inventario/shared';
+  import { ROLES, ROL_ETIQUETA, type Rol, type Sugerencia } from '@inventario/shared';
   import { page } from '$app/state';
   import AppShell from '#lib/components/layout/AppShell.svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
+  import type { ApiClient } from '#lib/api/client.ts';
   import Checkbox from '#lib/components/ui/Checkbox.svelte';
+  import Datalist from '#lib/components/ui/Datalist.svelte';
   import FormField from '#lib/components/ui/FormField.svelte';
   import Input from '#lib/components/ui/Input.svelte';
   import Textarea from '#lib/components/ui/Textarea.svelte';
@@ -23,6 +25,25 @@
   let notas = $state('');
   let activo = $state(true);
   let lastAnswer = $state('(ninguna todavía)');
+  let proyecto = $state('');
+  let proyectoElegido = $state<Sugerencia | null>(null);
+
+  // Example data for the field with suggestions (HU-06): it works without a session, with no API.
+  const PROYECTOS: Sugerencia[] = [
+    { id: 1, valor: 'Sistema de becas' },
+    { id: 2, valor: 'Sistema de nómina' },
+    { id: 3, valor: 'Portal de trámites' },
+  ];
+  const norm = (texto: string) => texto.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase().replace(/[\s_-]+/g, '');
+  const ejemplo = {
+    get: async (path: string) => {
+      const q = norm(new URL(path, 'http://x').searchParams.get('q') ?? '');
+      const hallados = PROYECTOS.filter((p) => norm(p.valor).includes(q) || (q.length >= 4 && q.includes(norm(p.valor))));
+      if (!path.startsWith('/sugerencias/parecido')) return hallados;
+      const exacto = PROYECTOS.find((p) => norm(p.valor) === q) ?? null;
+      return { exacto, similares: hallados.filter((p) => p !== exacto) };
+    },
+  } as unknown as ApiClient;
 
   async function ask(options: Parameters<typeof dialogs.confirm>[0]) {
     const result = await dialogs.confirm(options);
@@ -105,6 +126,19 @@
       <Alert tone="neutral">Aviso neutro dentro de la página.</Alert>
       <Alert tone="warning">Aviso amarillo dentro de la página.</Alert>
       <Alert tone="danger">Usuario o contraseña incorrectos. Revisa tus datos e intenta de nuevo.</Alert>
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-lg border border-line bg-white p-6">
+      <h2 class="text-sm font-semibold">Campo con sugerencias (HU-06)</h2>
+      <p class="text-xs text-muted">
+        Con datos de ejemplo: escribe «sist» para ver la lista, o «Sistema de beca» y sal del campo para ver el aviso.
+      </p>
+      <FormField id="proyecto-ejemplo" label="Proyecto" required>
+        {#snippet control(field)}
+          <Datalist {...field} entidad="proyecto" cliente={ejemplo} bind:value={proyecto} bind:seleccion={proyectoElegido} />
+        {/snippet}
+      </FormField>
+      <p class="text-xs text-muted">Elegido: <code>{proyectoElegido ? proyectoElegido.valor : '(texto nuevo)'}</code></p>
     </section>
   </div>
 </AppShell>

@@ -112,7 +112,7 @@ GRANT INSERT (num_oficio, fecha_oficio, proyecto_id, proyecto_nuevo_nombre, depe
               area_id, area_texto, responsable, comentarios_adicionales, estado, version, creado_en, actualizado_en)
     ON solicitud TO rol_programador;
 GRANT UPDATE (num_oficio, fecha_oficio, proyecto_id, proyecto_nuevo_nombre, dependencia_id, dependencia_texto,
-              area_id, area_texto, responsable, comentarios_adicionales, estado)       -- estado: el trigger solo admite cancelar
+              area_id, area_texto, responsable, comentarios_adicionales, estado)       -- estado: el trigger solo admite cancelar (el DBA no vuelve a Asignado: D-109)
     ON solicitud TO rol_programador;
 
 -- Sus tarjetas (no puede vincular servicio_id).
@@ -153,6 +153,7 @@ ALTER TABLE historial_solicitud ENABLE ROW LEVEL SECURITY;
 ALTER TABLE servicio            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE servidor_virtual    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ip                  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE proyecto            ENABLE ROW LEVEL SECURITY;
 
 -- ---- usuario
 CREATE POLICY usuario_login       ON usuario FOR ALL    TO rol_login         USING (true) WITH CHECK (true);
@@ -219,6 +220,11 @@ CREATE POLICY servicio_prog_ver   ON servicio FOR SELECT TO rol_programador
 CREATE POLICY servidor_dba        ON servidor_virtual FOR ALL TO rol_dba, rol_administrador USING (true) WITH CHECK (true);
 CREATE POLICY servidor_prog_ver   ON servidor_virtual FOR SELECT TO rol_programador
     USING (id IN (SELECT servidor_virtual_id FROM servicio WHERE servidor_virtual_id IS NOT NULL));
+
+-- ---- proyecto: el programador ve los nombres de todos los proyectos (D-90), pero no los eliminados. Solo puede leer
+--      id y nombre, así que no puede filtrar por eliminado_en: lo recorta esta política (HT-07b, D-110).
+CREATE POLICY proyecto_dba        ON proyecto FOR ALL TO rol_dba, rol_administrador USING (true) WITH CHECK (true);
+CREATE POLICY proyecto_prog_ver   ON proyecto FOR SELECT TO rol_programador USING (eliminado_en IS NULL);
 
 CREATE POLICY ip_dba              ON ip FOR ALL TO rol_dba, rol_administrador USING (true) WITH CHECK (true);
 CREATE POLICY ip_prog_ver         ON ip FOR SELECT TO rol_programador

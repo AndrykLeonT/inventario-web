@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig } from 'vitest/config';
+import { CSP_DIRECTIVES } from './src/lib/csp.ts';
 
 export default defineConfig({
   plugins: [
@@ -15,6 +16,8 @@ export default defineConfig({
       },
       // Own Node server (run with `node build`), behind the HTTPS proxy (D-88).
       adapter: adapter(),
+      // Content-Security-Policy with a nonce for the start-up script (HT-24).
+      csp: { mode: 'auto', directives: CSP_DIRECTIVES },
     }),
     // Component tests (HT-03): loads Svelte for the browser and cleans up after each test.
     svelteTesting(),

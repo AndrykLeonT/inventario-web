@@ -13,6 +13,13 @@ export const ROL_ETIQUETA: Record<Rol, string> = {
   administrador: 'Administrador',
 };
 
+/** What each role can do, in one line: it goes under the role list of the form of users (HU-03, design Usr-Form). */
+export const ROL_DESCRIPCION: Record<Rol, string> = {
+  programador: 'Crea solicitudes y ve y edita solo las suyas.',
+  trabajador: 'Consulta y edita el inventario y atiende las solicitudes que se le asignan.',
+  administrador: 'Todo lo del DBA, más ver todas las solicitudes, asignarlas y gestionar usuarios.',
+};
+
 export type MenuIcono = 'inicio' | 'solicitudes' | 'nueva-solicitud';
 
 export interface MenuItem {
@@ -99,7 +106,7 @@ const MENUS: Record<Rol, Menu> = {
       {
         titulo: 'Administración',
         items: [
-          item('catalogos', 'Catálogos', '/administracion/catalogos'),
+          item('catalogos', 'Catálogos', '/administracion/catalogos', { disponible: true }),
           item('importar', 'Importar', '/administracion/importar'),
         ],
       },
@@ -121,8 +128,8 @@ const MENUS: Record<Rol, Menu> = {
       {
         titulo: 'Administración',
         items: [
-          item('catalogos', 'Catálogos', '/administracion/catalogos'),
-          item('usuarios', 'Usuarios', '/administracion/usuarios'),
+          item('catalogos', 'Catálogos', '/administracion/catalogos', { disponible: true }),
+          item('usuarios', 'Usuarios', '/administracion/usuarios', { disponible: true }),
           item('importar', 'Importar', '/administracion/importar'),
         ],
       },

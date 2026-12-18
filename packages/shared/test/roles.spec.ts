@@ -78,12 +78,15 @@ describe('menu per role', () => {
     }
   });
 
-  it('only the screens that exist are available (today, Inicio and Mis solicitudes: the landing screens)', () => {
+  it('only the screens that exist are available (the landing screens, Catálogos and, for the administrator, Usuarios)', () => {
+    const expected: Record<string, string[]> = {
+      programador: ['mis-solicitudes'],
+      trabajador: ['inicio', 'catalogos'],
+      administrador: ['inicio', 'catalogos', 'usuarios'],
+    };
     for (const rol of ROLES) {
       const available = menuItems(menuFor(rol)).filter((i) => i.disponible);
-      expect(available.map((i) => i.id)).toEqual(
-        rol === 'programador' ? ['mis-solicitudes'] : ['inicio'],
-      );
+      expect(available.map((i) => i.id)).toEqual(expected[rol]);
     }
   });
 

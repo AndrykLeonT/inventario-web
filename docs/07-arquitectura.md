@@ -81,8 +81,6 @@ Es un monorepo pnpm (D-88). `pnpm verify` corre lint, formato, revisión de tipo
 | Pieza | Tarea |
 |---|---|
 | Guards de autenticación y de rol, usuario y rol en el contexto de la petición | HT-04.3 |
-| Política de acceso a solicitudes en un solo lugar (guard y servicio) | HT-21 |
-| Seguridad web: CSRF, cabeceras, DTO con lista blanca, límite de intentos de acceso | HT-24 |
 
 ## 4. La web (`apps/web`)
 
@@ -94,8 +92,11 @@ Existe el armazón (HT-03): encabezado y menú lateral fijos, con el menú de ca
 - **Menú por rol:** las reglas viven en `packages/shared` (`menuFor(rol)`, `activeItem()`), no en la web, para que la API las reutilice en HU-02. Cada opción tiene `disponible`: mientras su pantalla no exista se muestra deshabilitada (no lleva a un 404) y la historia que la entrega la activa.
 - **Sesión en la web (HU-01):** `hooks.server.ts` pasa la cookie de cada petición a `GET /api/auth/me` (`lib/server/session-user.ts`, por la red interna de Docker: `API_INTERNAL_URL=http://api:3000`) y deja el resultado en `locals.usuario`; sin cookie, con sesión vencida (401) o con la API caída queda vacío. La web no lee ni guarda el token: la cookie `__Host-sid` la pone y la borra la API. El layout de `(app)` redirige a `/login` si no hay usuario; `/login` redirige a la pantalla del rol si ya hay sesión (`inicioPara(rol)` en `packages/shared`: el programador a `/mis-solicitudes`, el departamento a `/`). Cerrar sesión llama a `POST /api/auth/logout` y vuelve a `/login`; un 401 en medio de una pantalla (60 minutos de inactividad) lo manda también al login (`onSessionEnded` en el cliente HTTP). El mensaje de un login fallido es el genérico de la API, tal cual: la variante «cuenta bloqueada» del diseño (`Login-Bloqueada`) no se usa, porque distinguirla revelaría qué cuentas existen. Con contraseña inicial o temporal (`debeCambiarContrasena`) el layout de `(app)` redirige toda ruta a `/mi-cuenta` (HU-04) hasta que se cambie.
 - **Acceso por ruta (HU-02):** el menú solo muestra lo propio de cada rol; esto frena a quien escribe la dirección a mano. Las reglas son una lista de zonas de ruta en `packages/shared/src/rutas.ts` (`rutaPermitida(rol, pathname)`; gana la zona más específica; la ruta se decodifica y normaliza antes de comparar, así `%75suarios`, `..`, mayúsculas y barras repetidas no sirven para colarse; una ruta sin zona queda para el router y la pantalla protege sus datos). Solo el programador entra a `/mis-solicitudes` y `/solicitudes/nueva` (solo él crea solicitudes); `/inventario`, `/administracion` y las bandejas del DBA son del departamento; `/administracion/usuarios`, `/solicitudes/sin-asignar` y `/solicitudes` (Todas) solo del administrador; `/mi-cuenta`, de todos. Una prueba exige que cada ruta del menú de un rol esté permitida para él y denegada para los otros, de modo que menú y zonas no se separen. **Dónde se aplica:** el layout `(app)/+layout.server.ts` lanza `error(403)`; una ruta comodín `(app)/[...rest]` responde 404 después de pasar por ese layout, así una pantalla que aún no existe pero es de otro rol da 403 y no 404. **No** se lanza desde `hooks.server.ts`: SvelteKit pinta un error de `handle` con su página básica, sin armazón. `routes/+error.svelte` dibuja el 403, el 404 y los errores inesperados dentro del armazón (el `usuario` lo da `routes/+layout.server.ts`); el botón vuelve a `inicioPara(rol)`. Los futuros `+server.ts` no pasan por el layout: tienen que validar con la API.
+- **Usuarios (HU-03, D-72, D-106):** tres pantallas solo del administrador bajo `/administracion/usuarios` (listado, `nuevo` y `[id]`; la zona ya las protege, HU-02). El listado trae búsqueda (con espera de 300 ms), filtros de rol y estado, avisos de filtros activos y las acciones de cada fila; la tabla es la sencilla hasta que HU-16 traiga la genérica, y por eso no pagina. `UsuarioForm` sirve para alta y edición (en la edición el usuario no se cambia y el rol propio queda fijo; al quitarle el rol a otro administrador pide su contraseña). Las acciones (`lib/usuarios-acciones.ts`) abren los diálogos: `dialogs.askPassword` (nuevo, `PasswordDialog`) para la contraseña temporal y la del administrador, `confirm` para desactivar y activar, y el diálogo bloqueante con la lista de solicitudes que impiden desactivar. Para un administrador, desactivar primero se intenta sin contraseña: si la API contesta que hace falta, se abre el diálogo; si contesta con solicitudes, se muestran antes de pedirla. `UsuarioSesion` ahora lleva el `id`, para distinguir la fila propia.
 - **Mi cuenta (HU-04, D-104):** `/mi-cuenta` muestra nombre completo, usuario y rol, y dos formularios (`NombreUsuarioForm`, `CambiarContrasenaForm`, con los requisitos marcados mientras se escribe); la página carga los datos de `GET /api/cuenta` desde el navegador. Los formularios solo recolectan y muestran errores (`ApiError.fields` por campo); la llamada a la API la hace la página. El encabezado enlaza a esta pantalla. Al cambiar la contraseña obligatoria se recarga la sesión (`invalidateAll`) y se va a `inicioPara(rol)`.
 - **Pantallas provisionales:** `/` (Inicio del DBA y del administrador, HU-51 en H8) y `/mis-solicitudes` (HU-22 en H6) son esqueletos sin datos con el título y las secciones del diseño, para que las rutas ya existan y no cambien después.
+- **Campo con sugerencias (HU-06, D-112):** `Datalist.svelte` es el campo de texto que sugiere lo que ya existe mientras se escribe (espera 200 ms, solo vale la última respuesta, teclado con flechas, Enter y Esc, ARIA de combobox) y, al salir del campo sin elegir, pide `GET /api/sugerencias/parecido` y muestra `AvisoParecido.svelte`. Entrega el texto (`value`) y el registro elegido (`seleccion`, `onelegir`); qué hacer con un texto nuevo es de cada formulario. Se usa dentro de `FormField`. «Ver el existente» es un botón que selecciona, o un enlace si el formulario pasa `verExistente`. Un fallo de la API no estorba al campo.
+- **Catálogos (HU-05, D-113):** `/administracion/catalogos` para el DBA y el administrador. Selector lateral con los 4 grupos y el total de cada lista; la lista abierta va en `?lista=`. La tabla muestra Valor, En uso, Estado y las acciones Renombrar, Desactivar o Activar y Eliminar (desactivado si está en uso). Las reglas (qué está en uso, qué se puede eliminar, los nombres repetidos) son de la API; `catalogos-acciones.ts` abre los cuadros y muestra sus respuestas. Agregar y renombrar usan `dialogs.askText` (`TextDialog.svelte`); agregar lleva el campo con sugerencias.
 - **Vista previa:** `/vista-previa?rol=programador|trabajador|administrador` muestra el armazón de cada rol y los componentes. Solo existe con `vite dev`; en la imagen de producción responde 404.
 - **Referencia visual:** `design/` (ver su `LEEME.md` e `INDICE-PANTALLAS.md`). Si una pantalla contradice una decisión, manda `decisiones.md` (lista en `docs/diseno/README.md`).
 
@@ -139,7 +140,7 @@ Decidido (D-16, D-17, D-88):
 - Sesión en servidor: cookie `httpOnly` y `secure`, sesión guardada en la tabla `sesion`, con una tarea que borra las expiradas.
 - Expira a los 60 minutos de inactividad; bloqueo de 15 minutos tras 5 intentos fallidos; mensaje genérico en los errores de acceso.
 - El inicio de sesión usa el rol `rol_login` (solo lee al usuario que se autentica y actualiza sus intentos).
-- El primer administrador sale de la semilla sin contraseña válida; un script de recuperación define la contraseña (HT-18).
+- El primer administrador sale de la semilla sin contraseña válida; la herramienta de línea de comandos `set-admin-password` define la contraseña y sirve también si el acceso se pierde (HT-18, D-105). Ver «Recuperación del acceso» en la sección 9.
 
 **Construido en HT-04.1** (`apps/api/src/auth/`, `AuthModule`):
 - `PasswordService`: `hash()` y `verify()` con `@node-rs/argon2` (argon2id, 19 MiB, 2 pasadas, 1 hilo; binarios ya compilados, también para Alpine). Un hash dañado o ajeno da `false`, no un error.
@@ -158,6 +159,7 @@ Decidido (D-16, D-17, D-88):
 - `AuthGuard` valida y renueva la sesión con `SessionService.validate()` y deja el usuario en `request.user`; sin sesión válida (cookie ausente, token mal formado o desconocido, sesión vencida, usuario desactivado) responde 401. `RolesGuard` responde 403 `forbidden` si el rol no está en `@Roles`, sin decir qué rol hacía falta; sin `@Roles` basta con estar autenticado.
 - Contraseña inicial o temporal (`debe_cambiar_contrasena`): toda ruta responde 403 con el código `password_change_required` («Debes cambiar tu contraseña antes de continuar.») salvo las marcadas `@AllowPasswordChange()`, hoy `GET /api/auth/me`, `GET /api/cuenta` y `PUT /api/cuenta/contrasena` (HU-04). La web decide por el código, no por el texto.
 - En un controlador: `@CurrentUser() user` entrega el usuario y `contextOf(user, extra?)` arma el contexto de `TransactionService.run()`: el rol de base de datos sale de `rolBaseDe(user.rol)` y quien firma es `user.usuarioId`, nunca algo que mande el cliente.
+- **Usuarios (HU-03, D-72, D-106), `apps/api/src/usuarios/`:** solo `@Roles('administrador')` y la base lo repite (D-97). `GET /api/usuarios?buscar&rol&estado` (la búsqueda usa `normalizar_texto()`, D-91, con `position()` y no `LIKE`, así `%` y `_` no son comodines), `GET /:id`, `POST` (contraseña inicial con `debe_cambiar_contrasena`), `PATCH /:id` (nombre y rol; el usuario no, D-82), `PUT /:id/contrasena` (la temporal: también quita el bloqueo, cierra las sesiones de esa persona y la obliga a cambiarla) y `PUT /:id/estado`. Nunca se devuelve ni se lee el hash (solo `rol_login`, y solo para comparar la contraseña de un administrador). Reglas de D-106: nadie desactiva su cuenta, cambia su rol ni restablece su propia contraseña (para eso está Mi cuenta, que pide la actual); desactivar o quitar el rol a otro administrador exige la contraseña de ese administrador, y un intento fallido cuenta contra **quien adivina** (mismo bloqueo de 5 intentos en 15 minutos), no contra la cuenta adivinada; quien tiene solicitudes vigentes asignadas no se desactiva ni pasa a programador, y la respuesta es 409 `dependientes_vigentes` con la lista (`ItemsException`, folio y proyecto, y estado) para el diálogo bloqueante; la base repite la regla de desactivar con `tg_desactivar_usuario`. Las escrituras usan `create` y `updateMany` con `select` de las columnas permitidas; el listado usa SQL con parámetros. Al desactivar se cierran las sesiones (`SessionService.destroyAll`).
 - **Mi cuenta (HU-04, D-104), `apps/api/src/cuenta/`:** `GET /api/cuenta` (nombre completo, usuario y rol; se lee con `rol_login` porque el rol del programador no puede leer sus columnas `usuario` y `rol`), `PUT /api/cuenta/contrasena` `{ actual, nueva }` (204) y `PUT /api/cuenta/usuario` `{ usuario }`. Ninguna ruta recibe un id: siempre es la persona de la sesión. La contraseña actual se verifica con `rol_login` (único que lee `contrasena_hash`) y el cambio se escribe con el rol de la persona, que solo puede actualizar su fila; una actual equivocada se cuenta como intento fallido (`AuthService.recordFailure`) y con la cuenta bloqueada no se prueba nada; al cambiar se cierran las otras sesiones (`SessionService.destroyOthers`). Los errores por campo salen como `FieldsException` (`fields` del error único). Las reglas de contraseña y de nombre de usuario están en `packages/shared/src/cuenta.ts`.
 - `GET /api/auth/me` devuelve `{ id, nombreCompleto, rol, debeCambiarContrasena }`; la web lo usará al cargar (HU-01). `SessionUser` ahora incluye `nombreCompleto`.
 - Pruebas (`auth-guards.spec.ts`): aplicación Nest real con el `AuthModule` de la aplicación y rutas de prueba, por HTTP y con la base real. La aplicación y los usuarios de prueba están en `test/utils/auth-app.ts`.
@@ -165,8 +167,81 @@ Decidido (D-16, D-17, D-88):
 **Pruebas de acceso (HT-04.4):**
 - `auth-flow.spec.ts`: el recorrido completo por HTTP real: login, cabecera `Set-Cookie` exacta (`__Host-sid`, `Path=/`, `HttpOnly`, `Secure`, `SameSite=Lax`, sin `Domain` ni `Max-Age`), `/me`, logout; el mismo cuerpo, byte por byte, para usuario inexistente, contraseña mala, usuario desactivado y cuenta bloqueada; el bloqueo de 5 fallos y 15 minutos y la expiración a 60 minutos de inactividad con el reloj adelantado (`vi.useFakeTimers({ toFake: ['Date'] })`: solo `Date`, para que sockets y temporizadores sigan reales); el rechazo por rol después de un login real y la contraseña pendiente.
 - `auth-routes.spec.ts`: lee todos los `*.controller.ts` y exige que las únicas rutas sin sesión sean `GET /health`, `POST /auth/login` y `POST /auth/logout`. Una ruta pública nueva hace fallar la prueba hasta que se agregue a la lista a propósito.
-- Ya existían: `auth-login.spec.ts` y `auth-login-concurrente.spec.ts` (reglas del login y fallos simultáneos), `session.spec.ts` (sesiones) y `role-access.spec.ts` (rechazos por rol en la base).- **Pendiente:** límite de intentos por IP y CSRF (HT-24); política de acceso a solicitudes (HT-21).
+- Ya existían: `auth-login.spec.ts` y `auth-login-concurrente.spec.ts` (reglas del login y fallos simultáneos), `session.spec.ts` (sesiones) y `role-access.spec.ts` (rechazos por rol en la base).
 - No se guardan credenciales de los servicios inventariados.
+
+## 6.1 Seguridad web (HT-24, D-107)
+
+Quién hace qué, de la puerta hacia adentro:
+
+| Capa | Qué hace | Dónde |
+|---|---|---|
+| Proxy (nginx) | HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP, y oculta `X-Powered-By`. Con `always`, también en los errores. | `proxy/templates/inventory.conf.template` (en el bloque `server`: un `add_header` dentro de un `location` borraría los del servidor) |
+| Web (SvelteKit) | CSP con *nonce* (`kit.csp`, modo `auto`) y `Cache-Control: no-store` en lo que dibuja. | `apps/web/vite.config.ts`, `src/lib/csp.ts`, `src/hooks.server.ts` |
+| API, `configureApp` | Prefijo `/api`, `trust proxy` = 1, sin `X-Powered-By`, límite de 64 kb al JSON. | `src/app.setup.ts` |
+| API, guards globales (en este orden, tras el de sesión) | `OriginGuard` (CSRF por `Origin`/`Referer`) y `JsonBodyGuard` (solo `application/json`). | `src/security/` |
+| API, login | `LoginThrottle`: 20 fallos en 15 minutos por IP, 429 con el mensaje genérico. | `src/security/login-throttle.ts`, `AuthController` |
+| API, errores | `Cache-Control: no-store`; mensajes en español para 400, 413, 415, 429; `InputException` para los 400 propios. | `src/security/no-store.middleware.ts`, `src/errors/` |
+
+`PUBLIC_ORIGIN` (en el `.env`) es obligatoria en la API: la lee como origen exacto (esquema, host y puerto), sin ruta. Si la dirección del sitio cambia, cambia ahí. Quien agregue una ruta que escriba solo tiene que hacer su `parseXxxDto`: la prueba `security.spec.ts` la recorre sola con cuerpos basura. Un `+server.ts` de la web no pasa por el chequeo del layout ni por estas guards: debe validar contra la API.
+
+Pruebas: `security.spec.ts` (CSRF, límite por IP, cuerpo, 4xx nunca 5xx, `no-store`), `login-throttle.spec.ts` (la ventana), `proxy-headers.spec.ts` (la plantilla del proxy), `code-safety.spec.ts` (lo que el código no debe hacer), `csp.spec.ts` y `hooks.server.spec.ts` en la web.
+
+## 6.2 Política de acceso a solicitudes (HT-21, D-108)
+
+La regla «quién puede hacer qué con una solicitud» está escrita una sola vez:
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `decidirAccesoSolicitud(actor, acción, hechos)` y `decidirCrearSolicitud(actor)` | Función pura: con el rol, el id y tres datos de la solicitud (quién la creó, quién la atiende, su estado) responde permitido o rechazado, con el mensaje en español y si la persona puede saber que existe. La usan la API y, para los botones, la web. | `packages/shared/src/solicitud-acceso.ts` |
+| `SolicitudAccessService.authorize(tx, usuario, acción, id)` | Lee con el rol de la petición solo esos tres datos (nunca las Notas), decide y devuelve los hechos. 404 si no existe o si es de otro programador; 403 con el motivo en cualquier otro rechazo. Va **dentro de la transacción de la ruta**. | `apps/api/src/solicitudes/solicitud-access.service.ts` |
+| `scope(usuario)` | El `where` y el `select` de un listado «mío»: el programador, las que creó; el DBA, las que tiene asignadas; el administrador, todas. Las Notas solo van en el `select` del DBA y del administrador. | ídem |
+| `selectFor(usuario, hechos)` | Las columnas de una solicitud abierta por identificador: con Notas solo para el encargado y el administrador. | ídem |
+| `authorizeCreate(usuario)` | 403 salvo el programador. | ídem |
+
+Cómo se usa en una ruta nueva de solicitudes: `@Roles(...)` para el rol, y dentro de `transaction.run(contextOf(user), async (tx) => { await access.authorize(tx, user, 'editar', id); ... })`. Un listado parte de `access.scope(user)`. La prueba `solicitud-access.spec.ts` falla si un controlador de `/solicitudes` no usa el servicio.
+
+La base repite la regla con roles, privilegios por columna, RLS y triggers (D-97). `solicitud-access.spec.ts` compara las dos con la operación real y el rol real para cada rol, acción y estado: lo que la política permite lo permite la base, y lo que rechaza lo rechaza. Hay una sola diferencia declarada a propósito (las Notas de un DBA que no es el encargado) y la lista de huecos conocidos de la base está vacía: el que encontró esta prueba (el programador cambiaba el estado de su solicitud) se cerró en HT-21b (D-109).
+
+## 6.3 Sugerencias y aviso de «ya existe» (HT-07, D-110)
+
+Dos rutas de solo lectura que alimentan los datalists (el componente de la pantalla es HU-06):
+
+| Ruta | Qué responde |
+|---|---|
+| `GET /api/sugerencias?entidad=&q=&limite=&dependencia_id=` | Los valores que **contienen** lo escrito, sin importar mayúsculas, acentos, espacios ni guiones, primero los que empiezan con ello. Catálogos inactivos y registros eliminados no se sugieren. |
+| `GET /api/sugerencias/parecido?entidad=&q=&dependencia_id=` | `{ exacto, similares }`: el registro igual una vez normalizado y hasta 3 que contienen lo escrito o están contenidos en ello (mínimo 4 caracteres). Cuentan los inactivos, porque el índice único también los cuenta. |
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `ENTIDADES_SUGERENCIA`, `entidadDisponiblePara(rol, entidad)` | Las 20 entidades y cuáles puede pedir cada rol; la web la usará para saber qué campos llevan sugerencias. | `packages/shared/src/sugerencias.ts` |
+| `FUENTES` | Registro constante de tabla, columna y normalizador (`normalizar_texto` o `normalizar_nombre`) de cada entidad. Una prueba lo compara con la base real y con el índice único de cada tabla. | `apps/api/src/sugerencias/fuentes.ts` |
+| `consultaSugerencias`, `consultaParecido` | Las consultas, con `strpos` (sin comodines: `%` y `_` son texto). Los nombres salen solo de `FUENTES`; es uno de los dos únicos lugares con `Prisma.raw`. | ídem |
+| `SugerenciasService.sugerir` y `parecido` | Corren con el rol de la petición (D-97). `lenguaje_framework` y `motor` usan `sugerencias_texto()`. | `sugerencias.service.ts` |
+| `parseSugerenciasQuery` | Valida la entrada: entidad conocida, texto de hasta 100 caracteres sin control, límite entero (se acota a 20), dependencia obligatoria para área. | `sugerencias.dto.ts` |
+
+El programador solo puede pedir proyecto, dependencia, área, `lenguaje_framework` y `motor`; lo demás es 403 en español, y la base se lo negaría de todos modos. De `proyecto` solo lee `id` y `nombre`, y no puede filtrar por `eliminado_en`: por eso `proyecto` tiene RLS (`db/03_roles.sql`), que le oculta los eliminados. La consulta no filtra eliminados cuando el rol es programador.
+
+## 6.4 Catálogos (HT-11, D-111)
+
+Una sola API para los 13 catálogos; solo DBA y administrador (el programador recibe 403 y la base tampoco le da escritura):
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/catalogos` | Los 13 catálogos por grupo (Servicios y aplicaciones, Servidores, Red, Organización) con su total: el selector lateral de HU-05. |
+| `GET /api/catalogos/:catalogo?buscar=&estado=&dependencia_id=` | Los valores con `activo`, `enUso` y `eliminable`; el área con su dependencia y la dependencia con su número de áreas. Búsqueda sin mayúsculas, acentos ni espacios. |
+| `POST /api/catalogos/:catalogo` | Agrega un valor (el área, con `dependenciaId`). Nombre repetido: 409 `nombre_duplicado`. |
+| `PATCH /api/catalogos/:catalogo/:id` | Renombra. Un área no cambia de dependencia. |
+| `PUT /api/catalogos/:catalogo/:id/estado` | Activa o desactiva (desactivar una dependencia desactiva sus áreas por trigger). |
+| `DELETE /api/catalogos/:catalogo/:id` | Elimina de verdad solo si En uso = 0; si no, 409 `en_uso`. |
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `CATALOGOS`, `CATALOGO_GRUPOS`, `validarNombreCatalogo`, `CatalogoValor` | La lista, los grupos del selector, la regla del nombre y la forma de una fila; la pantalla usará los mismos. | `packages/shared/src/catalogos.ts` |
+| `DEFINICIONES` | Para cada catálogo, las columnas de otras tablas que lo usan. `catalogos-registry.spec.ts` la compara con las llaves foráneas reales. | `apps/api/src/catalogos/catalogos.registry.ts` |
+| `consultaValores`, `consultaTotales` | Las consultas con «En uso» como suma de subconsultas. Los identificadores pasan por `identifier()` de `fuentes.ts`: sigue habiendo solo dos archivos con `Prisma.raw`. | ídem |
+| `CatalogosService` | Cada operación en una transacción con el rol y el usuario de la petición; la base registra crear, editar y eliminar en `historial_cambios`. | `catalogos.service.ts` |
+| `parseCatalogo`, `parseId`, `parseValoresFilter`, `parseCreateValorDto`, `parseRenameValorDto`, `parseSetEstadoDto` | Validan la entrada con el mensaje de cada campo; una lista o un id que no existen son 404. | `catalogos.dto.ts` |
 
 ## 7. Permisos: doble validación (D-97)
 
@@ -197,6 +272,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 
 ## 9. Operación
 
+- **Recuperación del acceso (HT-18, D-105):** `apps/api/scripts/set-admin-password.ts` (lógica en `scripts/lib/admin-password.ts`; `pnpm db:admin-password` en desarrollo, `docker compose exec api node scripts/set-admin-password.ts` en los contenedores). No es una ruta ni un endpoint: necesita una terminal en el servidor. Se conecta con `DATABASE_URL` (`app_api`, sin privilegios propios), asume `rol_administrador` para el cambio y `rol_login` para cerrar las sesiones, y firma como el administrador recuperado (el trigger de auditoría exige firmante; el historial no guarda el hash y lleva la nota «Recuperación de acceso desde la línea de comandos»). Por defecto recupera al administrador con id 1 (el id no cambia, el nombre sí); `--usuario` elige otro, y solo acepta administradores. Deja la cuenta activa, sin bloqueo ni intentos, con `debe_cambiar_contrasena = true` y sin sesiones. La contraseña se pide oculta y dos veces, o se lee de la primera línea de la entrada estándar; nunca es un argumento. Usa las reglas de `packages/shared` y los parámetros de argon2 de `auth.constants.ts`.
 - **Alta disponibilidad: sin diseñar por ahora.** El usuario no está seguro de si hace falta; se revisa conforme avance el proyecto (**P-85**). Mientras tanto, el diseño es de un solo servidor con una instancia de cada servicio. Quedan por decidir el tiempo de caída tolerable, el horario de servicio y si habrá un segundo servidor.
 - **Respaldo y restauración:** pendiente, con su restauración de prueba (HT-09.2). Antes del primer despliegue debe existir.
 - **Cambios al esquema en producción:** ejecutor de migraciones pendiente (HT-28, D-100).
@@ -226,8 +302,13 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HT-03 | Hecha | Armazón (`AppShell`, `Header`, `Sidebar`) y componentes de formulario hechos a mano con Tailwind 4, según las pantallas 0.2 del diseño; `menuFor(rol)` en `packages/shared`; la web usa `@inventario/shared` (el Dockerfile lo copia y compila); pruebas de componentes con jsdom |
 | HT-25 | Hecha | Error único de la API (`packages/shared/src/api-error.ts`, `src/errors/`), cliente HTTP de la web, avisos (`toast`), diálogos de confirmación y bloqueante (`dialogs`, con `bits-ui`) y `Alert`; probado con los errores reales de PostgreSQL (`api-error.spec.ts`) |
 | HT-09.1 | Hecha | Logs estructurados (`apps/api/src/logging/`): `ConsoleLogger` de Nest en modo JSON (`LOG_FORMAT`: `json` en producción, `text` en desarrollo), una línea por petición con `requestId` (también en el encabezado `X-Request-Id`) y el error inesperado con el mismo `errorId` que ve la persona (`logging.spec.ts`). El filtro global ya existía desde HT-25 |
+| HT-18 | Hecha | `set-admin-password` (`apps/api/scripts/`): define la contraseña del primer administrador o de otro administrador desde la línea de comandos, sin ruta web; `admin-password.spec.ts` (12 pruebas con `app_api` real) |
+| HU-03 | Hecha | Gestionar usuarios: `/api/usuarios` (`apps/api/src/usuarios/`), `/administracion/usuarios` (listado, `nuevo`, `[id]`), `PasswordDialog` y `dialogs.askPassword`, reglas compartidas (`packages/shared/src/usuarios.ts`); `usuarios.spec.ts` (36 pruebas con HTTP real y los tres roles) y pruebas de la web |
 | HU-04 | Hecha | Mi cuenta: `GET /api/cuenta`, `PUT /api/cuenta/contrasena` y `/usuario` (`apps/api/src/cuenta/`), reglas compartidas (`packages/shared/src/cuenta.ts`), pantalla `/mi-cuenta` con sus formularios, redirección por contraseña temporal y cierre de las otras sesiones; `cuenta.spec.ts` (26 pruebas con los tres roles de la base), `cuenta-forms.spec.ts`, `cuenta.spec.ts` de `shared` |
 | HU-02 | Hecha | Control de acceso por ruta (`packages/shared/src/rutas.ts`, `rutaPermitida`), 403 desde el layout `(app)` y ruta comodín `[...rest]`, pantallas «Acceso denegado» y «Registro no encontrado» en `+error.svelte` (`PantallaError`); pruebas `rutas.spec.ts`, `access.spec.ts`, `pantalla-error.spec.ts` |
+| HT-11 | Hecha | API de catálogos genéricos (`apps/api/src/catalogos/`): listar con «En uso», agregar, renombrar, desactivar, activar y eliminar solo sin uso (D-111); `catalogos.spec.ts`, `catalogos-api.spec.ts` y `catalogos-registry.spec.ts` |
+| HU-06 | Hecha | Campo con sugerencias (`components/ui/Datalist.svelte`) y aviso ámbar (`AvisoParecido.svelte`) sobre `/api/sugerencias`; llamadas en `lib/sugerencias.ts`, textos del aviso en `avisosParecido` (`packages/shared`); `datalist.spec.ts` (D-112) |
+| HU-05 | Hecha | Pantalla de Catálogos: `/administracion/catalogos` (`?lista=`), `lib/catalogos.ts` y `lib/catalogos-acciones.ts`, cuadro de texto `dialogs.askText` (`TextDialog.svelte`) y menú «Catálogos» disponible para DBA y administrador; `page.spec.ts`, `catalogos.spec.ts`, `catalogos-acciones.spec.ts` (D-113). Las áreas se agregan en HU-48 |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

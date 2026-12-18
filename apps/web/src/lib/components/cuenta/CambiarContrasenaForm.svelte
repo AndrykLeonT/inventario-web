@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { requisitosContrasena, validarContrasena } from '@inventario/shared';
+  import { validarContrasena } from '@inventario/shared';
   import { ApiError } from '#lib/api/client.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
   import FormField from '../ui/FormField.svelte';
-  import Icon from '../ui/Icon.svelte';
   import PasswordInput from '../ui/PasswordInput.svelte';
+  import RequisitosContrasena from '../ui/RequisitosContrasena.svelte';
 
   // "Cambiar contraseña" (design 0.4, HU-04): the current one, the new one twice, and the requirements marked
   // while typing. It only collects and shows; calling the API is the business of whoever uses it.
@@ -21,8 +21,6 @@
   let repetir = $state('');
   let enviando = $state(false);
   let errores = $state<{ actual?: string; nueva?: string; repetir?: string; general?: string }>({});
-
-  const requisitos = $derived(requisitosContrasena(nueva));
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -99,28 +97,7 @@
     </FormField>
   </div>
 
-  <div class="mt-5 rounded-md border border-line bg-page p-4">
-    <p class="m-0 mb-2 text-xs font-semibold text-ink">Requisitos mínimos</p>
-    <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
-      {#each requisitos as requisito (requisito.id)}
-        <li
-          class="flex items-center gap-2 text-[13px] {requisito.cumple ? 'text-success' : 'text-muted'}"
-          data-cumple={requisito.cumple}
-        >
-          <span
-            aria-hidden="true"
-            class="flex size-4 shrink-0 items-center justify-center rounded-full border {requisito.cumple
-              ? 'border-success bg-success text-white'
-              : 'border-line bg-white'}"
-          >
-            {#if requisito.cumple}<Icon name="check" size={10} strokeWidth={3} />{/if}
-          </span>
-          {requisito.etiqueta}
-          <span class="sr-only">{requisito.cumple ? '(cumplido)' : '(pendiente)'}</span>
-        </li>
-      {/each}
-    </ul>
-  </div>
+  <div class="mt-5"><RequisitosContrasena contrasena={nueva} /></div>
 
   <div class="mt-6">
     <Button type="submit" size="lg" disabled={enviando}>Guardar contraseña</Button>

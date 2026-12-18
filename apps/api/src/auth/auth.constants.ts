@@ -25,3 +25,7 @@ export const ARGON2_OPTIONS = {
 /** Failed passwords in a row that lock the account, and for how long (RNF-SEG-04, D-88). */
 export const LOGIN_MAX_ATTEMPTS = 5;
 export const LOGIN_LOCK_MINUTES = 15;
+
+/** Failed passwords from one address that block its sign ins, and the window they are counted in (HT-24, D-107). */
+export const LOGIN_IP_MAX_FAILURES = 20;
+export const LOGIN_IP_WINDOW_MS = 15 * 60_000;

@@ -260,6 +260,7 @@ describe('domain errors', () => {
     valor_unico_vigente: 409,
     nombre_duplicado: 409,
     version_desactualizada: 409,
+    en_uso: 409,
     motivo_requerido: 422,
     extension_faltante: 422,
     tipo_extension_invalido: 422,

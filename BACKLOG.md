@@ -92,12 +92,13 @@
 | [x] | HT-04.2 | Inicio y cierre de sesión en la API (con `rol_login`), bloqueo de 15 minutos tras 5 intentos, mensaje genérico. | M | M | HT-04.1 |
 | [x] | HT-04.3 | Guard de autenticación y de rol (decoradores), usuario y rol en el contexto de la petición (alimentan el helper de HT-05.3) y obligación de cambiar la contraseña inicial o temporal. | M | M | HT-04.2 |
 | [x] | HT-04.4 | Pruebas: bloqueo, expiración, rechazo por rol. | S | M | HT-04.3, HT-22 |
-| [ ] | HT-18 | Primer administrador: la semilla `db/04_semilla.sql` lo crea sin contraseña válida; script de recuperación que define la contraseña y permite recuperar el acceso. | S | M | HT-04.2 |
-| [ ] | HT-21 | Política de acceso a solicitudes en un solo lugar (guard y servicio) con pruebas de rechazo. La base repite las reglas con RLS (HT-27); aquí se prueba que NestJS responde con el mensaje adecuado antes de llegar a la base. | M | M | HT-04.3 |
-| [ ] | HT-24 | Seguridad web: CSRF, cabeceras de seguridad, validación de toda entrada (DTO con lista blanca), consultas parametrizadas, escape de salida y límite de intentos de login. | M | M | HT-04.3 |
+| [x] | HT-18 | Primer administrador: la semilla `db/04_semilla.sql` lo crea sin contraseña válida; script de recuperación que define la contraseña y permite recuperar el acceso. | S | M | HT-04.2 |
+| [x] | HT-21 | Política de acceso a solicitudes en un solo lugar (guard y servicio) con pruebas de rechazo. La base repite las reglas con RLS (HT-27); aquí se prueba que NestJS responde con el mensaje adecuado antes de llegar a la base. | M | M | HT-04.3 |
+| [x] | HT-21b | Quién puede pedir cada cambio de estado también en la base (D-109): el programador solo cancela y el DBA no devuelve a Asignado; prueba T16 en `db/05` y comparación con la política de HT-21. Surgió de la prueba de HT-21. | S | M | HT-21 |
+| [x] | HT-24 | Seguridad web: CSRF, cabeceras de seguridad, validación de toda entrada (DTO con lista blanca), consultas parametrizadas, escape de salida y límite de intentos de login. | M | M | HT-04.3 |
 | [x] | HU-01 | Iniciar y cerrar sesión. | M | M | HT-04.3, HT-03 |
 | [x] | HU-02 | Navegación restringida por rol y pantalla "Acceso denegado". | S | M | HU-01 |
-| [ ] | HU-03 | Gestionar usuarios. | M | M | HU-01, HT-25 |
+| [x] | HU-03 | Gestionar usuarios. | M | M | HU-01, HT-25 |
 | [x] | HU-04 | Mi cuenta (contraseña y nombre de usuario). | S | M | HU-01 |
 
 *(HT-04 es una sola tarea L entregada en cuatro partes; el hito tiene 11 tareas.)*
@@ -111,11 +112,12 @@
 
 | Estado | ID | Tarea | Tam. | Prior. | Depende de |
 |:-:|---|---|:-:|:-:|---|
-| [ ] | HT-07 | Endpoint de sugerencias por letra y aviso de duplicados al terminar de escribir, usando las funciones `normalizar_texto()` y `normalizar_nombre()` de la base (sin columna `nombre_normalizado`, D-91) y `sugerencias_texto()` para el programador. | M | M | H2 |
-| [ ] | HT-11 | Catálogos genéricos: estado, conteo de uso, renombrar, desactivar, eliminar solo si no está en uso; áreas ligadas a su dependencia (la cascada al desactivar ya la hace un trigger). | M | M | HT-16.1, HT-05.4 |
-| [ ] | HU-05 | Mantener catálogos (selector lateral agrupado). | M | M | HT-11 |
+| [x] | HT-07 | Endpoint de sugerencias por letra y aviso de duplicados al terminar de escribir, usando las funciones `normalizar_texto()` y `normalizar_nombre()` de la base (sin columna `nombre_normalizado`, D-91) y `sugerencias_texto()` para el programador. | M | M | H2 |
+| [x] | HT-07b | RLS en `proyecto` (D-110): el programador ve los nombres de los proyectos vigentes, no los eliminados (no puede filtrar por `eliminado_en`); prueba T17 en `db/05`. Surgió de la prueba de HT-07. | S | M | HT-07 |
+| [x] | HT-11 | Catálogos genéricos: estado, conteo de uso, renombrar, desactivar, eliminar solo si no está en uso; áreas ligadas a su dependencia (la cascada al desactivar ya la hace un trigger). | M | M | HT-16.1, HT-05.4 |
+| [x] | HU-05 | Mantener catálogos (selector lateral agrupado). | M | M | HT-11 |
 | [ ] | HU-48 | Dependencias y áreas. | S | M | HU-05 |
-| [ ] | HU-06 | Datalist con sugerencias (componente reutilizable). | M | M | HT-07 |
+| [x] | HU-06 | Datalist con sugerencias (componente reutilizable). | M | M | HT-07 |
 
 **Terminado cuando:** el departamento agrega, renombra y desactiva valores y elimina los que no están en uso; el programador nunca puede crear uno; el componente de datalist está listo para reutilizarse. El programador con "Ver el existente" solo lo selecciona (D-90).
 

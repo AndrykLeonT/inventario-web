@@ -396,5 +396,128 @@ SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_administrador;
     UPDATE solicitud SET asignado_a_id = %s, estado = 'asignado' WHERE num_oficio = 'T14-1'$$, pg_temp.id('prog')),
     'usuario activo del departamento');
 
+-- ============================================================================
+-- T16. Quién puede pedir cada cambio de estado, con los roles reales (D-109)
+-- ============================================================================
+-- Las transiciones válidas las decide el trigger desde T9; aquí se comprueba quién las puede pedir: el programador solo
+-- cancela, y el DBA no devuelve una solicitud a Asignado (reasignar es del administrador). El trigger mira el rol con el
+-- que corre la petición, así que se prueba con SET LOCAL ROLE, no como dueño de la base.
+DO $$
+DECLARE p integer; d integer; d2 integer; s integer;
+BEGIN
+    INSERT INTO usuario (nombre_completo, usuario, contrasena_hash, rol)
+    VALUES ('T16 Programador', 't16_prog', 'hash-de-prueba', 'programador') RETURNING id INTO p;
+    INSERT INTO usuario (nombre_completo, usuario, contrasena_hash, rol)
+    VALUES ('T16 DBA', 't16_dba', 'hash-de-prueba', 'trabajador') RETURNING id INTO d;
+    INSERT INTO usuario (nombre_completo, usuario, contrasena_hash, rol)
+    VALUES ('T16 DBA 2', 't16_dba2', 'hash-de-prueba', 'trabajador') RETURNING id INTO d2;
+    INSERT INTO ids VALUES ('t16_prog', p), ('t16_dba', d), ('t16_dba2', d2);
+
+    SET LOCAL ROLE rol_programador;
+    PERFORM set_config('app.usuario_id', p::text, true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_texto, responsable)
+    VALUES ('T16-1', 'T16 proyecto', 'T16 dependencia', 'T16 responsable') RETURNING id INTO s;
+    INSERT INTO elemento_solicitado (solicitud_id, tipo, nombre) VALUES (s, 'aplicacion', 'T16 aplicación');
+    RESET ROLE;
+    INSERT INTO ids VALUES ('t16_sol', s);
+
+    -- El administrador la asigna y el DBA la inicia: lo permitido sigue funcionando con los roles reales.
+    SET LOCAL ROLE rol_administrador;
+    PERFORM set_config('app.usuario_id', '1', true);
+    UPDATE solicitud SET estado = 'asignado', asignado_a_id = d WHERE id = s;
+    RESET ROLE;
+    SET LOCAL ROLE rol_dba;
+    PERFORM set_config('app.usuario_id', d::text, true);
+    UPDATE solicitud SET estado = 'en_curso' WHERE id = s;
+    RESET ROLE;
+    PERFORM pg_temp.afirmar((SELECT estado FROM solicitud WHERE id = s) = 'en_curso', 'T16: el DBA encargado inicia la solicitud');
+END $$;
+
+-- El programador no pasa su solicitud a ningún estado que no sea Cancelado, aunque la transición sea válida.
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador;
+    SELECT set_config('app.usuario_id', '%s', true);
+    UPDATE solicitud SET estado = 'pendiente' WHERE id = %s$$, pg_temp.id('t16_prog'), pg_temp.id('t16_sol')),
+    'solo puede cancelar');
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador;
+    SELECT set_config('app.usuario_id', '%s', true);
+    UPDATE solicitud SET estado = 'finalizado' WHERE id = %s$$, pg_temp.id('t16_prog'), pg_temp.id('t16_sol')),
+    'solo puede cancelar');
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador;
+    SELECT set_config('app.usuario_id', '%s', true);
+    UPDATE solicitud SET estado = 'asignado' WHERE id = %s$$, pg_temp.id('t16_prog'), pg_temp.id('t16_sol')),
+    'solo puede cancelar');
+-- El DBA no devuelve a Asignado la solicitud que atiende: eso es reasignar y es del administrador.
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_dba;
+    SELECT set_config('app.usuario_id', '%s', true);
+    UPDATE solicitud SET estado = 'asignado' WHERE id = %s$$, pg_temp.id('t16_dba'), pg_temp.id('t16_sol')),
+    'asigna o reasigna');
+SELECT pg_temp.afirmar((SELECT estado FROM solicitud WHERE id = pg_temp.id('t16_sol')) = 'en_curso'
+    AND (SELECT version FROM solicitud WHERE id = pg_temp.id('t16_sol')) = 3, 'T16: lo rechazado no cambió nada');
+
+DO $$
+DECLARE s integer := pg_temp.id('t16_sol'); d integer := pg_temp.id('t16_dba'); d2 integer := pg_temp.id('t16_dba2');
+    p integer := pg_temp.id('t16_prog');   -- se leen antes de asumir un rol: la tabla temporal es del dueño
+BEGIN
+    -- El DBA sigue pudiendo pausar y retomar lo suyo.
+    SET LOCAL ROLE rol_dba;
+    PERFORM set_config('app.usuario_id', d::text, true);
+    UPDATE solicitud SET estado = 'pendiente' WHERE id = s;
+    UPDATE solicitud SET estado = 'en_curso' WHERE id = s;
+    RESET ROLE;
+    -- El administrador sí reasigna.
+    SET LOCAL ROLE rol_administrador;
+    PERFORM set_config('app.usuario_id', '1', true);
+    UPDATE solicitud SET estado = 'asignado', asignado_a_id = d2 WHERE id = s;
+    RESET ROLE;
+    PERFORM pg_temp.afirmar((SELECT estado = 'asignado' AND asignado_a_id = d2 FROM solicitud WHERE id = s),
+        'T16: el administrador reasigna con su rol real');
+    -- El programador cancela la suya.
+    SET LOCAL ROLE rol_programador;
+    PERFORM set_config('app.usuario_id', p::text, true);
+    UPDATE solicitud SET estado = 'cancelado' WHERE id = s;
+    RESET ROLE;
+    PERFORM pg_temp.afirmar((SELECT estado = 'cancelado' AND cerrada_en IS NOT NULL FROM solicitud WHERE id = s),
+        'T16: el programador cancela su solicitud');
+END $$;
+
+-- ============================================================================
+-- T17. El programador ve los nombres de los proyectos vigentes, no los eliminados (D-90, HT-07b)
+-- ============================================================================
+-- Solo puede leer id y nombre, así que no puede filtrar por eliminado_en: lo recorta la política por fila.
+DO $$
+DECLARE dep integer; vivo integer; borrado integer; n integer; vistos integer;
+BEGIN
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO dependencia (nombre) VALUES ('T17 dependencia') RETURNING id INTO dep;
+    INSERT INTO proyecto (nombre, dependencia_id) VALUES ('T17 vigente', dep) RETURNING id INTO vivo;
+    INSERT INTO proyecto (nombre, dependencia_id) VALUES ('T17 eliminado', dep) RETURNING id INTO borrado;
+    UPDATE proyecto SET eliminado_en = now(), eliminado_por_id = 1 WHERE id = borrado;
+    INSERT INTO ids VALUES ('t17_vivo', vivo), ('t17_borrado', borrado);
+END $$;
+
+DO $$
+DECLARE vivo integer := pg_temp.id('t17_vivo'); borrado integer := pg_temp.id('t17_borrado'); n integer;
+BEGIN
+    SET LOCAL ROLE rol_programador;
+    SELECT count(*) INTO n FROM proyecto WHERE id = vivo;
+    PERFORM pg_temp.afirmar(n = 1, 'T17: el programador ve el proyecto vigente');
+    SELECT count(*) INTO n FROM proyecto WHERE id = borrado;
+    PERFORM pg_temp.afirmar(n = 0, 'T17: el programador no ve el proyecto eliminado');
+    RESET ROLE;
+    -- El DBA y el administrador ven los dos (restaurar necesita ver el eliminado).
+    SET LOCAL ROLE rol_dba;
+    SELECT count(*) INTO n FROM proyecto WHERE id IN (vivo, borrado);
+    PERFORM pg_temp.afirmar(n = 2, 'T17: el DBA ve el vigente y el eliminado');
+    RESET ROLE;
+    SET LOCAL ROLE rol_administrador;
+    SELECT count(*) INTO n FROM proyecto WHERE id IN (vivo, borrado);
+    PERFORM pg_temp.afirmar(n = 2, 'T17: el administrador ve el vigente y el eliminado');
+    RESET ROLE;
+END $$;
+-- Sigue sin poder leer nada más del proyecto, ni escribir.
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT descripcion FROM proyecto$$, 'permission denied');
+SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT id FROM proyecto WHERE eliminado_en IS NULL$$, 'permission denied');
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; UPDATE proyecto SET nombre = 'x' WHERE id = %s$$, pg_temp.id('t17_vivo')), 'permission denied');
+
 ROLLBACK;
 \echo 'TODAS LAS PRUEBAS PASARON'

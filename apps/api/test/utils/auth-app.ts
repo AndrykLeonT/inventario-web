@@ -3,16 +3,33 @@
 // a route can be marked. It runs on the test database through the same TransactionService the application
 // uses. The users are committed (utils/committed.ts) because each request uses its own connection; the
 // spec that makes them calls `removeCommitted` at the end.
-import { Controller, Get, Global, Module, type INestApplication } from '@nestjs/common';
-import { APP_FILTER, NestFactory } from '@nestjs/core';
+import {
+  Controller,
+  Get,
+  Global,
+  Module,
+  RequestMethod,
+  type INestApplication,
+  type MiddlewareConsumer,
+  type NestModule,
+} from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Rol } from '@inventario/shared';
 import { AuthModule } from '../../src/auth/auth.module.js';
 import { CuentaModule } from '../../src/cuenta/cuenta.module.js';
+import { SugerenciasModule } from '../../src/sugerencias/sugerencias.module.js';
+import { CatalogosModule } from '../../src/catalogos/catalogos.module.js';
+import { UsuariosModule } from '../../src/usuarios/usuarios.module.js';
 import { PasswordService } from '../../src/auth/password.service.js';
 import { contextOf, CurrentUser } from '../../src/auth/current-user.js';
 import { AllowPasswordChange, Public, Roles } from '../../src/auth/decorators.js';
 import type { SessionUser } from '../../src/auth/session.service.js';
+import { configureApp } from '../../src/app.setup.js';
 import { ApiExceptionFilter } from '../../src/errors/api-exception.filter.js';
+import { NoStoreMiddleware } from '../../src/security/no-store.middleware.js';
+import { JsonBodyGuard } from '../../src/security/json-body.guard.js';
+import { ALLOWED_ORIGIN, OriginGuard } from '../../src/security/origin.guard.js';
 import { TransactionService } from '../../src/prisma/transaction.service.js';
 import { beginCommitted, trackCommitted } from './committed.ts';
 import { database } from './transaction.ts';
@@ -58,11 +75,23 @@ class ProbeController {
 class TestDatabaseModule {}
 
 @Module({
-  imports: [TestDatabaseModule, AuthModule, CuentaModule],
+  imports: [
+    TestDatabaseModule,
+    AuthModule,
+    CuentaModule,
+    UsuariosModule,
+    SugerenciasModule,
+    CatalogosModule,
+  ],
   controllers: [ProbeController],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })
-class ProbeModule {}
+class ProbeModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    // As in AppModule (HT-24).
+    consumer.apply(NoStoreMiddleware).forRoutes({ path: '*path', method: RequestMethod.ALL });
+  }
+}
 
 const ADMIN = { rol: 'rol_administrador', usuarioId: 1 } as const;
 const passwords = new PasswordService();
@@ -108,10 +137,35 @@ export async function makeUser(
   return { id: row.id, usuario };
 }
 
-/** Starts the application on a free port. */
-export async function startApp(): Promise<{ app: INestApplication; base: string }> {
-  const app = await NestFactory.create(ProbeModule, { logger: false });
-  app.setGlobalPrefix('api');
+/** The same module with the CSRF guard of the application, for the tests that check it (HT-24). */
+function withOriginGuard(origin: string) {
+  @Module({
+    imports: [ProbeModule],
+    providers: [
+      { provide: ALLOWED_ORIGIN, useValue: origin },
+      { provide: APP_GUARD, useClass: OriginGuard },
+      { provide: APP_GUARD, useClass: JsonBodyGuard },
+    ],
+  })
+  class ProbeWithOriginModule {}
+  return ProbeWithOriginModule;
+}
+
+export interface StartAppOptions {
+  /** Turns on the CSRF guard, as in the application. The other specs write without an `Origin`, so it is off by default. */
+  allowedOrigin?: string;
+}
+
+/** Starts the application on a free port, configured as `main.ts` does (`configureApp`). */
+export async function startApp({ allowedOrigin }: StartAppOptions = {}): Promise<{
+  app: INestApplication;
+  base: string;
+}> {
+  const app = await NestFactory.create<NestExpressApplication>(
+    allowedOrigin ? withOriginGuard(allowedOrigin) : ProbeModule,
+    { logger: false },
+  );
+  configureApp(app);
   await app.listen(0, '127.0.0.1');
   return { app, base: await app.getUrl() };
 }

@@ -5,3 +5,7 @@ export * from './roles.js';
 export * from './api-error.js';
 export * from './rutas.js';
 export * from './cuenta.js';
+export * from './usuarios.js';
+export * from './solicitud-acceso.js';
+export * from './sugerencias.js';
+export * from './catalogos.js';

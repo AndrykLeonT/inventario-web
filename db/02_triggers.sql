@@ -515,6 +515,16 @@ BEGIN
         RETURN NEW;
     END IF;
 
+    -- Quién puede pedir cada cambio de estado (D-97, D-109). Se mira el rol de PostgreSQL con el que corre la petición
+    -- (NestJS lo asume con SET LOCAL ROLE): el programador solo cancela, y reasignar es del administrador. Quien escribe
+    -- como dueño de la base (semillas, pruebas, mantenimiento) no es ninguno de estos roles y no se restringe.
+    IF current_user = 'rol_programador' AND NEW.estado <> 'cancelado' THEN
+        RAISE EXCEPTION 'El programador solo puede cancelar su solicitud' USING ERRCODE = '23514';
+    END IF;
+    IF current_user = 'rol_dba' AND NEW.estado = 'asignado' THEN
+        RAISE EXCEPTION 'Solo el administrador asigna o reasigna una solicitud' USING ERRCODE = '23514';
+    END IF;
+
     v_ok := CASE OLD.estado
         WHEN 'solicitado' THEN NEW.estado IN ('asignado', 'cancelado')
         WHEN 'asignado'   THEN NEW.estado IN ('en_curso', 'cancelado')

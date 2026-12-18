@@ -243,6 +243,8 @@ Se descartaron `url_base` y `documentacion_url` (D-83): no había una diferencia
 En la solicitud de una base de datos solo el nombre es obligatorio (D-65); el resto lo llena el DBA al crearla.
  
 Los datalists de `lenguaje_framework` (aplicación y API) y `motor` (base de datos) toman sus sugerencias de la función `sugerencias_texto()` de la base, que solo acepta esos campos (D-97): así el programador recibe valores sin poder leer el inventario.
+
+**Qué entidades devuelven sugerencias y quién las pide (HT-07, D-110):** el DBA y el administrador piden todas: proyecto, dependencia, área (siempre con su dependencia), forti, tipo de componente, arquitectura, estilo de API, despliegue, criticidad, sistema operativo, versión de Docker, versión de Compose, estado de respaldo, tipo de asignación de IP, red, VLAN, host físico, servidor virtual, `lenguaje_framework` y `motor`. El programador solo pide proyecto (id y nombre), dependencia, área, `lenguaje_framework` y `motor`. Quedan para H5: nombre de servicio, IP y propietario.
  
 ### Respaldo de base de datos: tabla `respaldo_base_datos` *(D-82)*
 Una base de datos puede tener **uno o varios** respaldos (P-17). Cada respaldo lleva los campos de auditoría y eliminación lógica.

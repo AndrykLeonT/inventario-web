@@ -60,7 +60,9 @@ export type RegistroConflictKind =
   /** A servicio_relacion the rules do not allow (a database as origin, to itself, repeated). */
   | 'relacion_invalida'
   /** Editing a solicitud with a version that is no longer the current one: someone saved first (HT-19). */
-  | 'version_desactualizada';
+  | 'version_desactualizada'
+  /** Deleting a value of a catalog that records still use (HT-11, D-90): it can only be deactivated. */
+  | 'en_uso';
 
 export class RegistroConflictError extends Error {
   constructor(

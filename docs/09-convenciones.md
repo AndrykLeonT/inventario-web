@@ -95,8 +95,9 @@ Resumen de D-82, D-91 a D-98:
 - **Si una función de la base debe escribir donde el rol no puede** (como el historial), es `SECURITY DEFINER` con `search_path` fijo (D-102), y su prueba corre con el rol real, no con el superusuario.
 - **Programador:** sus consultas con Prisma llevan siempre `select` con las columnas permitidas; un `findMany()` sin `select` falla con `permission denied` (D-97).
 - **Sin SQL armado con texto.** Consultas con Prisma o con *tagged template* (`$queryRaw`\`...\`) para que los valores viajen como parámetros.
-- **Entrada validada** con DTO y lista blanca (HT-24). Los controladores no tienen lógica de negocio.
-- **Permisos en dos lugares** (guards y política de acceso a solicitudes, más la base). No se omite ninguno.
+- **Entrada validada** a mano, con una función `parseXxxDto(body)` por ruta que escribe, sin `class-validator` (HT-24, D-107): acepta solo los campos esperados, con su tipo y su largo máximo, y lanza `InputException` (400 en español); un campo de más se ignora, nunca se pasa a la base. Los controladores no tienen lógica de negocio.
+- **Toda ruta que escribe** exige `Origin` del sitio y cuerpo JSON (guards globales); no se desactivan. Una ruta de subida de archivos (HT-12) tendrá su propia guarda y su límite.
+- **Permisos en dos lugares** (guards y política de acceso a solicitudes, más la base). No se omite ninguno. Una ruta de solicitudes pide permiso a `SolicitudAccessService` (`authorize`, `authorizeCreate` o `scope`) dentro de su transacción, nunca decide por su cuenta con `if (user.rol === ...)` (HT-21, D-108).
 - **Logs** con el `Logger` de NestJS, sin datos personales ni contraseñas. Un evento se escribe como `logger.log('event_name', { campo: valor })`: mensaje corto en inglés y los datos como objeto, que en JSON quedan como campos de la línea (HT-09.1). Para un error, `logger.error(error, { event, ...campos })`. Nunca se registran cuerpos de petición, cookies, cabeceras ni query strings. Tampoco se guarda ni se registra el token de sesión ni una contraseña: de la sesión solo existe su SHA-256 en `sesion.id`, y de la contraseña su hash argon2id (HT-04.1).
 - **Documentación de rutas:** cuando una historia agregue endpoints, se anotan en `07-arquitectura.md`.
 

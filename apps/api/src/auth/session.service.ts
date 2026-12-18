@@ -106,6 +106,11 @@ export class SessionService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  /** Closes every session of a user: the account was deactivated or its password was reset by an administrator (HU-03). */
+  async destroyAll(usuarioId: number): Promise<number> {
+    return this.destroyOthers(usuarioId, undefined);
+  }
+
   /**
    * Closes every session of the user except the one with `keepToken` (the person who just changed the password
    * stays in; whoever else was in with the old one is out). Without a valid token it closes all of them.

@@ -5,6 +5,7 @@ import DialogHost from '../components/feedback/DialogHost.svelte';
 import Toaster from '../components/feedback/Toaster.svelte';
 import Alert from '../components/ui/Alert.svelte';
 import { createRawSnippet } from 'svelte';
+import { ApiError } from '#lib/api/client.ts';
 import { dialogs } from './dialogs.svelte.ts';
 import { DEFAULT_DURATION, toast } from './toast.svelte.ts';
 
@@ -217,5 +218,123 @@ describe('Alert', () => {
     render(Alert, { tone: 'warning', children });
     expect(screen.getByRole('status')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('password dialog', () => {
+  afterEach(() => {
+    while (dialogs.current) dialogs.settle();
+  });
+
+  const ask = (submit: (password: string) => Promise<void>, extra = {}) =>
+    dialogs.askPassword({
+      title: '¿Restablecer la contraseña de Luis Mendoza?',
+      label: 'Contraseña temporal',
+      confirmLabel: 'Restablecer',
+      field: 'contrasena',
+      submit,
+      ...extra,
+    });
+
+  it('does the action with the password, closes, and answers yes', async () => {
+    render(DialogHost);
+    const submit = vi.fn(async () => {});
+    const answer = ask(submit);
+    const dialog = await screen.findByRole('dialog', { name: /Restablecer la contraseña/ });
+    await fireEvent.input(within(dialog).getByLabelText(/Contraseña temporal/), {
+      target: { value: 'Temporal-123456' },
+    });
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Restablecer' }));
+    await expect(answer).resolves.toBe(true);
+    expect(submit).toHaveBeenCalledWith('Temporal-123456');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('does not call the action without a password, and says so', async () => {
+    render(DialogHost);
+    const submit = vi.fn(async () => {});
+    void ask(submit);
+    await screen.findByRole('dialog');
+    await fireEvent.click(screen.getByRole('button', { name: 'Restablecer' }));
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.getByText('Escribe contraseña temporal.')).toBeTruthy();
+  });
+
+  it('stays open and shows what the API says under the field when the action fails', async () => {
+    render(DialogHost);
+    let calls = 0;
+    const answer = ask(async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new ApiError(400, 'invalid_request', 'Hay datos que no son válidos.', {
+          fields: { contrasena: 'La contraseña debe incluir al menos un número.' },
+        });
+      }
+    });
+    const box = await screen.findByLabelText(/Contraseña temporal/);
+    await fireEvent.input(box, { target: { value: 'sinnumeroalguno' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Restablecer' }));
+    await screen.findByText('La contraseña debe incluir al menos un número.');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    await fireEvent.input(box, { target: { value: 'Temporal-123456' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Restablecer' }));
+    await expect(answer).resolves.toBe(true);
+  });
+
+  it('shows an error that is not about the field in a notice, and keeps the dialog', async () => {
+    render(DialogHost);
+    void ask(async () => {
+      throw new ApiError(
+        503,
+        'unavailable',
+        'El servicio no está disponible. Inténtalo en un momento.',
+      );
+    });
+    await fireEvent.input(await screen.findByLabelText(/Contraseña temporal/), {
+      target: { value: 'x' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Restablecer' }));
+    expect(await screen.findByText(/El servicio no está disponible/)).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('empties a password that the API refused, but keeps a new one that only has to be corrected', async () => {
+    render(DialogHost);
+    void ask(
+      async () => {
+        throw new ApiError(400, 'invalid_request', 'No es correcta.', {
+          fields: { contrasena: 'No es correcta.' },
+        });
+      },
+      { requirements: false },
+    );
+    const box = (await screen.findByLabelText(/Contraseña temporal/)) as HTMLInputElement;
+    await fireEvent.input(box, { target: { value: 'Equivocada-123' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Restablecer' }));
+    await screen.findByText('No es correcta.');
+    expect(box.value).toBe('');
+  });
+
+  it('shows the requirements of a new password when asked to', async () => {
+    render(DialogHost);
+    void ask(async () => {}, { requirements: true });
+    await fireEvent.input(await screen.findByLabelText(/Contraseña temporal/), {
+      target: { value: 'abcdefghij1' },
+    });
+    expect(screen.getAllByRole('listitem').map((li) => li.getAttribute('data-cumple'))).toEqual([
+      'true',
+      'true',
+      'true',
+    ]);
+  });
+
+  it('"Cancelar" answers no without doing anything', async () => {
+    render(DialogHost);
+    const submit = vi.fn(async () => {});
+    const answer = ask(submit);
+    await fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
+    await expect(answer).resolves.toBe(false);
+    expect(submit).not.toHaveBeenCalled();
   });
 });

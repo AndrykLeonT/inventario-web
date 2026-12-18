@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { LoginThrottle } from '../security/login-throttle.js';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
@@ -13,6 +14,7 @@ import { SessionService } from './session.service.js';
   controllers: [AuthController],
   providers: [
     PasswordService,
+    LoginThrottle,
     SessionService,
     AuthService,
     { provide: APP_GUARD, useClass: AuthGuard },

@@ -142,7 +142,7 @@ Mientras no esté Finalizada ni Cancelada, el programador puede editar su solici
 No se permite finalizar sin haber iniciado, modificar una solicitud cancelada o finalizada (salvo reabrirla), ni saltar estados fuera de esta tabla.
 
 ## Ediciones
-- **Programador:** edita su solicitud (datos generales, proyecto, tarjetas) en cualquier estado hasta antes de Finalizado. Las **tarjetas ya creadas** en el inventario y el **proyecto ya creado** quedan bloqueados para él: no los puede quitar ni cambiar; esos cambios pasan por el DBA. La base de datos solo le permite cambiar el estado a Cancelado.
+- **Programador:** edita su solicitud (datos generales, proyecto, tarjetas) en cualquier estado hasta antes de Finalizado. Las **tarjetas ya creadas** en el inventario y el **proyecto ya creado** quedan bloqueados para él: no los puede quitar ni cambiar; esos cambios pasan por el DBA. La base de datos solo le permite cambiar el estado a Cancelado (el trigger lo comprueba con su rol, D-109); y el DBA no puede devolver una solicitud a Asignado, que es reasignar y solo lo hace el administrador.
 - **Encargado y administrador:** modifican el estado, los datos generales, las tarjetas y las Notas, y crean los elementos. Los demás DBA no escriben en la solicitud (D-97).
 - Cada edición queda en el historial (evento `editada`). Si la hizo el programador después de la asignación, el detalle muestra la etiqueta **"Editada después de asignar"**, porque no hay notificaciones (D-10).
 - La solicitud lleva un **número de versión**: si dos personas editan a la vez, la segunda recibe "La solicitud cambió, recarga" en lugar de pisar el cambio.

@@ -25,6 +25,7 @@ describe('fetchSessionUser', () => {
     const send = answering(200, ME);
     const user = await fetchSessionUser('__Host-sid=abc', 'http://api:3000/', send);
     expect(user).toEqual({
+      id: 3,
       nombre: 'Luis Mendoza',
       rol: 'trabajador',
       debeCambiarContrasena: false,

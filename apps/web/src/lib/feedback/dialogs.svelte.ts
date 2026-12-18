@@ -6,7 +6,7 @@
 //
 // The `DialogHost` mounted in the root layout draws the one that is current. If a second one is asked while
 // one is open, it waits its turn.
-import type { ErrorItem } from '@inventario/shared';
+import type { EntidadSugerencia, ErrorItem } from '@inventario/shared';
 
 export interface ConfirmOptions {
   title: string;
@@ -33,9 +33,52 @@ export interface BlockedOptions {
   closeLabel?: string;
 }
 
+export interface PasswordOptions {
+  title: string;
+  description?: string;
+  label: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  tone?: 'primary' | 'danger';
+  /** Shows the requirements of a new password (the temporary one of Usuarios). */
+  requirements?: boolean;
+  /** The field of the error of the API that is this one (`contrasena`, `contrasenaAdministrador`). */
+  field: string;
+  /**
+   * Does the action with the password. If it throws an `ApiError`, its message goes under the field and the dialog
+   * stays open, so the person can correct it; if it finishes, the dialog closes.
+   */
+  submit: (password: string) => Promise<void>;
+}
+
+export interface TextOptions {
+  title: string;
+  description?: string;
+  label: string;
+  placeholder?: string;
+  /** What the field starts with (renaming a value). */
+  initialValue?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  /** The field of the error of the API that is this one (`nombre`). */
+  field: string;
+  /** The message of a text that is not valid, or null. Without it only an empty text is refused. */
+  validate?: (text: string) => string | null;
+  /** The field suggests the values that already exist (HU-06): the box under it and the warning of a similar one. */
+  sugerencias?: { entidad: EntidadSugerencia; dependenciaId?: number };
+  /**
+   * Does the action with the text (trimmed). If it throws an `ApiError`, its message goes under the field and the
+   * dialog stays open, so the person can correct it; if it finishes, the dialog closes.
+   */
+  submit: (text: string) => Promise<void>;
+}
+
 export type ActiveDialog =
   | { kind: 'confirm'; options: ConfirmOptions; resolve: (result: ConfirmResult) => void }
-  | { kind: 'blocked'; options: BlockedOptions; resolve: () => void };
+  | { kind: 'blocked'; options: BlockedOptions; resolve: () => void }
+  | { kind: 'password'; options: PasswordOptions; resolve: (done: boolean) => void }
+  | { kind: 'text'; options: TextOptions; resolve: (done: boolean) => void };
 
 class DialogStore {
   #queue = $state<ActiveDialog[]>([]);
@@ -57,11 +100,28 @@ class DialogStore {
     });
   }
 
+  /** Asks for a password and does the action with it; resolves `true` if the action was done, `false` if cancelled. */
+  askPassword(options: PasswordOptions): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.#queue.push({ kind: 'password', options, resolve });
+    });
+  }
+
+  /** Asks for a text and does the action with it; resolves `true` if the action was done, `false` if cancelled. */
+  askText(options: TextOptions): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.#queue.push({ kind: 'text', options, resolve });
+    });
+  }
+
   /** Closes the current one. Called by the dialogs themselves. */
-  settle(result?: ConfirmResult): void {
+  settle(result?: ConfirmResult | boolean): void {
     const dialog = this.#queue.shift();
     if (!dialog) return;
-    if (dialog.kind === 'confirm') dialog.resolve(result ?? { confirmed: false });
+    if (dialog.kind === 'confirm') {
+      dialog.resolve(typeof result === 'object' ? result : { confirmed: false });
+    } else if (dialog.kind === 'password' || dialog.kind === 'text')
+      dialog.resolve(result === true);
     else dialog.resolve();
   }
 }

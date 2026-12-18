@@ -12,6 +12,8 @@ import type { ApiErrorBody, ErrorCode } from '@inventario/shared';
 import { randomUUID } from 'node:crypto';
 import { PasswordChangeRequiredException } from '../auth/password-change-required.exception.js';
 import { FieldsException } from './fields.exception.js';
+import { InputException } from './input.exception.js';
+import { ItemsException } from './items.exception.js';
 import {
   RegistroConflictError,
   RegistroNotFoundError,
@@ -33,6 +35,7 @@ const CONFLICT_STATUS: Record<RegistroConflictKind, 409 | 422> = {
   valor_unico_vigente: 409,
   nombre_duplicado: 409,
   version_desactualizada: 409,
+  en_uso: 409,
   motivo_requerido: 422,
   extension_faltante: 422,
   tipo_extension_invalido: 422,
@@ -44,6 +47,9 @@ const MESSAGES = {
   unauthorized: 'Tu sesión no es válida o expiró. Inicia sesión de nuevo.',
   forbidden: 'No tienes permiso para realizar esta acción.',
   notFound: 'No se encontró lo que buscas.',
+  tooLarge: 'Los datos enviados son demasiado grandes.',
+  notJson: 'El contenido debe enviarse como JSON.',
+  tooMany: 'Demasiados intentos. Inténtalo de nuevo más tarde.',
   conflict: 'La acción choca con el estado actual de los datos. Revisa e inténtalo de nuevo.',
   rule: 'La acción no cumple una regla del sistema.',
   unavailable: 'El servicio no está disponible. Inténtalo en un momento.',
@@ -95,8 +101,15 @@ function fromHttpException(exception: HttpException): MappedError {
         ? (response as { message: string }).message
         : undefined;
   // A message written by our own code (a guard) is Spanish and is kept; Nest's defaults are not.
+  // The exception: the parser of the body and Nest write their 400, 413 and 415 in English ("Unexpected token...",
+  // "request entity too large"); those never reach the person. Our own 400 is `InputException`.
   const custom =
-    given && !NEST_DEFAULTS.has(given) && !NEST_ROUTE_NOT_FOUND.test(given) ? given : undefined;
+    given &&
+    !NEST_DEFAULTS.has(given) &&
+    !NEST_ROUTE_NOT_FOUND.test(given) &&
+    ![400, 413, 415].includes(status)
+      ? given
+      : undefined;
 
   if (status >= 500 && status !== 503) return unexpected();
   const table: Record<number, [ErrorCode, string]> = {
@@ -104,6 +117,9 @@ function fromHttpException(exception: HttpException): MappedError {
     401: ['unauthorized', MESSAGES.unauthorized],
     403: ['forbidden', MESSAGES.forbidden],
     404: ['not_found', MESSAGES.notFound],
+    413: ['invalid_request', MESSAGES.tooLarge],
+    415: ['invalid_request', MESSAGES.notJson],
+    429: ['too_many_requests', MESSAGES.tooMany],
     409: ['rule_violation', MESSAGES.conflict],
     422: ['rule_violation', MESSAGES.rule],
     503: ['unavailable', MESSAGES.unavailable],
@@ -190,6 +206,14 @@ export function toApiError(exception: unknown): MappedError {
       unexpected: false,
     };
   }
+  if (exception instanceof ItemsException) {
+    return {
+      body: body(exception.getStatus(), exception.code, exception.message, {
+        items: exception.items,
+      }),
+      unexpected: false,
+    };
+  }
   if (exception instanceof FieldsException) {
     return {
       body: body(exception.getStatus(), exception.code, exception.message, {
@@ -197,6 +221,9 @@ export function toApiError(exception: unknown): MappedError {
       }),
       unexpected: false,
     };
+  }
+  if (exception instanceof InputException) {
+    return { body: body(400, 'invalid_request', exception.message), unexpected: false };
   }
   if (exception instanceof HttpException) return fromHttpException(exception);
   if ((exception as { code?: unknown } | undefined)?.code === 'P2025') {

@@ -11,6 +11,7 @@
     "db:create": "node scripts/create-db.ts",
     "db:pull": "node scripts/db-pull.ts",
     "db:seed": "node scripts/seed-dev.ts",
+    "db:admin-password": "node scripts/set-admin-password.ts",
     "typecheck": "pnpm --filter @inventario/shared build && prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "pnpm --filter @inventario/shared build && prisma generate && vitest run"
   },

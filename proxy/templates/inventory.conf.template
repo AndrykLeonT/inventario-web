@@ -26,6 +26,19 @@ server {
     # Importing from Excel (HT-12) uploads files; the real limit is validated by the API.
     client_max_body_size 10m;
 
+    # Security headers (HT-24, D-107), the same for the web and the API. `always` also puts them on the errors.
+    # The Content-Security-Policy is the one of SvelteKit: it needs a nonce per page, which only it can give.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options    "nosniff" always;
+    add_header X-Frame-Options           "DENY" always;
+    add_header Referrer-Policy           "same-origin" always;
+    add_header Permissions-Policy        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" always;
+    add_header Cross-Origin-Opener-Policy   "same-origin" always;
+    add_header Cross-Origin-Resource-Policy "same-origin" always;
+
+    # What the applications say about themselves is not repeated.
+    proxy_hide_header X-Powered-By;
+
     proxy_http_version 1.1;
     proxy_set_header Host              $host;
     proxy_set_header X-Real-IP         $remote_addr;

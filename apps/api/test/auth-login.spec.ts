@@ -8,6 +8,7 @@ import {
   SESSION_COOKIE,
 } from '../src/auth/auth.constants.js';
 import { AuthController } from '../src/auth/auth.controller.js';
+import { LoginThrottle } from '../src/security/login-throttle.js';
 import { AuthService, LOGIN_FAILED_MESSAGE } from '../src/auth/auth.service.js';
 import { parseLoginDto } from '../src/auth/login.dto.js';
 import { PasswordService } from '../src/auth/password.service.js';
@@ -192,9 +193,10 @@ describe('AuthController', () => {
   it('login sets the cookie __Host-sid (httpOnly, secure) and returns the user without the token', async () => {
     await withAuth(async (auth) => {
       const { calls, response } = fakeResponse();
-      const controller = new AuthController(auth);
+      const controller = new AuthController(auth, new LoginThrottle());
       const body = await controller.login(
         { usuario: 'prueba.login', contrasena: PASSWORD },
+        { ip: '127.0.0.1' } as never,
         response as never,
       );
       expect(body).toMatchObject({ rol: 'trabajador', nombreCompleto: 'Persona de prueba' });
@@ -211,8 +213,9 @@ describe('AuthController', () => {
     await withAuth(async (auth) => {
       const { calls, response } = fakeResponse();
       await failMessage(
-        new AuthController(auth).login(
+        new AuthController(auth, new LoginThrottle()).login(
           { usuario: 'prueba.login', contrasena: 'mal' },
+          { ip: '127.0.0.1' } as never,
           response as never,
         ),
       );
@@ -225,7 +228,10 @@ describe('AuthController', () => {
       const { token } = await auth.login('prueba.login', PASSWORD);
       const { calls, response } = fakeResponse();
       const request = { headers: { cookie: `otra=1; ${SESSION_COOKIE}=${token}` } };
-      await new AuthController(auth).logout(request as never, response as never);
+      await new AuthController(auth, new LoginThrottle()).logout(
+        request as never,
+        response as never,
+      );
       expect(calls.cleared).toEqual([SESSION_COOKIE]);
       expect(await new SessionService(transactionOver(tx)).validate(token)).toBeNull();
     });

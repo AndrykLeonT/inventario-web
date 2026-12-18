@@ -10,6 +10,7 @@ export const ERROR_CODES = [
   'forbidden', // 403: the role cannot do this
   'password_change_required', // 403: the initial or temporary password must be changed first (HU-04)
   'not_found', // 404
+  'too_many_requests', // 429: too many failed sign ins from one address (HT-24)
   // Business rules (409 / 422)
   'dependientes_vigentes',
   'padre_eliminado',
@@ -20,6 +21,7 @@ export const ERROR_CODES = [
   'tipo_extension_invalido',
   'relacion_invalida',
   'version_desactualizada',
+  'en_uso', // deleting a value of a catalog that records still use (HT-11, D-90)
   'rule_violation', // a rule of the database without a more specific code (message already in Spanish)
   'try_again', // 409: serialization failure or deadlock; repeating the action works
   // Server

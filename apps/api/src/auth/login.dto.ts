@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { InputException } from '../errors/input.exception.js';
 
 export interface LoginDto {
   usuario: string;
@@ -21,7 +21,7 @@ export function parseLoginDto(body: unknown): LoginDto {
     usuario.length > MAX_USUARIO ||
     contrasena.length > MAX_CONTRASENA
   ) {
-    throw new BadRequestException('Escribe tu usuario y tu contraseña.');
+    throw new InputException('Escribe tu usuario y tu contraseña.');
   }
   return { usuario: usuario.trim(), contrasena };
 }

@@ -28,6 +28,7 @@ export async function fetchSessionUser(
     const body = (await response.json()) as Record<string, unknown>;
     if (typeof body.nombreCompleto !== 'string' || !isRol(body.rol)) return undefined;
     return {
+      id: typeof body.id === 'number' ? body.id : undefined,
       nombre: body.nombreCompleto,
       rol: body.rol,
       debeCambiarContrasena: body.debeCambiarContrasena === true,
