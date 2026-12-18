@@ -37,6 +37,7 @@ interface Row {
   dependencia_id: number | null;
   dependencia_nombre: string | null;
   areas: number | null;
+  areas_activas: number | null;
 }
 
 const view = (row: Row): CatalogoValor => ({
@@ -48,7 +49,7 @@ const view = (row: Row): CatalogoValor => ({
   ...(row.dependencia_id === null
     ? {}
     : { dependenciaId: row.dependencia_id, dependenciaNombre: row.dependencia_nombre ?? '' }),
-  ...(row.areas === null ? {} : { areas: row.areas }),
+  ...(row.areas === null ? {} : { areas: row.areas, areasActivas: row.areas_activas ?? 0 }),
 });
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

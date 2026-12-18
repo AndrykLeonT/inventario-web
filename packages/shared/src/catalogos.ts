@@ -113,6 +113,8 @@ export interface CatalogoValor {
   dependenciaNombre?: string;
   /** Only the dependencias: how many areas they have. */
   areas?: number;
+  /** Only the dependencias: how many of their areas are active (the ones that a deactivation turns off). */
+  areasActivas?: number;
 }
 
 /** A line of the side selector. */

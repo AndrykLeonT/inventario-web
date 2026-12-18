@@ -33,7 +33,7 @@
     >
       <Dialog.Title class="m-0 text-lg font-semibold">{options.title}</Dialog.Title>
       {#if options.description}
-        <Dialog.Description class="m-0 text-sm leading-normal text-muted">
+        <Dialog.Description class="m-0 text-sm leading-normal whitespace-pre-line text-muted">
           {options.description}
         </Dialog.Description>
       {/if}

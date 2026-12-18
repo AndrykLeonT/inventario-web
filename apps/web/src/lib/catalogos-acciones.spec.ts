@@ -102,6 +102,75 @@ describe('agregar', () => {
   });
 });
 
+describe('agregar dependencia y área (HU-48)', () => {
+  it('adds a dependencia with its own words', async () => {
+    const done = agregar('dependencia');
+    await dialog(/Agregar dependencia/);
+    await type(/Dependencia/, 'Secretaría de Salud');
+    await press('Agregar dependencia');
+    await expect(done).resolves.toBe(true);
+    expect(crearValor).toHaveBeenCalledWith('dependencia', { nombre: 'Secretaría de Salud' });
+    expect(messages()).toContain('Dependencia agregada');
+  });
+
+  it('asks for the dependencia first: it has to be chosen from the list, not just typed', async () => {
+    const done = agregar('area');
+    await dialog(/Agregar área/);
+    expect(screen.getByText('Cada área pertenece a una dependencia.')).toBeTruthy();
+    await type(/^Dependencia/, 'Salud');
+    await type(/^Área/, 'Sistemas');
+    await press('Agregar área');
+    expect(screen.getByText('Elige la dependencia de la lista.')).toBeTruthy();
+    expect(crearValor).not.toHaveBeenCalled();
+    await press('Cancelar');
+    await expect(done).resolves.toBe(false);
+  });
+
+  it("sends the id of the dependencia that was chosen, and the areas it suggests are that dependencia's", async () => {
+    vi.mocked(pedirSugerencias).mockImplementation(async (entidad) =>
+      entidad === 'dependencia' ? [{ id: 4, valor: 'Secretaría de Salud' }] : [],
+    );
+    const done = agregar('area');
+    await dialog(/Agregar área/);
+    await type(/^Dependencia/, 'Salud');
+    await fireEvent.click(await screen.findByRole('option', { name: 'Secretaría de Salud' }));
+    await type(/^Área/, 'Sistemas');
+    await press('Agregar área');
+    await expect(done).resolves.toBe(true);
+    expect(crearValor).toHaveBeenCalledWith('area', { nombre: 'Sistemas', dependenciaId: 4 });
+    expect(messages()).toContain('Área agregada');
+    vi.mocked(pedirSugerencias).mockImplementation(async () => []);
+  });
+
+  it('starts with the dependencia of the filter already chosen', async () => {
+    const done = agregar('area', { dependencia: { id: 4, nombre: 'Secretaría de Salud' } });
+    await dialog(/Agregar área/);
+    expect((screen.getByLabelText(/^Dependencia/) as HTMLInputElement).value).toBe(
+      'Secretaría de Salud',
+    );
+    await type(/^Área/, 'Archivo');
+    await press('Agregar área');
+    await expect(done).resolves.toBe(true);
+    expect(crearValor).toHaveBeenCalledWith('area', { nombre: 'Archivo', dependenciaId: 4 });
+  });
+
+  it('shows "ya existe" under the area and keeps the dialog open', async () => {
+    vi.mocked(crearValor).mockRejectedValueOnce(
+      new ApiError(409, 'nombre_duplicado', 'Ya existe un área con ese nombre en esa dependencia.'),
+    );
+    const done = agregar('area', { dependencia: { id: 4, nombre: 'Secretaría de Salud' } });
+    await dialog(/Agregar área/);
+    await type(/^Área/, 'Sistemas');
+    await press('Agregar área');
+    expect(
+      await screen.findByText('Ya existe un área con ese nombre en esa dependencia.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    await press('Cancelar');
+    await expect(done).resolves.toBe(false);
+  });
+});
+
 describe('renombrar', () => {
   it('starts with the current name and says how many records will show the new one', async () => {
     const done = renombrar('sistema_operativo', enUso);
@@ -147,10 +216,30 @@ describe('desactivar', () => {
     ).toBeTruthy();
   });
 
-  it('warns that the areas of a dependencia are deactivated with it', async () => {
-    void desactivar('dependencia', { id: 2, nombre: 'Salud', enUso: 3, areas: 2 });
+  it('tells a dependencia apart: the records that use it (not its areas) and the active areas that go with it', async () => {
+    void desactivar('dependencia', { id: 2, nombre: 'Salud', enUso: 8, areas: 3, areasActivas: 2 });
     await dialog(/¿Desactivar «Salud»\?/);
-    expect(screen.getByText(/Sus 2 áreas se desactivan con ella\./)).toBeTruthy();
+    const text = screen.getByRole('dialog').textContent ?? '';
+    expect(text).toContain('La usan 5 registros. Seguirán mostrándola');
+    expect(text).toContain(
+      'Tiene 2 áreas activas. Se desactivarán junto con la dependencia y dejarán de sugerirse.',
+    );
+  });
+
+  it('does not mention areas when the dependencia has none active', async () => {
+    void desactivar('dependencia', { id: 2, nombre: 'Salud', enUso: 3, areas: 3, areasActivas: 0 });
+    await dialog(/¿Desactivar «Salud»\?/);
+    const text = screen.getByRole('dialog').textContent ?? '';
+    expect(text).toContain('Ya no se sugerirá en registros nuevos. Podrás activarla de nuevo');
+    expect(text).not.toContain('áreas activas');
+  });
+
+  it('says it in the singular for a single active area', async () => {
+    void desactivar('dependencia', { id: 2, nombre: 'Salud', enUso: 1, areas: 1, areasActivas: 1 });
+    await dialog(/¿Desactivar «Salud»\?/);
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'Tiene 1 área activa. Se desactivará junto con la dependencia y dejará de sugerirse.',
+    );
   });
 
   it('"Cancelar" does nothing', async () => {

@@ -12,7 +12,7 @@ import { cambiarEstadoValor, crearValor, eliminarValor, renombrarValor } from '#
 import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
 import { toast } from '#lib/feedback/toast.svelte.ts';
 
-type Objetivo = Pick<CatalogoValor, 'id' | 'nombre' | 'enUso' | 'areas'>;
+type Objetivo = Pick<CatalogoValor, 'id' | 'nombre' | 'enUso' | 'areas' | 'areasActivas'>;
 
 const UNEXPECTED = 'Ocurrió un error inesperado.';
 
@@ -23,33 +23,74 @@ function showFailure(failure: unknown): void {
 
 const registros = (n: number) => (n === 1 ? '1 registro' : `${n} registros`);
 
-/** "Agregar valor": the field suggests what already exists in that list, and the API refuses a name that is the same. */
-export async function agregar(catalogo: Catalogo): Promise<boolean> {
+/** What each list calls its values in the dialogs (HU-48): the dependencias and the areas have a name of their own. */
+const TERMINO: Partial<Record<Catalogo, { singular: string; etiqueta: string }>> = {
+  dependencia: { singular: 'dependencia', etiqueta: 'Dependencia' },
+  area: { singular: 'área', etiqueta: 'Área' },
+};
+const terminoDe = (catalogo: Catalogo) =>
+  TERMINO[catalogo] ?? { singular: 'valor', etiqueta: 'Valor' };
+
+export interface AgregarOpciones {
+  /** The areas: the dependencia that is already chosen (the list is filtered by it). */
+  dependencia?: { id: number; nombre: string };
+}
+
+/**
+ * "Agregar valor" / "Agregar dependencia" / "Agregar área": the field suggests what already exists in that list, and
+ * the API refuses a name that is the same. An area is added to an existing dependencia that is chosen in the dialog.
+ */
+export async function agregar(
+  catalogo: Catalogo,
+  { dependencia }: AgregarOpciones = {},
+): Promise<boolean> {
+  const { singular, etiqueta } = terminoDe(catalogo);
+  const esArea = catalogo === 'area';
+  const title = singular === 'valor' ? 'Agregar valor' : `Agregar ${singular}`;
   const done = await dialogs.askText({
-    title: 'Agregar valor',
-    description: `Se sugerirá al capturar ${CATALOGO_SE_USA_EN[catalogo]}.`,
-    label: 'Valor',
-    confirmLabel: 'Agregar valor',
+    title,
+    description: esArea
+      ? 'Cada área pertenece a una dependencia.'
+      : `Se sugerirá al capturar ${CATALOGO_SE_USA_EN[catalogo]}.`,
+    label: etiqueta,
+    confirmLabel: title,
     field: 'nombre',
     validate: validarNombreCatalogo,
     sugerencias: { entidad: catalogo },
-    submit: async (nombre) => {
-      await crearValor(catalogo, { nombre });
+    ...(esArea
+      ? {
+          dependencia: {
+            label: 'Dependencia',
+            field: 'dependenciaId',
+            ...(dependencia ? { initial: { id: dependencia.id, valor: dependencia.nombre } } : {}),
+          },
+        }
+      : {}),
+    submit: async (nombre, dependenciaId) => {
+      if (esArea && dependenciaId === undefined) throw new Error('An area needs its dependencia.');
+      await crearValor(catalogo, { nombre, ...(esArea ? { dependenciaId } : {}) });
     },
   });
-  if (done) toast.success('Valor agregado');
+  if (done)
+    toast.success(
+      esArea
+        ? 'Área agregada'
+        : catalogo === 'dependencia'
+          ? 'Dependencia agregada'
+          : 'Valor agregado',
+    );
   return done;
 }
 
 /** "Renombrar valor": the records that use it show the new name because they keep its id. */
 export async function renombrar(catalogo: Catalogo, valor: Objetivo): Promise<boolean> {
   const done = await dialogs.askText({
-    title: 'Renombrar valor',
+    title: `Renombrar ${terminoDe(catalogo).singular}`,
     description:
       valor.enUso > 0
         ? `El nuevo nombre se verá también en los ${registros(valor.enUso)} que usan «${valor.nombre}».`
         : `Ningún registro usa «${valor.nombre}» todavía.`,
-    label: 'Valor',
+    label: terminoDe(catalogo).etiqueta,
     initialValue: valor.nombre,
     confirmLabel: 'Guardar',
     field: 'nombre',
@@ -62,20 +103,29 @@ export async function renombrar(catalogo: Catalogo, valor: Objetivo): Promise<bo
   return done;
 }
 
-/** "Desactivar valor": what already uses it keeps showing it, but it is no longer suggested in new records. */
+/**
+ * "Desactivar valor": what already uses it keeps showing it, but it is no longer suggested in new records. A dependencia
+ * says apart how many records use it (not counting its areas, which have their own column) and how many active areas
+ * are deactivated with it (design 6.2).
+ */
 export async function desactivar(catalogo: Catalogo, valor: Objetivo): Promise<boolean> {
-  const areas = catalogo === 'dependencia' ? (valor.areas ?? 0) : 0;
-  const aviso =
-    areas > 0
-      ? ` Sus ${areas === 1 ? 'área' : `${areas} áreas`} se desactiva${areas === 1 ? '' : 'n'} con ella.`
-      : '';
+  const esDependencia = catalogo === 'dependencia';
+  const usos = esDependencia ? valor.enUso - (valor.areas ?? 0) : valor.enUso;
+  const lo = esDependencia ? 'la' : 'lo';
+  const lines = [
+    usos > 0
+      ? `${lo === 'la' ? 'La' : 'Lo'} ${usos === 1 ? 'usa' : 'usan'} ${registros(usos)}. Seguirán mostrándo${lo}, pero ya no se sugerirá en registros nuevos.`
+      : `Ya no se sugerirá en registros nuevos. Podrás activar${lo} de nuevo cuando quieras.`,
+  ];
+  const areas = esDependencia ? (valor.areasActivas ?? 0) : 0;
+  if (areas > 0) {
+    lines.push(
+      `Tiene ${areas === 1 ? '1 área activa' : `${areas} áreas activas`}. Se desactivar${areas === 1 ? 'á' : 'án'} junto con la dependencia y dejar${areas === 1 ? 'á' : 'án'} de sugerirse.`,
+    );
+  }
   const { confirmed } = await dialogs.confirm({
     title: `¿Desactivar «${valor.nombre}»?`,
-    description:
-      (valor.enUso > 0
-        ? `Lo ${valor.enUso === 1 ? 'usa' : 'usan'} ${registros(valor.enUso)}. Seguirán mostrándolo, pero ya no se sugerirá en registros nuevos.`
-        : 'Ya no se sugerirá en registros nuevos. Podrás activarlo de nuevo cuando quieras.') +
-      aviso,
+    description: lines.join('\n'),
     confirmLabel: 'Desactivar',
     tone: 'danger',
   });

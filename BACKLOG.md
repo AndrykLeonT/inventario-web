@@ -116,7 +116,7 @@
 | [x] | HT-07b | RLS en `proyecto` (D-110): el programador ve los nombres de los proyectos vigentes, no los eliminados (no puede filtrar por `eliminado_en`); prueba T17 en `db/05`. Surgió de la prueba de HT-07. | S | M | HT-07 |
 | [x] | HT-11 | Catálogos genéricos: estado, conteo de uso, renombrar, desactivar, eliminar solo si no está en uso; áreas ligadas a su dependencia (la cascada al desactivar ya la hace un trigger). | M | M | HT-16.1, HT-05.4 |
 | [x] | HU-05 | Mantener catálogos (selector lateral agrupado). | M | M | HT-11 |
-| [ ] | HU-48 | Dependencias y áreas. | S | M | HU-05 |
+| [x] | HU-48 | Dependencias y áreas. | S | M | HU-05 |
 | [x] | HU-06 | Datalist con sugerencias (componente reutilizable). | M | M | HT-07 |
 
 **Terminado cuando:** el departamento agrega, renombra y desactiva valores y elimina los que no están en uso; el programador nunca puede crear uno; el componente de datalist está listo para reutilizarse. El programador con "Ver el existente" solo lo selecciona (D-90).

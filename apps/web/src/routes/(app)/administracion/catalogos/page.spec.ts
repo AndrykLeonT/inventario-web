@@ -9,7 +9,9 @@ import { listarResumen, listarValores } from '#lib/catalogos.ts';
 import Page from './+page.svelte';
 
 const route = vi.hoisted(() => ({ url: new URL('http://localhost/administracion/catalogos') }));
+const navegar = vi.hoisted(() => vi.fn());
 vi.mock('$app/state', () => ({ page: route }));
+vi.mock('$app/navigation', () => ({ goto: navegar }));
 vi.mock('#lib/catalogos.ts', () => ({ listarResumen: vi.fn(), listarValores: vi.fn() }));
 vi.mock('#lib/catalogos-acciones.ts', () => ({
   agregar: vi.fn(async () => true),
@@ -48,6 +50,7 @@ beforeEach(() => {
   vi.mocked(listarResumen).mockReset().mockResolvedValue(resumen);
   vi.mocked(listarValores).mockReset().mockResolvedValue(valores);
   vi.mocked(agregar).mockClear();
+  navegar.mockReset();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -132,23 +135,101 @@ describe('the list', () => {
     await screen.findByText('CentOS 7.9');
     const before = vi.mocked(listarValores).mock.calls.length;
     await fireEvent.click(screen.getByRole('button', { name: 'Agregar valor' }));
-    expect(agregar).toHaveBeenCalledWith('criticidad');
+    expect(agregar).toHaveBeenCalledWith('criticidad', {});
     await waitFor(() => expect(vi.mocked(listarValores).mock.calls.length).toBe(before + 1));
   });
 
-  it('the areas are not added from here yet (their dependencia is chosen in HU-48), and show theirs', async () => {
+  it('the dependencias show how many areas they have apart from the other records that use them', async () => {
     vi.mocked(listarValores).mockResolvedValue([
-      valor({
-        id: 5,
-        nombre: 'Sistemas',
-        dependenciaId: 2,
-        dependenciaNombre: 'Secretaría de Salud',
-      }),
+      valor({ id: 2, nombre: 'Secretaría de Salud', enUso: 7, areas: 3, areasActivas: 2 }),
     ]);
+    open('?lista=dependencia');
+    await screen.findByText('Secretaría de Salud');
+    const fila = row('Secretaría de Salud');
+    expect(screen.getAllByRole('columnheader').map((c) => c.textContent?.trim())).toEqual([
+      'Dependencia',
+      'Áreas',
+      'En uso',
+      'Estado',
+      'Acciones',
+    ]);
+    const cells = within(fila).getAllByRole('cell');
+    expect(cells[1]?.textContent).toBe('3');
+    expect(cells[2]?.textContent).toBe('4');
+    expect(screen.getByRole('button', { name: 'Agregar dependencia' })).toBeTruthy();
+    expect(within(fila).getByRole('link', { name: 'Ver áreas' }).getAttribute('href')).toBe(
+      '/administracion/catalogos?lista=area&dependencia=2',
+    );
+  });
+
+  it('the areas have their own column for the dependencia and can be added from here', async () => {
+    vi.mocked(listarValores).mockImplementation(async (catalogo) =>
+      catalogo === 'dependencia'
+        ? [valor({ id: 2, nombre: 'Secretaría de Salud' })]
+        : [
+            valor({
+              id: 5,
+              nombre: 'Sistemas',
+              dependenciaId: 2,
+              dependenciaNombre: 'Secretaría de Salud',
+            }),
+          ],
+    );
     open('?lista=area');
     await screen.findByText('Sistemas');
-    expect(screen.queryByRole('button', { name: 'Agregar valor' })).toBeNull();
-    expect(screen.getByText('· Secretaría de Salud')).toBeTruthy();
+    const fila = row('Sistemas');
+    expect(screen.getAllByRole('columnheader').map((c) => c.textContent?.trim())).toEqual([
+      'Área',
+      'Dependencia',
+      'En uso',
+      'Estado',
+      'Acciones',
+    ]);
+    expect(within(fila).getAllByRole('cell')[1]?.textContent).toBe('Secretaría de Salud');
+    expect(within(fila).queryByRole('link', { name: 'Ver áreas' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Agregar área' }));
+    expect(agregar).toHaveBeenCalledWith('area', {});
+  });
+
+  it('filters the areas by dependencia through the address, and starts "Agregar área" with it chosen', async () => {
+    vi.mocked(listarValores).mockImplementation(async (catalogo) =>
+      catalogo === 'dependencia'
+        ? [valor({ id: 2, nombre: 'Secretaría de Salud' }), valor({ id: 3, nombre: 'Instituto' })]
+        : [
+            valor({
+              id: 5,
+              nombre: 'Sistemas',
+              dependenciaId: 2,
+              dependenciaNombre: 'Secretaría de Salud',
+            }),
+          ],
+    );
+    open('?lista=area&dependencia=2');
+    await screen.findByText('Sistemas');
+    expect(listarValores).toHaveBeenCalledWith('area', {
+      buscar: '',
+      estado: '',
+      dependenciaId: 2,
+    });
+    const filtro = screen.getByRole('combobox', { name: 'Dependencia' }) as HTMLSelectElement;
+    await waitFor(() => expect(filtro.value).toBe('2'));
+    await fireEvent.change(filtro, { target: { value: '3' } });
+    expect(navegar).toHaveBeenCalledWith('/administracion/catalogos?lista=area&dependencia=3', {
+      reset: false,
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Agregar área' }));
+    expect(agregar).toHaveBeenCalledWith('area', {
+      dependencia: { id: 2, nombre: 'Secretaría de Salud' },
+    });
+  });
+
+  it('ignores a dependencia in the address that is not a number', async () => {
+    vi.mocked(listarValores).mockImplementation(async (catalogo) =>
+      catalogo === 'dependencia' ? [] : valores,
+    );
+    open('?lista=area&dependencia=abc');
+    await screen.findByText('CentOS 7.9');
+    expect(listarValores).toHaveBeenCalledWith('area', { buscar: '', estado: '' });
   });
 
   it('searches after the person stops typing, and can drop the filter', async () => {

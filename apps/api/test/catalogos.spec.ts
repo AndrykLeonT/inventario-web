@@ -270,6 +270,24 @@ describe('setEstado', () => {
     });
   });
 
+  it('tells how many areas of a dependencia are active, which are the ones a deactivation turns off', async () => {
+    await conServicio(async (service, tx) => {
+      const { dependencia, area } = await usedBy(tx);
+      await asAdmin(tx);
+      await tx.area.create({
+        data: { dependencia_id: dependencia.id, nombre: 'Área apagada HT-48', activo: false },
+      });
+      const read = async () =>
+        (await service.list(DBA, 'dependencia', {})).find((v) => v.id === dependencia.id);
+      expect(await read()).toMatchObject({ areas: 2, areasActivas: 1 });
+      await service.setEstado(DBA, 'area', area.id, false);
+      expect(await read()).toMatchObject({ areas: 2, areasActivas: 0 });
+      // only the dependencias carry the numbers of areas
+      const [first] = await service.list(DBA, 'criticidad', {});
+      expect(first).not.toHaveProperty('areasActivas');
+    });
+  });
+
   it('does not activate an area while its dependencia is deactivated', async () => {
     await conServicio(async (service, tx) => {
       const { dependencia, area } = await usedBy(tx);

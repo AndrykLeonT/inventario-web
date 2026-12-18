@@ -73,7 +73,7 @@ export interface SelectOptions {
 
 /**
  * The values of a catalog with what the list shows: the state, how many records use each, and, for the areas,
- * the dependencia, and, for the dependencias, how many areas they have.
+ * the dependencia, and, for the dependencias, how many areas they have and how many of them are active.
  */
 export function consultaValores(
   catalogo: Catalogo,
@@ -89,7 +89,8 @@ export function consultaValores(
     SELECT t."id" AS id, t."nombre" AS nombre, t."activo" AS activo, (${enUso(definicion)}) AS en_uso,
            ${isArea ? Prisma.sql`t."dependencia_id"` : Prisma.sql`NULL::int`} AS dependencia_id,
            ${isArea ? Prisma.sql`d."nombre"` : Prisma.sql`NULL::varchar`} AS dependencia_nombre,
-           ${isDependencia ? Prisma.sql`(SELECT count(*)::int FROM area a WHERE a."dependencia_id" = t."id")` : Prisma.sql`NULL::int`} AS areas
+           ${isDependencia ? Prisma.sql`(SELECT count(*)::int FROM area a WHERE a."dependencia_id" = t."id")` : Prisma.sql`NULL::int`} AS areas,
+           ${isDependencia ? Prisma.sql`(SELECT count(*)::int FROM area a WHERE a."dependencia_id" = t."id" AND a."activo")` : Prisma.sql`NULL::int`} AS areas_activas
       FROM ${table} t
       ${isArea ? Prisma.sql`JOIN dependencia d ON d."id" = t."dependencia_id"` : Prisma.empty}
       ${where}

@@ -6,7 +6,7 @@
 //
 // The `DialogHost` mounted in the root layout draws the one that is current. If a second one is asked while
 // one is open, it waits its turn.
-import type { EntidadSugerencia, ErrorItem } from '@inventario/shared';
+import type { EntidadSugerencia, ErrorItem, Sugerencia } from '@inventario/shared';
 
 export interface ConfirmOptions {
   title: string;
@@ -68,10 +68,23 @@ export interface TextOptions {
   /** The field suggests the values that already exist (HU-06): the box under it and the warning of a similar one. */
   sugerencias?: { entidad: EntidadSugerencia; dependenciaId?: number };
   /**
-   * Does the action with the text (trimmed). If it throws an `ApiError`, its message goes under the field and the
-   * dialog stays open, so the person can correct it; if it finishes, the dialog closes.
+   * A first field to choose the dependencia the text belongs to (an area, HU-48). It is an existing dependencia of the
+   * list: what is typed has to be chosen from the suggestions. Its id is what `sugerencias` uses to search the areas
+   * of that dependencia, and the second argument of `submit`.
    */
-  submit: (text: string) => Promise<void>;
+  dependencia?: {
+    label: string;
+    /** The field of the error of the API that is this one (`dependenciaId`). */
+    field: string;
+    /** The dependencia that is already chosen when the dialog opens (the list is filtered by it). */
+    initial?: Sugerencia;
+  };
+  /**
+   * Does the action with the text (trimmed) and, if the dialog asks for it, the id of the dependencia chosen. If it
+   * throws an `ApiError`, its message goes under the field and the dialog stays open, so the person can correct it;
+   * if it finishes, the dialog closes.
+   */
+  submit: (text: string, dependenciaId?: number) => Promise<void>;
 }
 
 export type ActiveDialog =

@@ -24,6 +24,12 @@
   // svelte-ignore state_referenced_locally
   let text = $state(options.initialValue ?? '');
   let elegido = $state<Sugerencia | null>(null);
+  // The dependencia of an area (HU-48): chosen from the suggestions, so that what is submitted is its id.
+  // svelte-ignore state_referenced_locally
+  let dependencia = $state(options.dependencia?.initial?.valor ?? '');
+  // svelte-ignore state_referenced_locally
+  let dependenciaElegida = $state<Sugerencia | null>(options.dependencia?.initial ?? null);
+  let errorDependencia = $state<string | undefined>();
   let sending = $state(false);
   let error = $state<string | undefined>();
   let general = $state<string | undefined>();
@@ -33,25 +39,27 @@
     if (sending) return;
     const typed = text.trim();
     const problem = options.validate ? options.validate(typed) : typed === '' ? 'Escribe el valor.' : null;
-    if (problem) {
-      error = problem;
-      return;
-    }
+    const dependenciaId = dependenciaElegida?.id ?? undefined;
+    errorDependencia = options.dependencia && dependenciaId === undefined ? 'Elige la dependencia de la lista.' : undefined;
+    error = problem ?? undefined;
+    if (problem || errorDependencia) return;
     sending = true;
     error = general = undefined;
     try {
-      await options.submit(typed);
+      await options.submit(typed, dependenciaId);
       onSettle(true);
     } catch (failure) {
       if (failure instanceof ApiError) {
         const own = failure.fields?.[options.field];
+        const ownDependencia = options.dependencia ? failure.fields?.[options.dependencia.field] : undefined;
+        if (ownDependencia) errorDependencia = ownDependencia;
         if (own) error = own;
         else general = failure.message;
         // A 409 of a repeated name has no field: it belongs under the field all the same.
         if (!own && failure.code === 'nombre_duplicado') {
           error = failure.message;
           general = undefined;
-        }
+        } else if (ownDependencia && !own) general = undefined;
       } else general = 'Ocurrió un error inesperado.';
     } finally {
       sending = false;
@@ -76,13 +84,29 @@
 
         {#if general}<Alert tone="danger">{general}</Alert>{/if}
 
+        {#if options.dependencia}
+          <FormField id="dialog-dependencia" label={options.dependencia.label} required error={errorDependencia}>
+            {#snippet control(field)}
+              <Datalist
+                {...field}
+                entidad="dependencia"
+                bind:value={dependencia}
+                bind:seleccion={dependenciaElegida}
+                autocomplete="off"
+              />
+            {/snippet}
+          </FormField>
+        {/if}
+
         <FormField id="dialog-text" label={options.label} required {error}>
           {#snippet control(field)}
             {#if options.sugerencias}
               <Datalist
                 {...field}
                 entidad={options.sugerencias.entidad}
-                dependenciaId={options.sugerencias.dependenciaId}
+                dependenciaId={options.dependencia
+                  ? (dependenciaElegida?.id ?? undefined)
+                  : options.sugerencias.dependenciaId}
                 bind:value={text}
                 bind:seleccion={elegido}
                 placeholder={options.placeholder}
