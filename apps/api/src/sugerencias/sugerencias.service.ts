@@ -100,6 +100,8 @@ export class SugerenciasService {
       };
     }
     const fuente = FUENTES[query.entidad as EntidadConTabla];
+    // A source that is a choice (the IP that a host can take) is not a name that is created: nothing is similar to it
+    if (fuente.condicion) return { exacto: null, similares: [] };
     const rows = await this.database.run(context, (tx) =>
       tx.$queryRaw<Fila[]>(
         consultaParecido(fuente, query.texto, query.dependenciaId, rol !== 'programador'),

@@ -306,6 +306,29 @@ Una sola ruta para el detalle de los cinco tipos de infraestructura; solo DBA y 
 | `RedVlanForm` | Formulario de red y de VLAN: forti con `Datalist`, red de la VLAN, aviso de forti distinto, mensajes del servidor bajo su campo. | `apps/web/src/lib/components/inventario/` |
 | `[seccion=listado]/nueva` | La pantalla del alta; un listado sin alta responde «No encontramos esa página». | `apps/web/src/routes/(app)/inventario/` |
 
+## 6.10 Alta de direcciones IP (HU-08, D-122)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `AltaService.crear()` | Para `ip`: resuelve el tipo de asignación con `resolverCatalogo()` (el mismo código que el forti), comprueba la VLAN vigente y crea, todo con un solo `cambio_id`. La dirección repetida es 409 bajo `direccion`. | `apps/api/src/inventario/alta/alta.service.ts` |
+| `parseAltaDto('ip', …)` | Valida `direccion`, `vlanId`, `nombre`, `tipoAsignacion`, `activo` y `notas`. | `alta.dto.ts` |
+| `validarDireccionIp()`, `ipEnSegmento()` | La dirección y la comprobación del segmento que la web y la API comparten. | `packages/shared/src/altas.ts` |
+| `IpForm` | Formulario de IP: VLAN y tipo con `Datalist`, aviso de dirección fuera del segmento, mensajes del servidor bajo su campo. | `apps/web/src/lib/components/inventario/IpForm.svelte` |
+
+La IP no se asigna a un equipo aquí: el host físico (HU-09) y el servidor virtual (HU-10) guardan su `ip_id`.
+
+## 6.11 Alta de hosts físicos (HU-09, D-123)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `AltaService.crear()` | Para `host_fisico`: comprueba la IP (`exigirIpParaHost`: vigente, tipo host físico, sin host ni servidor virtual) y crea. La IP ocupada es 409 bajo `ipId`; el nombre repetido, bajo `nombre`. | `apps/api/src/inventario/alta/alta.service.ts` |
+| `parseAltaDto('host_fisico', …)` | Valida nombre o dominio (255), descripción, `ipId`, ubicación, `activo` y notas. | `alta.dto.ts` |
+| Fuente `ip_para_host` | Las IP que se ofrecen en el formulario: libres y de tipo «Host físico». Es una fuente con `condicion` fija: no tiene aviso de parecido. | `apps/api/src/sugerencias/fuentes.ts` |
+| `translateAltaError()` | Suma `uq_host_fisico_nombre`, `host_fisico_ip_id_key` y el mensaje de `validar_ip_equipo()`. | `apps/api/src/prisma/database-error.ts` |
+| `HostForm` | Formulario del host con la IP como `Datalist` (`ip_para_host`, `sinParecido`). | `apps/web/src/lib/components/inventario/HostForm.svelte` |
+
+El host no tiene vigencia (D-85) y no se solicita (D-31). El servidor virtual (HU-10) usa la misma lista para su IP con otro tipo.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -380,6 +403,8 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-18 | Hecha | Marcas de estado (círculo lleno, hueco o ninguno con la fila atenuada), campos pendientes calculados al consultar (aviso junto al nombre, aviso amarillo en el detalle y casilla «Con campos pendientes») y «No aplica» en las celdas vacías de los listados (D-119) |
 | HU-19 | Hecha | Pestaña «Historial de cambios» del detalle: `GET /api/inventario/:entidad/:id/historial` (`apps/api/src/inventario/historial/`), guardados agrupados por `cambio_id`, 25 por página con «Ver más», ids dichos con su nombre y motivo de las restauraciones; `HistorialCambios.svelte` y `lib/historial.ts` (D-120). |
 | HU-07 | Hecha | Alta de redes y VLANs: `POST /api/inventario/:entidad` (`apps/api/src/inventario/alta/`), pantalla `/inventario/<seccion>/nueva` con `RedVlanForm.svelte`, botón «Nueva red» y «Nueva VLAN» en el listado; el forti se elige o se agrega en la misma transacción (D-121). |
+| HU-08 | Hecha | Alta de direcciones IP: `ip` en `POST /api/inventario/:entidad`, pantalla `/inventario/ip/nueva` con `IpForm.svelte` y botón «Nueva IP»; el tipo de asignación se elige o se agrega en la misma transacción y la IP se asigna a un equipo desde el host o la VM (D-122). |
+| HU-09 | Hecha | Alta de hosts físicos: `host_fisico` en `POST /api/inventario/:entidad`, pantalla `/inventario/hosts-fisicos/nueva` con `HostForm.svelte`; la IP se elige entre las libres de tipo host físico (fuente `ip_para_host`, D-123). |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

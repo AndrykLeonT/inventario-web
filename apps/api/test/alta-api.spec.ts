@@ -67,7 +67,14 @@ const get = (token: string | undefined, path: string) =>
 const code = (answer: Answer) => (answer.json as { code: string }).code;
 
 /** The ids of what the spec committed, to remove it. */
-const creados = { redes: [] as number[], vlans: [] as number[], fortis: [] as number[] };
+const creados = {
+  redes: [] as number[],
+  vlans: [] as number[],
+  fortis: [] as number[],
+  ips: [] as number[],
+  tipos: [] as number[],
+  hosts: [] as number[],
+};
 
 const adminClient = () =>
   new pg.Client({ connectionString: databaseUrl(readConnection().adminUrl, TEST_DATABASE) });
@@ -82,9 +89,14 @@ async function eliminarCreados(): Promise<void> {
     await client.query(
       `DELETE FROM historial_cambios
         WHERE (tabla = 'vlan' AND registro_id = ANY($1)) OR (tabla = 'red' AND registro_id = ANY($2))
-           OR (tabla = 'forti' AND registro_id = ANY($3))`,
-      [creados.vlans, creados.redes, creados.fortis],
+           OR (tabla = 'forti' AND registro_id = ANY($3)) OR (tabla = 'ip' AND registro_id = ANY($4))
+           OR (tabla = 'tipo_asignacion_ip' AND registro_id = ANY($5))
+           OR (tabla = 'host_fisico' AND registro_id = ANY($6))`,
+      [creados.vlans, creados.redes, creados.fortis, creados.ips, creados.tipos, creados.hosts],
     );
+    await client.query('DELETE FROM host_fisico WHERE id = ANY($1)', [creados.hosts]);
+    await client.query('DELETE FROM ip WHERE id = ANY($1)', [creados.ips]);
+    await client.query('DELETE FROM tipo_asignacion_ip WHERE id = ANY($1)', [creados.tipos]);
     await client.query('DELETE FROM vlan WHERE id = ANY($1)', [creados.vlans]);
     await client.query('DELETE FROM red WHERE id = ANY($1)', [creados.redes]);
     await client.query('DELETE FROM forti WHERE id = ANY($1)', [creados.fortis]);
@@ -92,6 +104,20 @@ async function eliminarCreados(): Promise<void> {
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw error;
+  } finally {
+    await client.end();
+  }
+}
+
+async function tiposConNombre(nombre: string): Promise<number[]> {
+  const client = adminClient();
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ id: number }>(
+      'SELECT id FROM tipo_asignacion_ip WHERE nombre = $1',
+      [nombre],
+    );
+    return rows.map((r) => r.id);
   } finally {
     await client.end();
   }
@@ -130,20 +156,20 @@ const valido = (extra: Record<string, unknown> = {}) => ({
 
 describe('who can enter', () => {
   it('asks for a session', async () => {
-    for (const entidad of ['red', 'vlan']) {
+    for (const entidad of ['red', 'vlan', 'ip', 'host_fisico']) {
       expect((await post(undefined, `inventario/${entidad}`, valido())).status, entidad).toBe(401);
     }
   });
 
   it('refuses the programador before reading the body', async () => {
-    for (const entidad of ['red', 'vlan']) {
+    for (const entidad of ['red', 'vlan', 'ip', 'host_fisico']) {
       const answer = await post(tokens['programador'], `inventario/${entidad}`, valido());
       expect(answer.status, entidad).toBe(403);
       expect(code(answer)).toBe('forbidden');
     }
   });
 
-  it.each(['ip', 'host_fisico', 'servidor_virtual', 'proyecto', 'RED', 'red%20'])(
+  it.each(['servidor_virtual', 'proyecto', 'RED', 'red%20'])(
     'a kind without alta («%s») is a 404',
     async (entidad) => {
       const answer = await post(tokens['dba'], `inventario/${entidad}`, valido());
@@ -214,5 +240,207 @@ describe('an alta that works, and one that fails', () => {
     expect(code(answer)).toBe('nombre_duplicado');
     expect(fields(answer)).toEqual({ nombre: 'Ya existe una red vigente con ese nombre.' });
     expect(await fortisConNombre('Forti que no debe quedar HU-07')).toEqual([]);
+  });
+});
+
+const ipValida = (vlanId: number, extra: Record<string, unknown> = {}) => ({
+  direccion: '10.88.1.5',
+  vlanId,
+  nombre: 'Impresora API HU-08',
+  tipoAsignacion: { nombre: 'Tipo API HU-08' },
+  activo: true,
+  ...extra,
+});
+
+describe('the alta of an IP', () => {
+  let vlanId: number;
+
+  beforeAll(async () => {
+    const red = await post(
+      tokens['dba'],
+      'inventario/red',
+      valido({ nombre: 'Red de IP API HU-08' }),
+    );
+    creados.redes.push((red.json as { id: number }).id);
+    creados.fortis.push(...(await fortisConNombre('Forti API HU-07')));
+    const vlan = await post(tokens['dba'], 'inventario/vlan', {
+      nombre: 'VLAN de IP API HU-08',
+      forti: { nombre: 'Forti API HU-07' },
+      redId: (red.json as { id: number }).id,
+      activo: true,
+    });
+    vlanId = (vlan.json as { id: number }).id;
+    creados.vlans.push(vlanId);
+  });
+
+  it('an empty body names every field that is missing', async () => {
+    const answer = await post(tokens['dba'], 'inventario/ip', {});
+    expect(answer.status).toBe(400);
+    expect(Object.keys(fields(answer)!).sort()).toEqual([
+      'activo',
+      'direccion',
+      'tipoAsignacion',
+      'vlanId',
+    ]);
+  });
+
+  it('a request that is refused leaves nothing, not even the type that came with it', async () => {
+    const answer = await post(
+      tokens['dba'],
+      'inventario/ip',
+      ipValida(vlanId, {
+        direccion: '10.88.1',
+        tipoAsignacion: { nombre: 'Tipo rechazado HU-08' },
+      }),
+    );
+    expect(answer.status).toBe(400);
+    expect(fields(answer)).toEqual({
+      direccion: 'Escribe una dirección válida, por ejemplo 192.0.2.1.',
+    });
+    expect(await tiposConNombre('Tipo rechazado HU-08')).toEqual([]);
+  });
+
+  it('201 with the id; the type that was typed is added once and the IP can be read back', async () => {
+    const answer = await post(tokens['dba'], 'inventario/ip', ipValida(vlanId));
+    expect(answer.status).toBe(201);
+    const id = (answer.json as { id: number }).id;
+    creados.ips.push(id);
+    const tipos = await tiposConNombre('Tipo API HU-08');
+    expect(tipos).toHaveLength(1);
+    creados.tipos.push(...tipos);
+
+    const detalle = await get(tokens['dba'], `inventario/ip/${id}`);
+    expect(detalle.status).toBe(200);
+    expect(detalle.json).toMatchObject({ titulo: '10.88.1.5', estado: 'activo' });
+  });
+
+  it('a repeated address is a 409 under «direccion», and the type that came with it is not added', async () => {
+    const answer = await post(
+      tokens['admin'],
+      'inventario/ip',
+      ipValida(vlanId, { tipoAsignacion: { nombre: 'Tipo que no debe quedar HU-08' } }),
+    );
+    expect(answer.status).toBe(409);
+    expect(code(answer)).toBe('nombre_duplicado');
+    expect(fields(answer)).toEqual({ direccion: 'Ya existe una IP vigente con esa dirección.' });
+    expect(await tiposConNombre('Tipo que no debe quedar HU-08')).toEqual([]);
+  });
+
+  it('a VLAN that does not exist is a 400 under «vlanId»', async () => {
+    const answer = await post(
+      tokens['dba'],
+      'inventario/ip',
+      ipValida(2_000_000_000, { direccion: '10.88.1.6' }),
+    );
+    expect(answer.status).toBe(400);
+    expect(fields(answer)).toEqual({ vlanId: 'Elige una VLAN que exista.' });
+  });
+
+  it('the new IP is in the listing of IP, free, with its type', async () => {
+    const answer = await get(tokens['dba'], 'listados/ip?buscar=10.88.1.5&disponibilidad=libre');
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(answer.json)).toContain('10.88.1.5');
+  });
+});
+
+describe('the alta of a host físico', () => {
+  let ipId: number;
+
+  beforeAll(async () => {
+    const red = await post(
+      tokens['dba'],
+      'inventario/red',
+      valido({ nombre: 'Red de host API HU-09' }),
+    );
+    creados.redes.push((red.json as { id: number }).id);
+    creados.fortis.push(...(await fortisConNombre('Forti API HU-07')));
+    const vlan = await post(tokens['dba'], 'inventario/vlan', {
+      nombre: 'VLAN de host API HU-09',
+      forti: { nombre: 'Forti API HU-07' },
+      redId: (red.json as { id: number }).id,
+      activo: true,
+    });
+    creados.vlans.push((vlan.json as { id: number }).id);
+    const tiposAntes = await tiposConNombre('Host físico');
+    const ip = await post(tokens['dba'], 'inventario/ip', {
+      direccion: '10.99.9.9',
+      vlanId: (vlan.json as { id: number }).id,
+      tipoAsignacion: { nombre: 'Host físico' },
+      activo: true,
+    });
+    ipId = (ip.json as { id: number }).id;
+    creados.ips.push(ipId);
+    // «Host físico» is in the seeds; if this alta had to add it, it is removed with the rest
+    const tiposDespues = await tiposConNombre('Host físico');
+    creados.tipos.push(...tiposDespues.filter((id) => !tiposAntes.includes(id)));
+  });
+
+  const hostValido = (extra: Record<string, unknown> = {}) => ({
+    nombre: 'host-api.hu09.test',
+    ubicacion: 'Sala 2',
+    activo: true,
+    ...extra,
+  });
+
+  it('an empty body names the fields that are missing', async () => {
+    const answer = await post(tokens['dba'], 'inventario/host_fisico', {});
+    expect(answer.status).toBe(400);
+    expect(Object.keys(fields(answer)!).sort()).toEqual(['activo', 'nombre']);
+  });
+
+  it('only the IP that are free and of its type are offered, and not to the programador', async () => {
+    const offered = await get(tokens['dba'], 'sugerencias?entidad=ip_para_host&q=10.99.9');
+    expect(offered.status).toBe(200);
+    expect(offered.json).toEqual([{ id: ipId, valor: '10.99.9.9' }]);
+    expect((await get(tokens['admin'], 'sugerencias?entidad=ip_para_host&q=10.99.9')).status).toBe(
+      200,
+    );
+    const refusedAnswer = await get(tokens['programador'], 'sugerencias?entidad=ip_para_host&q=10');
+    expect(refusedAnswer.status).toBe(403);
+  });
+
+  it('a request that is refused leaves nothing', async () => {
+    const answer = await post(
+      tokens['dba'],
+      'inventario/host_fisico',
+      hostValido({ ipId: 2_000_000_000 }),
+    );
+    expect(answer.status).toBe(400);
+    expect(fields(answer)).toEqual({ ipId: 'Elige una IP que exista.' });
+  });
+
+  it('201 with the id, the IP taken, and the host can be read back with its IP', async () => {
+    const answer = await post(tokens['dba'], 'inventario/host_fisico', hostValido({ ipId }));
+    expect(answer.status).toBe(201);
+    const id = (answer.json as { id: number }).id;
+    creados.hosts.push(id);
+    const detalle = await get(tokens['dba'], `inventario/host_fisico/${id}`);
+    expect(detalle.status).toBe(200);
+    expect(detalle.json).toMatchObject({ titulo: 'host-api.hu09.test', estado: 'activo' });
+    // and the IP is not offered anymore
+    expect((await get(tokens['dba'], 'sugerencias?entidad=ip_para_host&q=10.99.9')).json).toEqual(
+      [],
+    );
+  });
+
+  it('the same IP in another host is a 409 under «ipId»', async () => {
+    const answer = await post(
+      tokens['admin'],
+      'inventario/host_fisico',
+      hostValido({ nombre: 'otro-host.hu09.test', ipId }),
+    );
+    expect(answer.status).toBe(409);
+    expect(code(answer)).toBe('nombre_duplicado');
+    expect(fields(answer)).toEqual({ ipId: 'Esa IP ya está asignada a otro host físico.' });
+  });
+
+  it('a repeated name is a 409 under «nombre»', async () => {
+    const answer = await post(
+      tokens['dba'],
+      'inventario/host_fisico',
+      hostValido({ nombre: 'HOST-API.hu09.test' }),
+    );
+    expect(answer.status).toBe(409);
+    expect(fields(answer)).toEqual({ nombre: 'Ya existe un host físico vigente con ese nombre.' });
   });
 });

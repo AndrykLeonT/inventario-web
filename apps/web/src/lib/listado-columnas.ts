@@ -145,6 +145,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
     entidad: 'ip',
     titulo: 'IP',
     plural: 'IP',
+    alta: { boton: 'Nueva IP', titulo: 'Nueva IP', creado: 'IP creada' },
     filtros: [
       {
         clave: 'vlan_id',
@@ -192,6 +193,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
     entidad: 'host_fisico',
     titulo: 'Hosts físicos',
     plural: 'hosts físicos',
+    alta: { boton: 'Nuevo host físico', titulo: 'Nuevo host físico', creado: 'Host físico creado' },
     filtros: [FILTRO_ESTADO],
     buscarPor: 'Buscar por nombre, descripción, ubicación o IP',
     vacio: 'Todavía no hay hosts físicos',

@@ -181,6 +181,18 @@ describe('choosing', () => {
 describe('the warning of a similar record', () => {
   const parecida: Parecido = { exacto: null, similares: [becas] };
 
+  it('is not asked, nor shown, in a list that is only a choice of what exists', async () => {
+    const { pedidas } = mostrar(
+      { sugerencias: () => [becas], parecido: () => ({ exacto: becas, similares: [] }) },
+      { sinParecido: true },
+    );
+    await escribir('Sistema de becas');
+    await fireEvent.blur(campo());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(pedidas('parecido')).toHaveLength(0);
+    expect(screen.queryByText(/Ya existe/)).toBeNull();
+  });
+
   it('appears when the person leaves the field without choosing and what was typed looks like one that exists', async () => {
     const { pedidas } = mostrar({ parecido: () => parecida });
     await escribir('Sistema de beca');

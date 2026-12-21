@@ -57,7 +57,8 @@ describe('the registry of the suggestions', () => {
     const indices = await prisma.$queryRaw<{ tablename: string; indexdef: string }[]>`
       SELECT tablename, indexdef FROM pg_indexes
        WHERE schemaname = 'public' AND indexdef LIKE 'CREATE UNIQUE INDEX%' AND indexdef LIKE '%normalizar_%'`;
-    for (const [entidad, f] of entradas) {
+    // An IP that can be chosen is not a name that is created: its table is not unique by a normalized name
+    for (const [entidad, f] of entradas.filter(([, f]) => !f.condicion)) {
       const delTabla = indices.filter((i) => i.tablename === f.tabla);
       expect(delTabla.length, `${entidad} has a unique index with normalizar_*`).toBeGreaterThan(0);
       // PostgreSQL writes the expression as `normalizar_texto((nombre)::text)`

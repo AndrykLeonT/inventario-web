@@ -670,18 +670,17 @@ describe('the button to create (HU-07)', () => {
   it.each([
     ['redes', 'Nueva red', '/inventario/redes/nueva'],
     ['vlans', 'Nueva VLAN', '/inventario/vlans/nueva'],
+    ['ip', 'Nueva IP', '/inventario/ip/nueva'],
+    ['hosts-fisicos', 'Nuevo host físico', '/inventario/hosts-fisicos/nueva'],
   ])('/inventario/%s offers «%s»', async (seccion, texto, href) => {
     open(seccion);
     await screen.findByText('Red 1');
     expect(screen.getByRole('link', { name: texto }).getAttribute('href')).toBe(href);
   });
 
-  it.each(['ip', 'hosts-fisicos', 'servidores-virtuales'])(
-    '/inventario/%s does not offer it yet',
-    async (seccion) => {
-      open(seccion);
-      await screen.findByText('Red 1');
-      expect(screen.queryByRole('link', { name: /^Nuev/ })).toBeNull();
-    },
-  );
+  it.each(['servidores-virtuales'])('/inventario/%s does not offer it yet', async (seccion) => {
+    open(seccion);
+    await screen.findByText('Red 1');
+    expect(screen.queryByRole('link', { name: /^Nuev/ })).toBeNull();
+  });
 });

@@ -181,17 +181,32 @@ const ALTA_DUPLICATE: Record<string, string> = {
   uq_red_nombre: 'Ya existe una red vigente con ese nombre.',
   uq_vlan_nombre: 'Ya existe una VLAN vigente con ese nombre.',
   uq_forti_nombre: 'Ya existe un forti con ese nombre.',
+  uq_tipo_asignacion_ip_nombre: 'Ya existe un tipo de asignación con ese nombre.',
+  uq_ip_direccion: 'Ya existe una IP vigente con esa dirección.',
+  uq_host_fisico_nombre: 'Ya existe un host físico vigente con ese nombre.',
+  // One IP in one host (db/01): two saves at the same time that choose the same IP
+  host_fisico_ip_id_key: 'Esa IP ya está asignada a otro host físico.',
 };
 
 /**
- * Same idea as `translateServicioError`, for the alta of a red or a VLAN (HU-07, D-121): a unique index on creation is
+ * Same idea as `translateServicioError`, for the alta of a red, a VLAN or an IP (HU-07, HU-08, D-121, D-122): a unique index on creation is
  * a repeated name. Any other error comes back unchanged, so it is never hidden.
  */
 export function translateAltaError(error: unknown): unknown {
-  const { code, constraint } = readDatabaseError(error);
+  const detail = readDatabaseError(error);
+  const { code, constraint } = detail;
   const message = constraint === undefined ? undefined : ALTA_DUPLICATE[constraint];
   if (code === '23505' && message !== undefined) {
     return new RegistroConflictError('nombre_duplicado', message, constraint, { cause: error });
+  }
+  // `validar_ip_equipo()` (db/02): the IP is already in the other kind of equipment (or the host, if it came second)
+  if (
+    code === '23505' &&
+    /^Esa IP ya está asignada a un (host físico|servidor virtual)$/.test(detail.message)
+  ) {
+    return new RegistroConflictError('nombre_duplicado', `${detail.message}.`, 'ip_en_equipo', {
+      cause: error,
+    });
   }
   return error;
 }

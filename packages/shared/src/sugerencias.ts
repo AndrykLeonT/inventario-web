@@ -23,6 +23,8 @@ export const ENTIDADES_SUGERENCIA = [
   'vlan',
   'host_fisico',
   'servidor_virtual',
+  // The IP that a host físico can still take: free and of the type host físico (HU-09). Not a record to create.
+  'ip_para_host',
   // Free text with suggestions (sugerencias_texto() of the database, the only door of the programador to them).
   'lenguaje_framework',
   'motor',
@@ -109,6 +111,7 @@ export const ENTIDAD_NOMBRE: Record<
   vlan: { nombre: 'VLAN', genero: 'femenino' },
   host_fisico: { nombre: 'host físico', genero: 'masculino' },
   servidor_virtual: { nombre: 'servidor virtual', genero: 'masculino' },
+  ip_para_host: { nombre: 'IP libre', genero: 'femenino' },
   lenguaje_framework: { nombre: 'lenguaje o framework', genero: 'masculino' },
   motor: { nombre: 'motor', genero: 'masculino' },
 };

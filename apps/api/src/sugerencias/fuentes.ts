@@ -25,6 +25,11 @@ export interface Fuente {
   conActivo: boolean;
   /** The records are searched inside one dependencia (the areas). */
   porDependencia: boolean;
+  /**
+   * A fixed condition of the source (alias `t`): the records that can be chosen for something, not every record. A source
+   * with it is not a name that is created, so "already exists a similar one" does not apply to it.
+   */
+  condicion?: Prisma.Sql;
 }
 
 const catalogo = (tabla: string): Fuente => ({
@@ -47,6 +52,18 @@ const inventario = (tabla: string, normalizador: Normalizador): Fuente => ({
 /** The entities that are records of a table. `lenguaje_framework` and `motor` are free texts: see the service. */
 export type EntidadConTabla = Exclude<EntidadSugerencia, 'lenguaje_framework' | 'motor'>;
 
+/**
+ * An IP that a host físico can take (HU-09, D-123): current, of the type «Host físico» (compared by its normalized name,
+ * like the «Asignada a» of HU-18) and that no host or virtual server has. It repeats what the database refuses to save
+ * (`validar_ip_equipo()`, the unique `ip_id`) so that the list does not offer what cannot be chosen.
+ */
+const IP_PARA_HOST = Prisma.sql`
+  EXISTS (SELECT 1 FROM tipo_asignacion_ip ta
+           WHERE ta."id" = t."tipo_asignacion_id"
+             AND normalizar_texto(ta."nombre") = normalizar_texto('Host físico'))
+  AND NOT EXISTS (SELECT 1 FROM host_fisico h WHERE h."ip_id" = t."id")
+  AND NOT EXISTS (SELECT 1 FROM servidor_virtual s WHERE s."ip_id" = t."id")`;
+
 export const FUENTES: Record<EntidadConTabla, Fuente> = {
   // The programador reads only id and nombre of the project (D-90): `estado` is never in these queries.
   proyecto: inventario('proyecto', 'texto'),
@@ -67,6 +84,7 @@ export const FUENTES: Record<EntidadConTabla, Fuente> = {
   vlan: inventario('vlan', 'nombre'),
   host_fisico: inventario('host_fisico', 'nombre'),
   servidor_virtual: inventario('servidor_virtual', 'nombre'),
+  ip_para_host: { ...inventario('ip', 'texto'), columna: 'direccion', condicion: IP_PARA_HOST },
 };
 
 // ---- identifiers: the only `Prisma.raw` of the application besides the role of the transaction ----
@@ -101,6 +119,7 @@ function parts(fuente: Fuente, dependenciaId?: number, filtrarEliminados = true)
   // The programador cannot read `eliminado_en` (D-90): for them the row-level policy hides what was deleted.
   if (fuente.conEliminado && filtrarEliminados)
     conditions.push(Prisma.sql`t."eliminado_en" IS NULL`);
+  if (fuente.condicion) conditions.push(fuente.condicion);
   if (fuente.porDependencia) {
     if (dependenciaId === undefined) throw new Error('This entity needs a dependencia.');
     conditions.push(Prisma.sql`t."dependencia_id" = ${dependenciaId}`);

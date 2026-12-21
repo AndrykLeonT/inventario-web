@@ -15,7 +15,7 @@
     type AltaRedInput,
     type AltaVlanInput,
     type EntidadAlta,
-    type FortiAlta,
+    type ValorCatalogoAlta,
     type Sugerencia,
   } from '@inventario/shared';
   import { untrack } from 'svelte';
@@ -34,7 +34,7 @@
   // catalog when saving (HU-06). In a VLAN, choosing the red brings its forti and, if the person then picks another
   // one, a notice says so; it does not stop the save.
   interface Props {
-    entidad: EntidadAlta;
+    entidad: 'red' | 'vlan';
     /** Saves. It throws `ApiError`; its `fields` say which field is wrong. */
     onSubmit: (datos: AltaRedInput | AltaVlanInput) => Promise<void>;
     onCancel: () => void;
@@ -106,7 +106,7 @@
       normalizarTexto(fortiTexto) !== normalizarTexto(fortiDeLaRed),
   );
 
-  const fortiAlta = (): FortiAlta =>
+  const fortiAlta = (): ValorCatalogoAlta =>
     fortiElegido?.id != null ? { id: fortiElegido.id } : { nombre: fortiTexto.trim() };
 
   function validar(): typeof errores {

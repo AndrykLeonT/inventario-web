@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import type { AltaRespuesta, FortiAlta } from '@inventario/shared';
+import type { AltaRespuesta, ValorCatalogoAlta } from '@inventario/shared';
 import { contextOf } from '../../auth/current-user.js';
 import type { SessionUser } from '../../auth/session.service.js';
 import { FieldsException } from '../../errors/fields.exception.js';
@@ -14,11 +14,42 @@ const INVALID = 'Hay datos que no son válidos.';
 const invalid = (campo: string, mensaje: string): FieldsException =>
   new FieldsException(400, 'invalid_request', INVALID, { [campo]: mensaje });
 
-// The alta of a record of the inventory (HU-07, D-121): the only way to create a red or a VLAN. The forti that is typed
-// and does not exist is added to the catalog in the same transaction and with the same `cambio_id`, so the history shows
-// one save and no loose forti stays if the alta fails (HU-06). The database is the barrier (unique names, formats,
-// who writes, D-96, D-97); this service gives the errors a clear message and asks for what the database allows but
-// the rules do not: a red that is not eliminated and a forti that is active.
+/** An IP that another equipment already has: a conflict, like the same message when the database says it. */
+const tomada = (mensaje: string): FieldsException =>
+  new FieldsException(409, 'nombre_duplicado', mensaje, { ipId: mensaje });
+
+/** The catalogs whose value can be typed in an alta: where it lives and what is said when it does not serve. */
+const CATALOGOS = {
+  forti: {
+    tabla: Prisma.sql`forti`,
+    campo: 'forti',
+    lista: 'Elige un forti de la lista.',
+    apagado: 'Ese forti está desactivado.',
+  },
+  tipo_asignacion_ip: {
+    tabla: Prisma.sql`tipo_asignacion_ip`,
+    campo: 'tipoAsignacion',
+    lista: 'Elige un tipo de asignación de la lista.',
+    apagado: 'Ese tipo de asignación está desactivado.',
+  },
+} as const;
+type CatalogoAlta = keyof typeof CATALOGOS;
+
+/** The field that holds the repeated value, by the unique index that refused it. */
+const CAMPO_DUPLICADO: Record<string, string> = {
+  host_fisico_ip_id_key: 'ipId',
+  ip_en_equipo: 'ipId',
+  uq_forti_nombre: 'forti',
+  uq_tipo_asignacion_ip_nombre: 'tipoAsignacion',
+  uq_ip_direccion: 'direccion',
+};
+
+// The alta of a record of the inventory (HU-07, HU-08, D-121, D-122): the only way to create a red, a VLAN or an IP. A
+// value of a catalog that is typed and does not exist (the forti, the type of assignment) is added to the catalog in
+// the same transaction and with the same `cambio_id`, so the history shows one save and nothing loose stays if the
+// alta fails (HU-06). The database is the barrier (unique names and addresses, formats, who writes, D-96, D-97); this
+// service gives the errors a clear message and asks for what the database allows but the rules do not: a red or a VLAN
+// that is not eliminated and a catalog value that is active.
 @Injectable()
 export class AltaService {
   constructor(private readonly transaction: TransactionService) {}
@@ -26,36 +57,12 @@ export class AltaService {
   async crear(actor: SessionUser, alta: AltaInput): Promise<AltaRespuesta> {
     const context = contextOf(actor, { cambioId: randomUUID() });
     try {
-      return await this.transaction.run(context, async (tx) => {
-        const fortiId = await this.resolverForti(tx, alta.datos.forti);
-        const comun = {
-          nombre: alta.datos.nombre,
-          forti_id: fortiId,
-          descripcion: alta.datos.descripcion ?? null,
-          segmento_cidr: alta.datos.segmentoCidr ?? null,
-          estado: alta.datos.activo ? ('activo' as const) : ('inactivo' as const),
-          notas: alta.datos.notas ?? null,
-        };
-        if (alta.entidad === 'red') {
-          const red = await tx.red.create({ data: comun, select: { id: true } });
-          return { id: red.id };
-        }
-        await this.exigirRedVigente(tx, alta.datos.redId);
-        const vlan = await tx.vlan.create({
-          data: {
-            ...comun,
-            red_id: alta.datos.redId,
-            puerta_enlace: alta.datos.puertaEnlace ?? null,
-          },
-          select: { id: true },
-        });
-        return { id: vlan.id };
-      });
+      return await this.transaction.run(context, (tx) => this.insertar(tx, alta));
     } catch (error) {
       const translated = translateAltaError(error);
       if (translated instanceof RegistroConflictError && translated.constraint !== undefined) {
-        // The message goes under the field that holds the repeated name
-        const campo = translated.constraint === 'uq_forti_nombre' ? 'forti' : 'nombre';
+        // The message goes under the field that holds the repeated value
+        const campo = CAMPO_DUPLICADO[translated.constraint] ?? 'nombre';
         throw new FieldsException(409, 'nombre_duplicado', translated.message, {
           [campo]: translated.message,
         });
@@ -64,30 +71,97 @@ export class AltaService {
     }
   }
 
-  /**
-   * The id of the forti: the one that was chosen, or the one that already has that name (the names are compared
-   * without capitals, accents or spaces, like the catalog does), or a new one added now. One that is inactive is not
-   * used: it is kept in the records that have it, but it is not offered anymore.
-   */
-  private async resolverForti(tx: Tx, forti: FortiAlta): Promise<number> {
-    if ('id' in forti) {
-      const found = await tx.forti.findUnique({
-        where: { id: forti.id },
-        select: { id: true, activo: true },
+  private async insertar(tx: Tx, alta: AltaInput): Promise<AltaRespuesta> {
+    const estado = alta.datos.activo ? ('activo' as const) : ('inactivo' as const);
+
+    if (alta.entidad === 'host_fisico') {
+      if (alta.datos.ipId !== undefined) await this.exigirIpParaHost(tx, alta.datos.ipId);
+      const host = await tx.host_fisico.create({
+        data: {
+          nombre: alta.datos.nombre,
+          descripcion: alta.datos.descripcion ?? null,
+          ip_id: alta.datos.ipId ?? null,
+          ubicacion: alta.datos.ubicacion ?? null,
+          estado,
+          notas: alta.datos.notas ?? null,
+        },
+        select: { id: true },
       });
-      if (found === null) throw invalid('forti', 'Elige un forti de la lista.');
-      if (!found.activo) throw invalid('forti', 'Ese forti está desactivado.');
-      return found.id;
+      return { id: host.id };
+    }
+
+    if (alta.entidad === 'ip') {
+      const tipoId = await this.resolverCatalogo(
+        tx,
+        'tipo_asignacion_ip',
+        alta.datos.tipoAsignacion,
+      );
+      await this.exigirVlanVigente(tx, alta.datos.vlanId);
+      const ip = await tx.ip.create({
+        data: {
+          direccion: alta.datos.direccion,
+          vlan_id: alta.datos.vlanId,
+          nombre: alta.datos.nombre ?? null,
+          tipo_asignacion_id: tipoId,
+          estado,
+          notas: alta.datos.notas ?? null,
+        },
+        select: { id: true },
+      });
+      return { id: ip.id };
+    }
+
+    const comun = {
+      nombre: alta.datos.nombre,
+      forti_id: await this.resolverCatalogo(tx, 'forti', alta.datos.forti),
+      descripcion: alta.datos.descripcion ?? null,
+      segmento_cidr: alta.datos.segmentoCidr ?? null,
+      estado,
+      notas: alta.datos.notas ?? null,
+    };
+    if (alta.entidad === 'red') {
+      const red = await tx.red.create({ data: comun, select: { id: true } });
+      return { id: red.id };
+    }
+    await this.exigirRedVigente(tx, alta.datos.redId);
+    const vlan = await tx.vlan.create({
+      data: { ...comun, red_id: alta.datos.redId, puerta_enlace: alta.datos.puertaEnlace ?? null },
+      select: { id: true },
+    });
+    return { id: vlan.id };
+  }
+
+  /**
+   * The id of the value of a catalog: the one that was chosen, or the one that already has that name (the names are
+   * compared without capitals, accents or spaces, like the catalog does), or a new one added now. One that is inactive
+   * is not used: it is kept in the records that have it, but it is not offered anymore.
+   */
+  private async resolverCatalogo(
+    tx: Tx,
+    catalogo: CatalogoAlta,
+    valor: ValorCatalogoAlta,
+  ): Promise<number> {
+    const { tabla, campo, lista, apagado } = CATALOGOS[catalogo];
+    if ('id' in valor) {
+      const found = await tx.$queryRaw<{ id: number; activo: boolean }[]>(
+        Prisma.sql`SELECT "id", "activo" FROM ${tabla} WHERE "id" = ${valor.id}::int`,
+      );
+      if (found[0] === undefined) throw invalid(campo, lista);
+      if (!found[0].activo) throw invalid(campo, apagado);
+      return found[0].id;
     }
     const existentes = await tx.$queryRaw<{ id: number; activo: boolean }[]>(Prisma.sql`
-      SELECT "id", "activo" FROM forti
-       WHERE normalizar_texto("nombre") = normalizar_texto(${forti.nombre})`);
+      SELECT "id", "activo" FROM ${tabla}
+       WHERE normalizar_texto("nombre") = normalizar_texto(${valor.nombre})`);
     const existente = existentes[0];
     if (existente !== undefined) {
-      if (!existente.activo) throw invalid('forti', 'Ese forti está desactivado.');
+      if (!existente.activo) throw invalid(campo, apagado);
       return existente.id;
     }
-    return (await tx.forti.create({ data: { nombre: forti.nombre }, select: { id: true } })).id;
+    const nuevo = await tx.$queryRaw<{ id: number }[]>(
+      Prisma.sql`INSERT INTO ${tabla} ("nombre") VALUES (${valor.nombre}) RETURNING "id"`,
+    );
+    return nuevo[0]!.id;
   }
 
   private async exigirRedVigente(tx: Tx, redId: number): Promise<void> {
@@ -96,5 +170,37 @@ export class AltaService {
       select: { id: true },
     });
     if (red === null) throw invalid('redId', 'Elige una red que exista.');
+  }
+
+  /**
+   * The IP that a host takes: current, of the type host físico (compared by its normalized name, like the list that
+   * the form offers) and that no host or virtual server has. The database refuses the last one too; this says it with
+   * the message of the field.
+   */
+  private async exigirIpParaHost(tx: Tx, ipId: number): Promise<void> {
+    const ip = await tx.ip.findFirst({
+      where: { id: ipId, eliminado_en: null },
+      select: { id: true },
+    });
+    if (ip === null) throw invalid('ipId', 'Elige una IP que exista.');
+    const tipo = await tx.$queryRaw<{ es_host: boolean }[]>(Prisma.sql`
+      SELECT normalizar_texto(ta."nombre") = normalizar_texto('Host físico') AS es_host
+        FROM ip i JOIN tipo_asignacion_ip ta ON ta."id" = i."tipo_asignacion_id"
+       WHERE i."id" = ${ipId}::int`);
+    if (tipo[0]?.es_host !== true) throw invalid('ipId', 'Esa IP no es de tipo host físico.');
+    if ((await tx.host_fisico.count({ where: { ip_id: ipId } })) > 0) {
+      throw tomada('Esa IP ya está asignada a otro host físico.');
+    }
+    if ((await tx.servidor_virtual.count({ where: { ip_id: ipId } })) > 0) {
+      throw tomada('Esa IP ya está asignada a un servidor virtual.');
+    }
+  }
+
+  private async exigirVlanVigente(tx: Tx, vlanId: number): Promise<void> {
+    const vlan = await tx.vlan.findFirst({
+      where: { id: vlanId, eliminado_en: null },
+      select: { id: true },
+    });
+    if (vlan === null) throw invalid('vlanId', 'Elige una VLAN que exista.');
   }
 }

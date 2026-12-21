@@ -37,6 +37,11 @@
     invalid?: boolean;
     /** Route of an existing record ("Ver el existente"). Without it the button selects the record. */
     verExistente?: (existente: Sugerencia) => string | undefined;
+    /**
+     * The list is a choice of what exists (the IP that a host can take), not a name that is created: nothing is asked
+     * about "a similar one already exists".
+     */
+    sinParecido?: boolean;
     /** Called when the person chooses an existing record (from the list or from the warning). */
     onelegir?: (elegido: Sugerencia) => void;
     /** Milliseconds without typing before the suggestions are asked for. */
@@ -52,6 +57,7 @@
     value = $bindable(''),
     seleccion = $bindable(null),
     invalid = false,
+    sinParecido = false,
     verExistente,
     onelegir,
     retraso = 200,
@@ -95,7 +101,7 @@
     const mio = ++pedidoParecido;
     const texto = value.trim();
     const yaElegido = seleccion && normalizarTexto(seleccion.valor) === normalizarTexto(texto);
-    if (texto === '' || yaElegido || !buscable(texto)) {
+    if (sinParecido || texto === '' || yaElegido || !buscable(texto)) {
       parecido = null;
       return;
     }

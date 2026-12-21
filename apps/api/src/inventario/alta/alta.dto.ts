@@ -2,15 +2,22 @@ import { NotFoundException } from '@nestjs/common';
 import {
   esEntidadAlta,
   validarDescripcion,
+  validarDireccionIp,
   validarNombreForti,
+  validarNombreHost,
+  validarNombreIp,
   validarNombreRegistro,
+  validarNombreTipoAsignacion,
   validarNotas,
   validarPuertaEnlace,
   validarSegmentoCidr,
+  validarUbicacion,
+  type AltaHostInput,
+  type AltaIpInput,
   type AltaRedInput,
   type AltaVlanInput,
   type EntidadAlta,
-  type FortiAlta,
+  type ValorCatalogoAlta,
 } from '@inventario/shared';
 import { FieldsException } from '../../errors/fields.exception.js';
 
@@ -25,7 +32,10 @@ export function parseAltaEntidad(value: string): EntidadAlta {
 }
 
 export type AltaInput =
-  { entidad: 'red'; datos: AltaRedInput } | { entidad: 'vlan'; datos: AltaVlanInput };
+  | { entidad: 'red'; datos: AltaRedInput }
+  | { entidad: 'vlan'; datos: AltaVlanInput }
+  | { entidad: 'ip'; datos: AltaIpInput }
+  | { entidad: 'host_fisico'; datos: AltaHostInput };
 
 type Campos = Record<string, string>;
 
@@ -54,60 +64,186 @@ function opcional(
   return texto === '' ? undefined : texto;
 }
 
+/** A required text: what is not a text, or is huge, is the same as nothing, so the validator says it is missing. */
+function requerido(valor: unknown, techo: number): string {
+  return typeof valor === 'string' && valor.length <= techo * 4 ? valor.trim() : '';
+}
+
 const idValido = (valor: unknown): valor is number =>
   typeof valor === 'number' && Number.isInteger(valor) && valor >= 1 && valor <= MAX_ID;
 
-function forti(valor: unknown, campos: Campos): FortiAlta | undefined {
+/**
+ * A value of a catalog: one chosen from the list (`{ id }`) or a name that is typed (`{ nombre }`). `eligeMensaje` is
+ * what is said of an id that is not valid; the validator says what is wrong with a name.
+ */
+function valorCatalogo(
+  valor: unknown,
+  campos: Campos,
+  campo: string,
+  eligeMensaje: string,
+  vacioMensaje: string,
+  validarNombre: (texto: string) => string | null,
+): ValorCatalogoAlta | undefined {
   const dato = record(valor);
   if (dato['id'] !== undefined) {
     if (idValido(dato['id'])) return { id: dato['id'] };
-    campos['forti'] = 'Elige un forti de la lista.';
+    campos[campo] = eligeMensaje;
     return undefined;
   }
   if (typeof dato['nombre'] === 'string' && dato['nombre'].length <= 600) {
     const nombre = dato['nombre'].trim();
-    const problema = validarNombreForti(nombre);
-    if (problema) campos['forti'] = problema;
+    const problema = validarNombre(nombre);
+    if (problema) campos[campo] = problema;
     else return { nombre };
     return undefined;
   }
-  campos['forti'] = 'Elige o escribe un forti.';
+  campos[campo] = vacioMensaje;
   return undefined;
 }
+
+/** What the optional texts have in common (description, notes, segment): each one is checked once it is a text. */
+function revisar(
+  campos: Campos,
+  revisiones: readonly (readonly [string, string | undefined, (texto: string) => string | null])[],
+): void {
+  for (const [campo, texto, validar] of revisiones) {
+    if (campos[campo] === undefined && texto !== undefined) {
+      const problema = validar(texto);
+      if (problema) campos[campo] = problema;
+    }
+  }
+}
+
+const activoValido = (
+  dato: Record<string, unknown>,
+  campos: Campos,
+  activo = 'activa',
+): boolean => {
+  if (typeof dato['activo'] !== 'boolean') campos['activo'] = `Indica si está ${activo}.`;
+  return dato['activo'] === true;
+};
+
+const fallar = (campos: Campos): void => {
+  if (Object.keys(campos).length > 0) {
+    throw new FieldsException(400, 'invalid_request', INVALID, campos);
+  }
+};
 
 /**
  * The body of POST /inventario/:entidad. What is not valid is a 400 that names each field (the web writes the message
  * under it); the optional texts that come empty are left out.
  */
 export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
+  if (entidad === 'ip') return parseIp(body);
+  if (entidad === 'host_fisico') return parseHost(body);
+  return parseRedOVlan(entidad, body);
+}
+
+function parseHost(body: unknown): AltaInput {
   const dato = record(body);
   const campos: Campos = {};
 
-  let nombre = '';
-  if (typeof dato['nombre'] !== 'string' || dato['nombre'].length > 600) {
-    campos['nombre'] = 'Escribe el nombre.';
-  } else {
-    nombre = dato['nombre'].trim();
-    const problema = validarNombreRegistro(nombre);
-    if (problema) campos['nombre'] = problema;
-  }
+  const nombre = requerido(dato['nombre'], 255);
+  const problemaNombre = validarNombreHost(nombre);
+  if (problemaNombre) campos['nombre'] = problemaNombre;
 
-  const fortiElegido = forti(dato['forti'], campos);
+  const descripcion = opcional(dato['descripcion'], 255, campos, 'descripcion');
+  const ubicacion = opcional(dato['ubicacion'], 150, campos, 'ubicacion');
+  const notas = opcional(dato['notas'], 4000, campos, 'notas');
+  // The IP is optional: it is chosen from the list of the free ones, so only its id travels
+  let ipId: number | undefined;
+  if (dato['ipId'] !== undefined && dato['ipId'] !== null) {
+    if (idValido(dato['ipId'])) ipId = dato['ipId'];
+    else campos['ipId'] = 'Elige una IP de la lista.';
+  }
+  const activo = activoValido(dato, campos, 'activo');
+  revisar(campos, [
+    ['descripcion', descripcion, validarDescripcion],
+    ['ubicacion', ubicacion, validarUbicacion],
+    ['notas', notas, validarNotas],
+  ]);
+  fallar(campos);
+
+  return {
+    entidad: 'host_fisico',
+    datos: {
+      nombre,
+      activo,
+      ...(descripcion !== undefined && { descripcion }),
+      ...(ipId !== undefined && { ipId }),
+      ...(ubicacion !== undefined && { ubicacion }),
+      ...(notas !== undefined && { notas }),
+    },
+  };
+}
+
+function parseIp(body: unknown): AltaInput {
+  const dato = record(body);
+  const campos: Campos = {};
+
+  const direccion = requerido(dato['direccion'], 15);
+  const problemaDireccion = validarDireccionIp(direccion);
+  if (problemaDireccion) campos['direccion'] = problemaDireccion;
+
+  let vlanId = 0;
+  if (idValido(dato['vlanId'])) vlanId = dato['vlanId'];
+  else campos['vlanId'] = 'Elige una VLAN de la lista.';
+
+  const nombre = opcional(dato['nombre'], 150, campos, 'nombre');
+  const tipoAsignacion = valorCatalogo(
+    dato['tipoAsignacion'],
+    campos,
+    'tipoAsignacion',
+    'Elige un tipo de asignación de la lista.',
+    'Elige o escribe un tipo de asignación.',
+    validarNombreTipoAsignacion,
+  );
+  const notas = opcional(dato['notas'], 4000, campos, 'notas');
+  const activo = activoValido(dato, campos);
+  revisar(campos, [
+    ['nombre', nombre, validarNombreIp],
+    ['notas', notas, validarNotas],
+  ]);
+  fallar(campos);
+
+  return {
+    entidad: 'ip',
+    datos: {
+      direccion,
+      vlanId,
+      tipoAsignacion: tipoAsignacion!,
+      activo,
+      ...(nombre !== undefined && { nombre }),
+      ...(notas !== undefined && { notas }),
+    },
+  };
+}
+
+function parseRedOVlan(entidad: 'red' | 'vlan', body: unknown): AltaInput {
+  const dato = record(body);
+  const campos: Campos = {};
+
+  const nombre = requerido(dato['nombre'], 150);
+  const problemaNombre = validarNombreRegistro(nombre);
+  if (problemaNombre) campos['nombre'] = problemaNombre;
+
+  const fortiElegido = valorCatalogo(
+    dato['forti'],
+    campos,
+    'forti',
+    'Elige un forti de la lista.',
+    'Elige o escribe un forti.',
+    validarNombreForti,
+  );
   const descripcion = opcional(dato['descripcion'], 255, campos, 'descripcion');
   const segmentoCidr = opcional(dato['segmentoCidr'], 18, campos, 'segmentoCidr');
   const notas = opcional(dato['notas'], 4000, campos, 'notas');
-  if (typeof dato['activo'] !== 'boolean') campos['activo'] = 'Indica si está activa.';
-
-  for (const [campo, texto, validar] of [
+  const activo = activoValido(dato, campos);
+  revisar(campos, [
     ['descripcion', descripcion, validarDescripcion],
     ['segmentoCidr', segmentoCidr, validarSegmentoCidr],
     ['notas', notas, validarNotas],
-  ] as const) {
-    if (campos[campo] === undefined && texto !== undefined) {
-      const problema = validar(texto);
-      if (problema) campos[campo] = problema;
-    }
-  }
+  ]);
 
   let redId = 0;
   let puertaEnlace: string | undefined;
@@ -115,20 +251,14 @@ export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
     if (idValido(dato['redId'])) redId = dato['redId'];
     else campos['redId'] = 'Elige una red de la lista.';
     puertaEnlace = opcional(dato['puertaEnlace'], 15, campos, 'puertaEnlace');
-    if (campos['puertaEnlace'] === undefined && puertaEnlace !== undefined) {
-      const problema = validarPuertaEnlace(puertaEnlace);
-      if (problema) campos['puertaEnlace'] = problema;
-    }
+    revisar(campos, [['puertaEnlace', puertaEnlace, validarPuertaEnlace]]);
   }
-
-  if (Object.keys(campos).length > 0) {
-    throw new FieldsException(400, 'invalid_request', INVALID, campos);
-  }
+  fallar(campos);
 
   const comun: AltaRedInput = {
     nombre,
     forti: fortiElegido!,
-    activo: dato['activo'] as boolean,
+    activo,
     ...(descripcion !== undefined && { descripcion }),
     ...(segmentoCidr !== undefined && { segmentoCidr }),
     ...(notas !== undefined && { notas }),

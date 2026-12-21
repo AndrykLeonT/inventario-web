@@ -55,7 +55,7 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear VLAN' })).toBeTruthy();
   });
 
-  it.each(['ip', 'hosts-fisicos', 'servidores-virtuales'])(
+  it.each(['servidores-virtuales'])(
     '/inventario/%s/nueva does not exist yet: it says so, with the way back',
     (seccion) => {
       open(seccion);
@@ -66,6 +66,54 @@ describe('the screen', () => {
       expect(screen.queryByRole('button', { name: /Crear/ })).toBeNull();
     },
   );
+});
+
+describe('the alta of an IP', () => {
+  it('«Nueva IP» has its title, its way back and the form of an IP', () => {
+    open('ip');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nueva IP');
+    expect(screen.getByRole('link', { name: 'IP' }).getAttribute('href')).toBe('/inventario/ip');
+    expect(screen.getByLabelText(/^Dirección IP/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Crear IP' })).toBeTruthy();
+  });
+
+  it('does not save an IP without its VLAN', async () => {
+    open('ip');
+    await fireEvent.input(screen.getByLabelText(/^Dirección IP/), {
+      target: { value: '10.7.1.9' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Crear IP' }));
+    // the VLAN is required: the form does not save without it
+    expect(await screen.findByText('Elige una VLAN de la lista.')).toBeTruthy();
+    expect(crearRegistro).not.toHaveBeenCalled();
+  });
+});
+
+describe('the alta of a host físico', () => {
+  it('«Nuevo host físico» has its title, its way back and the form of a host', () => {
+    open('hosts-fisicos');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nuevo host físico');
+    expect(screen.getByRole('link', { name: 'Hosts físicos' }).getAttribute('href')).toBe(
+      '/inventario/hosts-fisicos',
+    );
+    expect(screen.getByLabelText(/^Nombre o dominio/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Crear host físico' })).toBeTruthy();
+  });
+
+  it('creates the host and opens its detail', async () => {
+    vi.mocked(crearRegistro).mockResolvedValue({ id: 52 });
+    open('hosts-fisicos');
+    await fireEvent.input(screen.getByLabelText(/^Nombre o dominio/), {
+      target: { value: 'host-01.ejemplo.test' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Crear host físico' }));
+    await waitFor(() => expect(navegar).toHaveBeenCalledWith('/inventario/hosts-fisicos/52'));
+    expect(crearRegistro).toHaveBeenCalledWith('host_fisico', {
+      nombre: 'host-01.ejemplo.test',
+      activo: true,
+    });
+    expect(toast.success).toHaveBeenCalledWith('Host físico creado');
+  });
 });
 
 describe('saving', () => {
