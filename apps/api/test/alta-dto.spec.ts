@@ -25,19 +25,17 @@ function fields(fn: () => unknown): Record<string, string> {
 }
 
 describe('the kind of record', () => {
-  it('red, VLAN, IP and host have an alta', () => {
+  it('red, VLAN, IP, host and virtual server have an alta', () => {
     expect(parseAltaEntidad('red')).toBe('red');
     expect(parseAltaEntidad('vlan')).toBe('vlan');
     expect(parseAltaEntidad('ip')).toBe('ip');
     expect(parseAltaEntidad('host_fisico')).toBe('host_fisico');
+    expect(parseAltaEntidad('servidor_virtual')).toBe('servidor_virtual');
   });
 
-  it.each(['servidor_virtual', 'proyecto', 'RED', '', 'red%20'])(
-    '«%s» has no alta yet: 404',
-    (entidad) => {
-      expect(() => parseAltaEntidad(entidad)).toThrow(NotFoundException);
-    },
-  );
+  it.each(['proyecto', 'RED', '', 'red%20'])('«%s» has no alta yet: 404', (entidad) => {
+    expect(() => parseAltaEntidad(entidad)).toThrow(NotFoundException);
+  });
 });
 
 describe('a valid red', () => {
@@ -341,6 +339,125 @@ describe('what is refused in a host, field by field', () => {
   it.each([null, undefined, 'texto', 42, []])('a body that is %j is refused', (body) => {
     expect(Object.keys(fields(() => parseAltaDto('host_fisico', body))).sort()).toEqual([
       'activo',
+      'nombre',
+    ]);
+  });
+});
+
+const servidor = (extra: Record<string, unknown> = {}) => ({
+  nombre: ' vm-web-01 ',
+  hostFisicoId: 3,
+  activo: true,
+  ...extra,
+});
+
+describe('a valid virtual server', () => {
+  it('only needs the name and the host: the rest is left out and the flags are No', () => {
+    expect(
+      parseAltaDto('servidor_virtual', servidor({ cpu: null, notas: '', ipId: null })),
+    ).toEqual({
+      entidad: 'servidor_virtual',
+      datos: {
+        nombre: 'vm-web-01',
+        hostFisicoId: 3,
+        migrarNube: false,
+        convertirContenedor: false,
+        activo: true,
+      },
+    });
+  });
+
+  it('keeps everything that is given, and a catalog value that is typed goes by its name', () => {
+    expect(
+      parseAltaDto(
+        'servidor_virtual',
+        servidor({
+          cpu: 8,
+          memoriaGb: 16.5,
+          numDiscos: 0,
+          espacioDiscoGb: 500,
+          sistemaOperativo: { id: 4 },
+          versionDocker: { nombre: ' 24.0.1 ' },
+          versionCompose: { id: 2 },
+          ipId: 9,
+          migrarNube: true,
+          convertirContenedor: true,
+          notas: ' Revisar ',
+          activo: false,
+        }),
+      ),
+    ).toEqual({
+      entidad: 'servidor_virtual',
+      datos: {
+        nombre: 'vm-web-01',
+        hostFisicoId: 3,
+        cpu: 8,
+        memoriaGb: 16.5,
+        numDiscos: 0,
+        espacioDiscoGb: 500,
+        sistemaOperativo: { id: 4 },
+        versionDocker: { nombre: '24.0.1' },
+        versionCompose: { id: 2 },
+        ipId: 9,
+        migrarNube: true,
+        convertirContenedor: true,
+        notas: 'Revisar',
+        activo: false,
+      },
+    });
+  });
+});
+
+describe('what is refused in a virtual server, field by field', () => {
+  it.each([
+    [{ nombre: '' }, 'nombre', 'Escribe el nombre.'],
+    [{ nombre: 'x'.repeat(151) }, 'nombre', 'El nombre no puede pasar de 150 caracteres.'],
+    [{ hostFisicoId: undefined }, 'hostFisicoId', 'Elige un host físico de la lista.'],
+    [{ hostFisicoId: 0 }, 'hostFisicoId', 'Elige un host físico de la lista.'],
+    [{ hostFisicoId: '3' }, 'hostFisicoId', 'Elige un host físico de la lista.'],
+    [{ ipId: 0 }, 'ipId', 'Elige una IP de la lista.'],
+    [{ cpu: 0 }, 'cpu', 'La CPU debe ser mayor que 0.'],
+    [{ cpu: 1.5 }, 'cpu', 'La CPU debe ser un número entero.'],
+    [{ cpu: -2 }, 'cpu', 'La CPU debe ser mayor que 0.'],
+    [{ cpu: '4' }, 'cpu', 'Escribe un número.'],
+    [{ cpu: 2_147_483_648 }, 'cpu', 'La CPU es demasiado grande.'],
+    [{ memoriaGb: 0 }, 'memoriaGb', 'La memoria debe ser mayor que 0.'],
+    [{ memoriaGb: 16.555 }, 'memoriaGb', 'La memoria admite hasta dos decimales.'],
+    [{ memoriaGb: 1_000_000 }, 'memoriaGb', 'La memoria es demasiado grande.'],
+    [
+      { memoriaGb: Number.NaN },
+      'memoriaGb',
+      'La memoria debe ser un número, por ejemplo 16 o 16.5.',
+    ],
+    [{ numDiscos: -1 }, 'numDiscos', 'El número de discos no puede ser negativo.'],
+    [{ numDiscos: 2.5 }, 'numDiscos', 'El número de discos debe ser un número entero.'],
+    [{ espacioDiscoGb: 0 }, 'espacioDiscoGb', 'El espacio debe ser mayor que 0.'],
+    [{ espacioDiscoGb: 0.001 }, 'espacioDiscoGb', 'El espacio admite hasta dos decimales.'],
+    [{ espacioDiscoGb: 100_000_000 }, 'espacioDiscoGb', 'El espacio es demasiado grande.'],
+    [
+      { sistemaOperativo: { id: 0 } },
+      'sistemaOperativo',
+      'Elige un sistema operativo de la lista.',
+    ],
+    [
+      { sistemaOperativo: { nombre: ' ' } },
+      'sistemaOperativo',
+      'Escribe el sistema operativo o déjalo en blanco.',
+    ],
+    [{ versionDocker: { id: -1 } }, 'versionDocker', 'Elige una versión de Docker de la lista.'],
+    [{ versionCompose: 'x' }, 'versionCompose', 'Elige o escribe la versión de Docker Compose.'],
+    [{ migrarNube: 'no' }, 'migrarNube', 'Indica Sí o No.'],
+    [{ convertirContenedor: 1 }, 'convertirContenedor', 'Indica Sí o No.'],
+    [{ notas: 'x'.repeat(4001) }, 'notas', 'Las notas no pueden pasar de 4000 caracteres.'],
+    [{ activo: undefined }, 'activo', 'Indica si está activo.'],
+  ])('%j → %s', (extra, campo, mensaje) => {
+    expect(fields(() => parseAltaDto('servidor_virtual', servidor(extra)))[campo]).toBe(mensaje);
+  });
+
+  it.each([null, undefined, 'texto', 42, []])('a body that is %j is refused', (body) => {
+    expect(Object.keys(fields(() => parseAltaDto('servidor_virtual', body))).sort()).toEqual([
+      'activo',
+      'hostFisicoId',
       'nombre',
     ]);
   });

@@ -53,14 +53,15 @@ const inventario = (tabla: string, normalizador: Normalizador): Fuente => ({
 export type EntidadConTabla = Exclude<EntidadSugerencia, 'lenguaje_framework' | 'motor'>;
 
 /**
- * An IP that a host físico can take (HU-09, D-123): current, of the type «Host físico» (compared by its normalized name,
- * like the «Asignada a» of HU-18) and that no host or virtual server has. It repeats what the database refuses to save
- * (`validar_ip_equipo()`, the unique `ip_id`) so that the list does not offer what cannot be chosen.
+ * An IP that an equipment can take (HU-09, HU-10, D-123, D-124): current, of the type that goes with it (compared by its
+ * normalized name, like the «Asignada a» of HU-18) and that no host or virtual server has. It repeats what the database
+ * refuses to save (`validar_ip_equipo()`, the unique `ip_id`) so that the list does not offer what cannot be chosen.
+ * `tipo` is written in this file, never taken from the browser.
  */
-const IP_PARA_HOST = Prisma.sql`
+const ipLibreDeTipo = (tipo: 'Host físico' | 'Servidor virtual') => Prisma.sql`
   EXISTS (SELECT 1 FROM tipo_asignacion_ip ta
            WHERE ta."id" = t."tipo_asignacion_id"
-             AND normalizar_texto(ta."nombre") = normalizar_texto('Host físico'))
+             AND normalizar_texto(ta."nombre") = normalizar_texto(${tipo}::text))
   AND NOT EXISTS (SELECT 1 FROM host_fisico h WHERE h."ip_id" = t."id")
   AND NOT EXISTS (SELECT 1 FROM servidor_virtual s WHERE s."ip_id" = t."id")`;
 
@@ -84,7 +85,16 @@ export const FUENTES: Record<EntidadConTabla, Fuente> = {
   vlan: inventario('vlan', 'nombre'),
   host_fisico: inventario('host_fisico', 'nombre'),
   servidor_virtual: inventario('servidor_virtual', 'nombre'),
-  ip_para_host: { ...inventario('ip', 'texto'), columna: 'direccion', condicion: IP_PARA_HOST },
+  ip_para_host: {
+    ...inventario('ip', 'texto'),
+    columna: 'direccion',
+    condicion: ipLibreDeTipo('Host físico'),
+  },
+  ip_para_servidor_virtual: {
+    ...inventario('ip', 'texto'),
+    columna: 'direccion',
+    condicion: ipLibreDeTipo('Servidor virtual'),
+  },
 };
 
 // ---- identifiers: the only `Prisma.raw` of the application besides the role of the transaction ----

@@ -329,6 +329,17 @@ La IP no se asigna a un equipo aquí: el host físico (HU-09) y el servidor virt
 
 El host no tiene vigencia (D-85) y no se solicita (D-31). El servidor virtual (HU-10) usa la misma lista para su IP con otro tipo.
 
+## 6.12 Alta de servidores virtuales (HU-10, D-124)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `AltaService.crear()` | Para `servidor_virtual`: comprueba el host vigente y la IP (`exigirIpLibre`, que también sirve al host), resuelve sistema operativo y versiones con `resolverCatalogo()` y crea, con un solo `cambio_id`. | `apps/api/src/inventario/alta/alta.service.ts` |
+| `parseAltaDto('servidor_virtual', …)` | Valida nombre, host, números (`validarCpu`, `validarMemoriaGb`, `validarNumDiscos`, `validarEspacioDiscoGb`), catálogos opcionales, IP, las dos banderas, `activo` y notas. | `alta.dto.ts` |
+| Fuente `ip_para_servidor_virtual` | Las IP que se ofrecen: libres y de tipo «Servidor virtual». Comparte con `ip_para_host` la función `ipLibreDeTipo()`. | `apps/api/src/sugerencias/fuentes.ts` |
+| `ServidorVirtualForm` | Formulario de la VM; Docker y Compose vienen escritos con sus versiones usuales. | `apps/web/src/lib/components/inventario/ServidorVirtualForm.svelte` |
+
+Con esta tarea el recorrido red → VLAN → IP → host → VM está completo y se prueba con registros reales. «Servicios que aloja» en el detalle de la VM se agrega en H5.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -405,6 +416,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-07 | Hecha | Alta de redes y VLANs: `POST /api/inventario/:entidad` (`apps/api/src/inventario/alta/`), pantalla `/inventario/<seccion>/nueva` con `RedVlanForm.svelte`, botón «Nueva red» y «Nueva VLAN» en el listado; el forti se elige o se agrega en la misma transacción (D-121). |
 | HU-08 | Hecha | Alta de direcciones IP: `ip` en `POST /api/inventario/:entidad`, pantalla `/inventario/ip/nueva` con `IpForm.svelte` y botón «Nueva IP»; el tipo de asignación se elige o se agrega en la misma transacción y la IP se asigna a un equipo desde el host o la VM (D-122). |
 | HU-09 | Hecha | Alta de hosts físicos: `host_fisico` en `POST /api/inventario/:entidad`, pantalla `/inventario/hosts-fisicos/nueva` con `HostForm.svelte`; la IP se elige entre las libres de tipo host físico (fuente `ip_para_host`, D-123). |
+| HU-10 | Hecha | Alta de servidores virtuales: `servidor_virtual` en `POST /api/inventario/:entidad`, pantalla `/inventario/servidores-virtuales/nueva` con `ServidorVirtualForm.svelte`; host obligatorio, IP libre de tipo servidor virtual (fuente `ip_para_servidor_virtual`) y catálogos que se eligen o se agregan (D-124). |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

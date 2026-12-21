@@ -45,7 +45,10 @@ describe('what the form asks', () => {
     ]) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
-    expect(screen.getByLabelText(/^IP/).hasAttribute('required')).toBe(false);
+    // The asterisk of a required field is in its label
+    const requerido = (id: string) =>
+      document.querySelector(`label[for="${id}"] [aria-hidden="true"]`) !== null;
+    expect([requerido('nombre'), requerido('ip')]).toEqual([true, false]);
     expect(screen.getByRole('button', { name: 'Crear host físico' })).toBeTruthy();
   });
 

@@ -2,6 +2,12 @@
 // validators of the texts and the address of an IP that is or is not inside a segment.
 import { describe, expect, it } from 'vitest';
 import {
+  leerNumero,
+  validarCpu,
+  validarEspacioDiscoGb,
+  validarMemoriaGb,
+  validarNumDiscos,
+  validarValorCatalogo,
   validarNombreHost,
   validarUbicacion,
   esCidrIpv4,
@@ -14,10 +20,10 @@ import {
 } from '../src/altas.js';
 
 describe('the kinds that have an alta', () => {
-  it.each(['red', 'vlan', 'ip', 'host_fisico'])('%s has one', (entidad) => {
+  it.each(['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual'])('%s has one', (entidad) => {
     expect(esEntidadAlta(entidad)).toBe(true);
   });
-  it.each(['servidor_virtual', 'proyecto', 'IP', ''])('%s has none yet', (entidad) => {
+  it.each(['proyecto', 'IP', ''])('%s has none yet', (entidad) => {
     expect(esEntidadAlta(entidad)).toBe(false);
   });
 });
@@ -106,4 +112,73 @@ describe('the name and the location of a host', () => {
       'La ubicación no puede pasar de 150 caracteres.',
     );
   });
+});
+
+describe('the numbers of a virtual server', () => {
+  it('the CPU is a whole number above 0', () => {
+    expect(validarCpu(1)).toBeNull();
+    expect(validarCpu(64)).toBeNull();
+    expect(validarCpu(0)).toBe('La CPU debe ser mayor que 0.');
+    expect(validarCpu(-1)).toBe('La CPU debe ser mayor que 0.');
+    expect(validarCpu(1.5)).toBe('La CPU debe ser un número entero.');
+    expect(validarCpu(Number.NaN)).toBe('La CPU debe ser un número entero.');
+    expect(validarCpu(2_147_483_647)).toBeNull();
+    expect(validarCpu(2_147_483_648)).toBe('La CPU es demasiado grande.');
+  });
+
+  it('the memory is above 0, with up to two decimals, and fits numeric(8,2)', () => {
+    for (const bien of [1, 16, 16.5, 16.25, 0.01, 999_999.99]) {
+      expect(validarMemoriaGb(bien), String(bien)).toBeNull();
+    }
+    expect(validarMemoriaGb(0)).toBe('La memoria debe ser mayor que 0.');
+    expect(validarMemoriaGb(-3)).toBe('La memoria debe ser mayor que 0.');
+    expect(validarMemoriaGb(16.555)).toBe('La memoria admite hasta dos decimales.');
+    expect(validarMemoriaGb(1_000_000)).toBe('La memoria es demasiado grande.');
+    expect(validarMemoriaGb(Number.NaN)).toBe(
+      'La memoria debe ser un número, por ejemplo 16 o 16.5.',
+    );
+  });
+
+  it('the number of disks is a whole number, 0 or more', () => {
+    expect(validarNumDiscos(0)).toBeNull();
+    expect(validarNumDiscos(12)).toBeNull();
+    expect(validarNumDiscos(-1)).toBe('El número de discos no puede ser negativo.');
+    expect(validarNumDiscos(2.5)).toBe('El número de discos debe ser un número entero.');
+    expect(validarNumDiscos(2_147_483_648)).toBe('El número de discos es demasiado grande.');
+  });
+
+  it('the space is above 0, with up to two decimals, and fits numeric(10,2)', () => {
+    for (const bien of [1, 500, 500.5, 0.01, 99_999_999.99]) {
+      expect(validarEspacioDiscoGb(bien), String(bien)).toBeNull();
+    }
+    expect(validarEspacioDiscoGb(0)).toBe('El espacio debe ser mayor que 0.');
+    expect(validarEspacioDiscoGb(0.001)).toBe('El espacio admite hasta dos decimales.');
+    expect(validarEspacioDiscoGb(100_000_000)).toBe('El espacio es demasiado grande.');
+  });
+
+  it('a catalog value that is typed is not empty and has a top', () => {
+    expect(validarValorCatalogo('', 'el sistema operativo')).toBe(
+      'Escribe el sistema operativo o déjalo en blanco.',
+    );
+    expect(validarValorCatalogo('Ubuntu', 'el sistema operativo')).toBeNull();
+    expect(validarValorCatalogo('x'.repeat(151), 'el sistema operativo')).toBe(
+      'El valor no puede pasar de 150 caracteres.',
+    );
+  });
+
+  it.each([
+    ['16', 16],
+    ['16.5', 16.5],
+    ['0', 0],
+    ['007', 7],
+  ])('leerNumero(%s) is %s', (texto, esperado) => {
+    expect(leerNumero(texto)).toBe(esperado);
+  });
+
+  it.each(['', '16,5', '-4', '1e3', '16.', '.5', ' 16', '0x10', 'diez'])(
+    'leerNumero(«%s») is not a number',
+    (texto) => {
+      expect(Number.isNaN(leerNumero(texto))).toBe(true);
+    },
+  );
 });

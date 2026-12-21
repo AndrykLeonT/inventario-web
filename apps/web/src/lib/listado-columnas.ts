@@ -209,6 +209,11 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
     entidad: 'servidor_virtual',
     titulo: 'Servidores virtuales',
     plural: 'servidores virtuales',
+    alta: {
+      boton: 'Nuevo servidor virtual',
+      titulo: 'Nuevo servidor virtual',
+      creado: 'Servidor virtual creado',
+    },
     filtros: [
       {
         clave: 'host_fisico_id',

@@ -135,7 +135,7 @@
 | [x] | HU-07 | Redes y VLANs (con forti). | M | M | HU-17, HU-18 |
 | [x] | HU-08 | Direcciones IP. | M | M | HU-07 |
 | [x] | HU-09 | Hosts físicos. | S | M | HU-08 |
-| [ ] | HU-10 | Servidores virtuales. | M | M | HU-09 |
+| [x] | HU-10 | Servidores virtuales. | M | M | HU-09 |
 
 *(HU-16 es una sola tarea L entregada en tres partes; el hito tiene 8 tareas.)*
 

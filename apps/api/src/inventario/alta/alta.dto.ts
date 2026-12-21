@@ -4,7 +4,12 @@ import {
   validarDescripcion,
   validarDireccionIp,
   validarNombreForti,
+  validarCpu,
+  validarEspacioDiscoGb,
+  validarMemoriaGb,
   validarNombreHost,
+  validarNumDiscos,
+  validarValorCatalogo,
   validarNombreIp,
   validarNombreRegistro,
   validarNombreTipoAsignacion,
@@ -14,6 +19,7 @@ import {
   validarUbicacion,
   type AltaHostInput,
   type AltaIpInput,
+  type AltaServidorInput,
   type AltaRedInput,
   type AltaVlanInput,
   type EntidadAlta,
@@ -35,7 +41,8 @@ export type AltaInput =
   | { entidad: 'red'; datos: AltaRedInput }
   | { entidad: 'vlan'; datos: AltaVlanInput }
   | { entidad: 'ip'; datos: AltaIpInput }
-  | { entidad: 'host_fisico'; datos: AltaHostInput };
+  | { entidad: 'host_fisico'; datos: AltaHostInput }
+  | { entidad: 'servidor_virtual'; datos: AltaServidorInput };
 
 type Campos = Record<string, string>;
 
@@ -114,6 +121,121 @@ function revisar(
   }
 }
 
+/** A number of the form: only a JSON number; `null` and missing are the same as empty. */
+function numeroOpcional(
+  dato: Record<string, unknown>,
+  campo: string,
+  campos: Campos,
+  validar: (n: number) => string | null,
+): number | undefined {
+  const valor = dato[campo];
+  if (valor === undefined || valor === null) return undefined;
+  const problema = typeof valor === 'number' ? validar(valor) : 'Escribe un número.';
+  if (problema) {
+    campos[campo] = problema;
+    return undefined;
+  }
+  return valor as number;
+}
+
+/** A catalog value that may be left out: chosen (`{ id }`) or typed (`{ nombre }`). */
+function catalogoOpcional(
+  dato: Record<string, unknown>,
+  campo: string,
+  campos: Campos,
+  eligeMensaje: string,
+  etiqueta: string,
+): ValorCatalogoAlta | undefined {
+  if (dato[campo] === undefined || dato[campo] === null) return undefined;
+  return valorCatalogo(
+    dato[campo],
+    campos,
+    campo,
+    eligeMensaje,
+    `Elige o escribe ${etiqueta}.`,
+    (texto) => validarValorCatalogo(texto, etiqueta),
+  );
+}
+
+/** A yes/no that is not asked for: missing is No, anything that is not a boolean is refused. */
+function siNoOpcional(dato: Record<string, unknown>, campo: string, campos: Campos): boolean {
+  const valor = dato[campo];
+  if (valor === undefined || valor === null) return false;
+  if (typeof valor !== 'boolean') campos[campo] = 'Indica Sí o No.';
+  return valor === true;
+}
+
+function parseServidor(body: unknown): AltaInput {
+  const dato = record(body);
+  const campos: Campos = {};
+
+  const nombre = requerido(dato['nombre'], 150);
+  const problemaNombre = validarNombreRegistro(nombre);
+  if (problemaNombre) campos['nombre'] = problemaNombre;
+
+  const cpu = numeroOpcional(dato, 'cpu', campos, validarCpu);
+  const memoriaGb = numeroOpcional(dato, 'memoriaGb', campos, validarMemoriaGb);
+  const numDiscos = numeroOpcional(dato, 'numDiscos', campos, validarNumDiscos);
+  const espacioDiscoGb = numeroOpcional(dato, 'espacioDiscoGb', campos, validarEspacioDiscoGb);
+  const sistemaOperativo = catalogoOpcional(
+    dato,
+    'sistemaOperativo',
+    campos,
+    'Elige un sistema operativo de la lista.',
+    'el sistema operativo',
+  );
+  const versionDocker = catalogoOpcional(
+    dato,
+    'versionDocker',
+    campos,
+    'Elige una versión de Docker de la lista.',
+    'la versión de Docker',
+  );
+  const versionCompose = catalogoOpcional(
+    dato,
+    'versionCompose',
+    campos,
+    'Elige una versión de Docker Compose de la lista.',
+    'la versión de Docker Compose',
+  );
+
+  let hostFisicoId = 0;
+  if (idValido(dato['hostFisicoId'])) hostFisicoId = dato['hostFisicoId'];
+  else campos['hostFisicoId'] = 'Elige un host físico de la lista.';
+  let ipId: number | undefined;
+  if (dato['ipId'] !== undefined && dato['ipId'] !== null) {
+    if (idValido(dato['ipId'])) ipId = dato['ipId'];
+    else campos['ipId'] = 'Elige una IP de la lista.';
+  }
+
+  const migrarNube = siNoOpcional(dato, 'migrarNube', campos);
+  const convertirContenedor = siNoOpcional(dato, 'convertirContenedor', campos);
+  const notas = opcional(dato['notas'], 4000, campos, 'notas');
+  const activo = activoValido(dato, campos, 'activo');
+  revisar(campos, [['notas', notas, validarNotas]]);
+  fallar(campos);
+
+  return {
+    entidad: 'servidor_virtual',
+    datos: {
+      nombre,
+      hostFisicoId,
+      migrarNube,
+      convertirContenedor,
+      activo,
+      ...(cpu !== undefined && { cpu }),
+      ...(memoriaGb !== undefined && { memoriaGb }),
+      ...(numDiscos !== undefined && { numDiscos }),
+      ...(espacioDiscoGb !== undefined && { espacioDiscoGb }),
+      ...(sistemaOperativo !== undefined && { sistemaOperativo }),
+      ...(versionDocker !== undefined && { versionDocker }),
+      ...(versionCompose !== undefined && { versionCompose }),
+      ...(ipId !== undefined && { ipId }),
+      ...(notas !== undefined && { notas }),
+    },
+  };
+}
+
 const activoValido = (
   dato: Record<string, unknown>,
   campos: Campos,
@@ -136,6 +258,7 @@ const fallar = (campos: Campos): void => {
 export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
   if (entidad === 'ip') return parseIp(body);
   if (entidad === 'host_fisico') return parseHost(body);
+  if (entidad === 'servidor_virtual') return parseServidor(body);
   return parseRedOVlan(entidad, body);
 }
 

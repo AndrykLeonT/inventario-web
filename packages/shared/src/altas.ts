@@ -3,8 +3,8 @@
 // formats are the `CHECK` of db/01_esquema.sql (`es_ipv4`, `es_cidr_ipv4`) and the names are unique among the
 // records that are not eliminated.
 
-/** The kinds that already have an alta. HU-10 adds servidor virtual. */
-export const ENTIDADES_ALTA = ['red', 'vlan', 'ip', 'host_fisico'] as const;
+/** The kinds that already have an alta. */
+export const ENTIDADES_ALTA = ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual'] as const;
 export type EntidadAlta = (typeof ENTIDADES_ALTA)[number];
 
 export const esEntidadAlta = (value: string): value is EntidadAlta =>
@@ -15,6 +15,13 @@ export const DESCRIPCION_MAX = 255;
 /** The name of a host is a name or a domain: `varchar(255)`. */
 export const NOMBRE_HOST_MAX = 255;
 export const UBICACION_MAX = 150;
+/** What the columns of a virtual server hold: `integer`, `numeric(8,2)` and `numeric(10,2)`. */
+export const ENTERO_MAX = 2_147_483_647;
+export const MEMORIA_GB_MAX = 999_999.99;
+export const ESPACIO_DISCO_GB_MAX = 99_999_999.99;
+/** The values that the form brings written for Docker and Docker Compose (D-85); they are the ones of the seeds. */
+export const VERSION_DOCKER_PREDETERMINADA = '20.10.18';
+export const VERSION_COMPOSE_PREDETERMINADA = '2.11.0';
 export const CIDR_MAX = 18;
 export const IPV4_MAX = 15;
 /** A ceiling for the notes, so that a huge text is not stored; the body of a request is cut at 64 kb anyway. */
@@ -65,6 +72,24 @@ export interface AltaHostInput {
   /** The IP that the host has: one that is free and of the type host físico. Without it the host is saved with no IP. */
   ipId?: number;
   ubicacion?: string;
+  activo: boolean;
+  notas?: string;
+}
+
+export interface AltaServidorInput {
+  nombre: string;
+  cpu?: number;
+  memoriaGb?: number;
+  numDiscos?: number;
+  espacioDiscoGb?: number;
+  sistemaOperativo?: ValorCatalogoAlta;
+  versionDocker?: ValorCatalogoAlta;
+  versionCompose?: ValorCatalogoAlta;
+  hostFisicoId: number;
+  /** The IP that the server has: one that is free and of the type servidor virtual. Without it it is saved with no IP. */
+  ipId?: number;
+  migrarNube: boolean;
+  convertirContenedor: boolean;
   activo: boolean;
   notas?: string;
 }
@@ -129,6 +154,54 @@ export function validarUbicacion(texto: string): string | null {
   return texto.length > UBICACION_MAX
     ? `La ubicación no puede pasar de ${UBICACION_MAX} caracteres.`
     : null;
+}
+
+const esEntero = (n: number): boolean => Number.isFinite(n) && Number.isInteger(n);
+/** At most two decimals, like `numeric(_, 2)`. */
+const tieneHastaDosDecimales = (n: number): boolean =>
+  Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
+
+/** Cores of a virtual server: a whole number above 0 (`CHECK (cpu > 0)`). Optional: the caller does not ask for an empty one. */
+export function validarCpu(n: number): string | null {
+  if (!esEntero(n)) return 'La CPU debe ser un número entero.';
+  if (n < 1) return 'La CPU debe ser mayor que 0.';
+  return n > ENTERO_MAX ? 'La CPU es demasiado grande.' : null;
+}
+
+/** Memory in GB: above 0, with up to two decimals (`numeric(8,2)`). */
+export function validarMemoriaGb(n: number): string | null {
+  if (!Number.isFinite(n)) return 'La memoria debe ser un número, por ejemplo 16 o 16.5.';
+  if (n <= 0) return 'La memoria debe ser mayor que 0.';
+  if (!tieneHastaDosDecimales(n)) return 'La memoria admite hasta dos decimales.';
+  return n > MEMORIA_GB_MAX ? 'La memoria es demasiado grande.' : null;
+}
+
+/** Number of disks: a whole number, 0 or more (`CHECK (num_discos >= 0)`). */
+export function validarNumDiscos(n: number): string | null {
+  if (!esEntero(n)) return 'El número de discos debe ser un número entero.';
+  if (n < 0) return 'El número de discos no puede ser negativo.';
+  return n > ENTERO_MAX ? 'El número de discos es demasiado grande.' : null;
+}
+
+/** Total disk space in GB: above 0, with up to two decimals (`numeric(10,2)`). */
+export function validarEspacioDiscoGb(n: number): string | null {
+  if (!Number.isFinite(n)) return 'El espacio debe ser un número, por ejemplo 500 o 500.5.';
+  if (n <= 0) return 'El espacio debe ser mayor que 0.';
+  if (!tieneHastaDosDecimales(n)) return 'El espacio admite hasta dos decimales.';
+  return n > ESPACIO_DISCO_GB_MAX ? 'El espacio es demasiado grande.' : null;
+}
+
+/** The name of a catalog value that is typed to add it where the field is optional: not empty, as long as a catalog name. */
+export function validarValorCatalogo(texto: string, etiqueta: string): string | null {
+  if (texto === '') return `Escribe ${etiqueta} o déjalo en blanco.`;
+  return texto.length > NOMBRE_REGISTRO_MAX
+    ? `El valor no puede pasar de ${NOMBRE_REGISTRO_MAX} caracteres.`
+    : null;
+}
+
+/** The text of a number field as a number: only digits and, if it has, a point. Anything else is `NaN`. */
+export function leerNumero(texto: string): number {
+  return /^\d+(\.\d+)?$/.test(texto) ? Number(texto) : Number.NaN;
 }
 
 export function validarDescripcion(texto: string): string | null {

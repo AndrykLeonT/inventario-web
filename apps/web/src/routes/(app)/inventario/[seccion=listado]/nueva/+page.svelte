@@ -5,12 +5,13 @@
   import { crearRegistro } from '#lib/alta.ts';
   import HostForm from '#lib/components/inventario/HostForm.svelte';
   import IpForm from '#lib/components/inventario/IpForm.svelte';
+  import ServidorVirtualForm from '#lib/components/inventario/ServidorVirtualForm.svelte';
   import RedVlanForm from '#lib/components/inventario/RedVlanForm.svelte';
   import PantallaError from '#lib/components/layout/PantallaError.svelte';
   import { toast } from '#lib/feedback/toast.svelte.ts';
   import { rutaDetalle, SECCIONES_LISTADO } from '#lib/listado-columnas.ts';
 
-  // The alta of a record of the inventory (HU-07 to HU-09): Nueva red, Nueva VLAN, Nueva IP and Nuevo host físico. The section comes from the address
+  // The alta of a record of the inventory (HU-07 to HU-10): Nueva red, Nueva VLAN, Nueva IP, Nuevo host físico and Nuevo servidor virtual. The section comes from the address
   // (`/inventario/redes/nueva`); one that has no alta yet is answered like a record that does not exist.
   const seccionClave = $derived(page.params['seccion'] ?? '');
   const seccion = $derived(SECCIONES_LISTADO[seccionClave]);
@@ -42,6 +43,8 @@
       <IpForm onSubmit={guardar} onCancel={volver} />
     {:else if entidad === 'host_fisico'}
       <HostForm onSubmit={guardar} onCancel={volver} />
+    {:else if entidad === 'servidor_virtual'}
+      <ServidorVirtualForm onSubmit={guardar} onCancel={volver} />
     {:else}
       <RedVlanForm {entidad} onSubmit={guardar} onCancel={volver} />
     {/if}

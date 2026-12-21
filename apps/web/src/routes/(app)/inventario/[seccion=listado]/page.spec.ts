@@ -672,15 +672,10 @@ describe('the button to create (HU-07)', () => {
     ['vlans', 'Nueva VLAN', '/inventario/vlans/nueva'],
     ['ip', 'Nueva IP', '/inventario/ip/nueva'],
     ['hosts-fisicos', 'Nuevo host físico', '/inventario/hosts-fisicos/nueva'],
+    ['servidores-virtuales', 'Nuevo servidor virtual', '/inventario/servidores-virtuales/nueva'],
   ])('/inventario/%s offers «%s»', async (seccion, texto, href) => {
     open(seccion);
     await screen.findByText('Red 1');
     expect(screen.getByRole('link', { name: texto }).getAttribute('href')).toBe(href);
-  });
-
-  it.each(['servidores-virtuales'])('/inventario/%s does not offer it yet', async (seccion) => {
-    open(seccion);
-    await screen.findByText('Red 1');
-    expect(screen.queryByRole('link', { name: /^Nuev/ })).toBeNull();
   });
 });

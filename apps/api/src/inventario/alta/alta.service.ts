@@ -32,12 +32,34 @@ const CATALOGOS = {
     lista: 'Elige un tipo de asignación de la lista.',
     apagado: 'Ese tipo de asignación está desactivado.',
   },
+  sistema_operativo: {
+    tabla: Prisma.sql`sistema_operativo`,
+    campo: 'sistemaOperativo',
+    lista: 'Elige un sistema operativo de la lista.',
+    apagado: 'Ese sistema operativo está desactivado.',
+  },
+  version_docker: {
+    tabla: Prisma.sql`version_docker`,
+    campo: 'versionDocker',
+    lista: 'Elige una versión de Docker de la lista.',
+    apagado: 'Esa versión de Docker está desactivada.',
+  },
+  version_compose: {
+    tabla: Prisma.sql`version_compose`,
+    campo: 'versionCompose',
+    lista: 'Elige una versión de Docker Compose de la lista.',
+    apagado: 'Esa versión de Docker Compose está desactivada.',
+  },
 } as const;
 type CatalogoAlta = keyof typeof CATALOGOS;
 
 /** The field that holds the repeated value, by the unique index that refused it. */
 const CAMPO_DUPLICADO: Record<string, string> = {
   host_fisico_ip_id_key: 'ipId',
+  servidor_virtual_ip_id_key: 'ipId',
+  uq_sistema_operativo_nombre: 'sistemaOperativo',
+  uq_version_docker_nombre: 'versionDocker',
+  uq_version_compose_nombre: 'versionCompose',
   ip_en_equipo: 'ipId',
   uq_forti_nombre: 'forti',
   uq_tipo_asignacion_ip_nombre: 'tipoAsignacion',
@@ -75,7 +97,9 @@ export class AltaService {
     const estado = alta.datos.activo ? ('activo' as const) : ('inactivo' as const);
 
     if (alta.entidad === 'host_fisico') {
-      if (alta.datos.ipId !== undefined) await this.exigirIpParaHost(tx, alta.datos.ipId);
+      if (alta.datos.ipId !== undefined) {
+        await this.exigirIpLibre(tx, alta.datos.ipId, 'host_fisico');
+      }
       const host = await tx.host_fisico.create({
         data: {
           nombre: alta.datos.nombre,
@@ -88,6 +112,34 @@ export class AltaService {
         select: { id: true },
       });
       return { id: host.id };
+    }
+
+    if (alta.entidad === 'servidor_virtual') {
+      const d = alta.datos;
+      await this.exigirHostVigente(tx, d.hostFisicoId);
+      if (d.ipId !== undefined) await this.exigirIpLibre(tx, d.ipId, 'servidor_virtual');
+      const catalogo = async (nombre: CatalogoAlta, valor: ValorCatalogoAlta | undefined) =>
+        valor === undefined ? null : this.resolverCatalogo(tx, nombre, valor);
+      const servidor = await tx.servidor_virtual.create({
+        data: {
+          nombre: d.nombre,
+          cpu: d.cpu ?? null,
+          memoria_gb: d.memoriaGb ?? null,
+          num_discos: d.numDiscos ?? null,
+          espacio_disco_gb: d.espacioDiscoGb ?? null,
+          sistema_operativo_id: await catalogo('sistema_operativo', d.sistemaOperativo),
+          version_docker_id: await catalogo('version_docker', d.versionDocker),
+          version_compose_id: await catalogo('version_compose', d.versionCompose),
+          host_fisico_id: d.hostFisicoId,
+          ip_id: d.ipId ?? null,
+          migrar_nube: d.migrarNube,
+          convertir_contenedor: d.convertirContenedor,
+          estado,
+          notas: d.notas ?? null,
+        },
+        select: { id: true },
+      });
+      return { id: servidor.id };
     }
 
     if (alta.entidad === 'ip') {
@@ -173,27 +225,46 @@ export class AltaService {
   }
 
   /**
-   * The IP that a host takes: current, of the type host físico (compared by its normalized name, like the list that
-   * the form offers) and that no host or virtual server has. The database refuses the last one too; this says it with
-   * the message of the field.
+   * The IP that an equipment takes: current, of the type that goes with it (compared by its normalized name, like the
+   * list that the form offers) and that no host or virtual server has. The database refuses the last one too; this says
+   * it with the message of the field. `equipo` is the kind that is being created.
    */
-  private async exigirIpParaHost(tx: Tx, ipId: number): Promise<void> {
+  private async exigirIpLibre(
+    tx: Tx,
+    ipId: number,
+    equipo: 'host_fisico' | 'servidor_virtual',
+  ): Promise<void> {
+    const propio = equipo === 'host_fisico' ? 'host físico' : 'servidor virtual';
     const ip = await tx.ip.findFirst({
       where: { id: ipId, eliminado_en: null },
       select: { id: true },
     });
     if (ip === null) throw invalid('ipId', 'Elige una IP que exista.');
-    const tipo = await tx.$queryRaw<{ es_host: boolean }[]>(Prisma.sql`
-      SELECT normalizar_texto(ta."nombre") = normalizar_texto('Host físico') AS es_host
+    const tipo = await tx.$queryRaw<{ coincide: boolean }[]>(Prisma.sql`
+      SELECT normalizar_texto(ta."nombre") = normalizar_texto(${propio}::text) AS coincide
         FROM ip i JOIN tipo_asignacion_ip ta ON ta."id" = i."tipo_asignacion_id"
        WHERE i."id" = ${ipId}::int`);
-    if (tipo[0]?.es_host !== true) throw invalid('ipId', 'Esa IP no es de tipo host físico.');
-    if ((await tx.host_fisico.count({ where: { ip_id: ipId } })) > 0) {
-      throw tomada('Esa IP ya está asignada a otro host físico.');
+    if (tipo[0]?.coincide !== true) throw invalid('ipId', `Esa IP no es de tipo ${propio}.`);
+    const enHost = (await tx.host_fisico.count({ where: { ip_id: ipId } })) > 0;
+    const enServidor = (await tx.servidor_virtual.count({ where: { ip_id: ipId } })) > 0;
+    if (enHost) {
+      throw tomada(
+        `Esa IP ya está asignada a ${equipo === 'host_fisico' ? 'otro' : 'un'} host físico.`,
+      );
     }
-    if ((await tx.servidor_virtual.count({ where: { ip_id: ipId } })) > 0) {
-      throw tomada('Esa IP ya está asignada a un servidor virtual.');
+    if (enServidor) {
+      throw tomada(
+        `Esa IP ya está asignada a ${equipo === 'servidor_virtual' ? 'otro' : 'un'} servidor virtual.`,
+      );
     }
+  }
+
+  private async exigirHostVigente(tx: Tx, hostId: number): Promise<void> {
+    const host = await tx.host_fisico.findFirst({
+      where: { id: hostId, eliminado_en: null },
+      select: { id: true },
+    });
+    if (host === null) throw invalid('hostFisicoId', 'Elige un host físico que exista.');
   }
 
   private async exigirVlanVigente(tx: Tx, vlanId: number): Promise<void> {

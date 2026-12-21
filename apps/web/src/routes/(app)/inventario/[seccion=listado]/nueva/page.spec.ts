@@ -55,8 +55,8 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear VLAN' })).toBeTruthy();
   });
 
-  it.each(['servidores-virtuales'])(
-    '/inventario/%s/nueva does not exist yet: it says so, with the way back',
+  it.each(['proyectos', 'algo-que-no-existe'])(
+    '/inventario/%s/nueva is not a form of the inventory: it says so, with the way back',
     (seccion) => {
       open(seccion);
       expect(screen.getByText('No encontramos esa página')).toBeTruthy();
@@ -113,6 +113,26 @@ describe('the alta of a host físico', () => {
       activo: true,
     });
     expect(toast.success).toHaveBeenCalledWith('Host físico creado');
+  });
+});
+
+describe('the alta of a servidor virtual', () => {
+  it('«Nuevo servidor virtual» has its title, its way back and the form', () => {
+    open('servidores-virtuales');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nuevo servidor virtual');
+    expect(screen.getByRole('link', { name: 'Servidores virtuales' }).getAttribute('href')).toBe(
+      '/inventario/servidores-virtuales',
+    );
+    expect(screen.getByLabelText(/^Host físico/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Crear servidor virtual' })).toBeTruthy();
+  });
+
+  it('does not save one without its host', async () => {
+    open('servidores-virtuales');
+    await fireEvent.input(screen.getByLabelText(/^Nombre/), { target: { value: 'vm-web-01' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Crear servidor virtual' }));
+    expect(await screen.findByText('Elige un host físico de la lista.')).toBeTruthy();
+    expect(crearRegistro).not.toHaveBeenCalled();
   });
 });
 
