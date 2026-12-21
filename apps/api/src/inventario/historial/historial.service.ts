@@ -12,7 +12,12 @@ import type { SessionUser } from '../../auth/session.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { TransactionService, type Tx } from '../../prisma/transaction.service.js';
 import { NOT_FOUND } from '../detalle/detalle.dto.js';
-import { CAMPOS_ENLAZADOS, TABLA_HISTORIAL } from './historial.registry.js';
+import {
+  CAMPOS_ENLAZADOS,
+  FILTRO_HISTORIAL,
+  TABLA_HISTORIAL,
+  TABLAS_DEL_HISTORIAL,
+} from './historial.registry.js';
 
 interface Fila {
   cambio_id: string;
@@ -42,23 +47,24 @@ export class HistorialService {
     pagina: number,
   ): Promise<HistorialRespuesta> {
     const tabla = TABLA_HISTORIAL[entidad];
+    const tipo = FILTRO_HISTORIAL[entidad];
+    const tablas = [...TABLAS_DEL_HISTORIAL[entidad]];
 
     return this.transaction.run(contextOf(actor), async (tx) => {
       const existe = await tx.$queryRaw<unknown[]>(
-        Prisma.sql`SELECT 1 FROM ${tabla} WHERE "id" = ${id}::int`,
+        Prisma.sql`SELECT 1 FROM ${tabla} WHERE "id" = ${id}::int ${tipo ? Prisma.sql`AND ${tipo}` : Prisma.empty}`,
       );
       if (existe.length === 0) throw new NotFoundException(NOT_FOUND);
 
-      const nombreTabla = String(entidad);
       const [{ total }] = await tx.$queryRaw<{ total: number }[]>(Prisma.sql`
         SELECT count(DISTINCT "cambio_id")::int AS total
           FROM historial_cambios
-         WHERE "tabla" = ${nombreTabla} AND "registro_id" = ${id}::int`);
+         WHERE "tabla" = ANY(${tablas}::text[]) AND "registro_id" = ${id}::int`);
 
       const guardados = await tx.$queryRaw<{ cambio_id: string }[]>(Prisma.sql`
         SELECT "cambio_id"::text AS cambio_id
           FROM historial_cambios
-         WHERE "tabla" = ${nombreTabla} AND "registro_id" = ${id}::int
+         WHERE "tabla" = ANY(${tablas}::text[]) AND "registro_id" = ${id}::int
          GROUP BY "cambio_id"
          ORDER BY min("fecha") DESC, min("id") DESC
          LIMIT ${TAMANO_HISTORIAL}::int OFFSET ${(pagina - 1) * TAMANO_HISTORIAL}::int`);
@@ -71,7 +77,7 @@ export class HistorialService {
                h."fecha" AS fecha, u."nombre_completo" AS usuario
           FROM historial_cambios h
           LEFT JOIN usuario u ON u."id" = h."usuario_id"
-         WHERE h."tabla" = ${nombreTabla} AND h."registro_id" = ${id}::int
+         WHERE h."tabla" = ANY(${tablas}::text[]) AND h."registro_id" = ${id}::int
            AND h."cambio_id" = ANY(${guardados.map((g) => g.cambio_id)}::uuid[])
          ORDER BY h."id"`);
 

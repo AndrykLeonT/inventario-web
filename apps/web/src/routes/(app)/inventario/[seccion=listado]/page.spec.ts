@@ -132,9 +132,18 @@ describe('what it asks for', () => {
     const valid = (param: string) =>
       !('issues' in (params.listado['~standard'].validate(param) as object));
     expect(
-      ['redes', 'vlans', 'ip', 'hosts-fisicos', 'servidores-virtuales', 'proyectos'].every(valid),
+      [
+        'redes',
+        'vlans',
+        'ip',
+        'hosts-fisicos',
+        'servidores-virtuales',
+        'proyectos',
+        'aplicaciones',
+        'apis',
+      ].every(valid),
     ).toBe(true);
-    for (const other of ['aplicaciones', 'panel', '__proto__', 'constructor', 'red', '']) {
+    for (const other of ['bases-de-datos', 'panel', '__proto__', 'constructor', 'red', '']) {
       expect(valid(other), other).toBe(false);
     }
   });

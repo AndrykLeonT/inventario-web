@@ -149,7 +149,7 @@
 | Estado | ID | Tarea | Tam. | Prior. | Depende de |
 |:-:|---|---|:-:|:-:|---|
 | [x] | HU-11 | Proyectos (con aviso de duplicado). | M | M | H4 |
-| [ ] | HU-12 | Servicios: aplicaciones y APIs (alta común con extensión). | M | M | HU-11, HT-17 |
+| [x] | HU-12 | Servicios: aplicaciones y APIs (alta común con extensión). | M | M | HU-11, HT-17 |
 | [ ] | HU-13 | Servicios de base de datos, con respaldos. | M | M | HU-12 |
 | [ ] | HU-50 | API: alta, detalle, edición y eliminación. | M | M | HU-12 |
 | [ ] | HU-14 | Dependencias entre servicios (consume y consulta). Al editar, las filas de `servicio_relacion` se reemplazan y el cambio queda en el historial. | S | M | HU-12, HU-13 |

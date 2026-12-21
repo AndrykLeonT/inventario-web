@@ -346,7 +346,17 @@ describe('the envelope', () => {
       const proyecto = await tx.proyecto.create({
         data: { nombre: 'Proyecto HU-17', dependencia_id: dependencia.id },
       });
+      const aplicacion = await tx.servicio.create({
+        data: { tipo: 'aplicacion', nombre: 'App HU-17', proyecto_id: proyecto.id },
+      });
+      await tx.aplicacion.create({ data: { servicio_id: aplicacion.id } });
+      const api = await tx.servicio.create({
+        data: { tipo: 'api', nombre: 'API HU-17', proyecto_id: proyecto.id },
+      });
+      await tx.api.create({ data: { servicio_id: api.id } });
       const ids = {
+        aplicacion: aplicacion.id,
+        api: api.id,
         red: red.id,
         vlan: vlan.id,
         ip: ip9.id,

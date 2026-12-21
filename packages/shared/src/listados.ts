@@ -9,6 +9,8 @@ export const ENTIDADES_LISTADO = [
   'host_fisico',
   'servidor_virtual',
   'proyecto',
+  'aplicacion',
+  'api',
 ] as const;
 export type EntidadListado = (typeof ENTIDADES_LISTADO)[number];
 
@@ -88,6 +90,39 @@ export const LISTADO_OPCIONES = {
   proyecto: {
     orden: ['nombre', 'dependencia', 'area', 'servicios', 'solicitudes', 'estado'],
     filtros: ['dependencia_id', 'area_id'],
+  },
+  aplicacion: {
+    orden: [
+      'nombre',
+      'proyecto',
+      'tipo_componente',
+      'despliegue',
+      'criticidad',
+      'servidor_virtual',
+      'estado',
+      'fecha_vencimiento',
+    ],
+    filtros: [
+      'proyecto_id',
+      'tipo_componente_id',
+      'arquitectura_id',
+      'despliegue_id',
+      'criticidad_id',
+      'servidor_virtual_id',
+    ],
+  },
+  api: {
+    orden: [
+      'nombre',
+      'proyecto',
+      'estilo',
+      'despliegue',
+      'criticidad',
+      'servidor_virtual',
+      'estado',
+      'fecha_vencimiento',
+    ],
+    filtros: ['proyecto_id', 'estilo_id', 'despliegue_id', 'criticidad_id', 'servidor_virtual_id'],
   },
 } as const satisfies Record<
   EntidadListado,

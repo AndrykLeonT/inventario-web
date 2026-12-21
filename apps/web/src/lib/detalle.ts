@@ -66,11 +66,14 @@ export function formatearInstante(iso: string): string {
 
 const NUMERO = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
 
-export type Formato = 'texto' | 'mono' | 'numero' | 'gb' | 'si_no' | 'vencimiento';
+export type Formato =
+  'texto' | 'mono' | 'numero' | 'gb' | 'si_no' | 'si_no_o_vacio' | 'vencimiento';
 
 /** What the screen writes for a value; a field that was left empty says «No aplica» (HU-18). */
 export function formatearValor(valor: ValorDato | undefined, formato: Formato = 'texto'): string {
   if (formato === 'si_no') return valor === true ? 'Sí' : 'No';
+  // A question that can be left unanswered («¿Es propia?»): empty is «No aplica», not No
+  if (formato === 'si_no_o_vacio' && typeof valor === 'boolean') return valor ? 'Sí' : 'No';
   // D-92: an expiry that is empty is indefinite, not «not applicable»
   if (formato === 'vencimiento')
     return typeof valor === 'string' ? formatearFecha(valor) : 'Indefinido';
@@ -104,6 +107,30 @@ interface DetalleConfig {
   /** The relations in blocks, as the design groups them. */
   grupos: { titulo: string; relaciones: RelacionConfig[] }[];
 }
+
+const SERVICIOS_DEL_PROYECTO: RelacionConfig = {
+  clave: 'servicios',
+  etiqueta: 'Aplicaciones y APIs de este proyecto',
+  vacio: 'Este proyecto todavía no tiene aplicaciones ni APIs.',
+};
+
+/** What an aplicacion and an API point to (HU-12): their proyecto and the virtual server where they are. */
+const GRUPOS_DEL_SERVICIO: DetalleConfig['grupos'] = [
+  {
+    titulo: 'Proyecto',
+    relaciones: [{ clave: 'proyecto', etiqueta: 'Proyecto', vacio: 'Sin proyecto.' }],
+  },
+  {
+    titulo: 'Servidor virtual',
+    relaciones: [
+      {
+        clave: 'servidor_virtual',
+        etiqueta: 'Servidor virtual',
+        vacio: 'Este servicio no está en un servidor virtual.',
+      },
+    ],
+  },
+];
 
 export const DETALLES: Record<EntidadListado, DetalleConfig> = {
   red: {
@@ -210,8 +237,8 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       },
     ],
   },
-  // Its services and its solicitudes are listed when their own detail exists (HU-12, H6): until then there is nothing
-  // to link to, and the listing of the proyectos counts them.
+  // Its services are listed (HU-12); its solicitudes when their own detail exists (H6): until then the listing of the
+  // proyectos counts them.
   proyecto: {
     tipo: 'Proyecto',
     campos: [
@@ -221,7 +248,50 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'area', etiqueta: 'Área' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
-    grupos: [],
+    grupos: [
+      {
+        titulo: 'Servicios',
+        relaciones: [SERVICIOS_DEL_PROYECTO],
+      },
+    ],
+  },
+  aplicacion: {
+    tipo: 'Aplicación',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'proyecto', etiqueta: 'Proyecto' },
+      { clave: 'tipo_componente', etiqueta: 'Tipo de componente' },
+      { clave: 'arquitectura', etiqueta: 'Arquitectura' },
+      { clave: 'despliegue', etiqueta: 'Despliegue' },
+      { clave: 'criticidad', etiqueta: 'Criticidad' },
+      { clave: 'lenguaje_framework', etiqueta: 'Lenguaje o framework' },
+      { clave: 'version_lenguaje', etiqueta: 'Versión del lenguaje' },
+      { clave: 'repositorio', etiqueta: 'Repositorio' },
+      { clave: 'es_propia', etiqueta: '¿Es propia?', formato: 'si_no_o_vacio' },
+      { clave: 'propietario', etiqueta: 'Propietario o líder técnico' },
+      { clave: 'host_fqdn', etiqueta: 'Host o FQDN', formato: 'mono' },
+      { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: GRUPOS_DEL_SERVICIO,
+  },
+  api: {
+    tipo: 'API',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'proyecto', etiqueta: 'Proyecto' },
+      { clave: 'estilo', etiqueta: 'Estilo de la API' },
+      { clave: 'version_api', etiqueta: 'Versión de la API' },
+      { clave: 'despliegue', etiqueta: 'Despliegue' },
+      { clave: 'criticidad', etiqueta: 'Criticidad' },
+      { clave: 'lenguaje_framework', etiqueta: 'Lenguaje o framework' },
+      { clave: 'version_lenguaje', etiqueta: 'Versión del lenguaje' },
+      { clave: 'repositorio', etiqueta: 'Repositorio' },
+      { clave: 'propietario', etiqueta: 'Propietario o líder técnico' },
+      { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: GRUPOS_DEL_SERVICIO,
   },
   servidor_virtual: {
     tipo: 'Servidor virtual',
@@ -246,6 +316,16 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
         relaciones: [
           { clave: 'host_fisico', etiqueta: 'Host físico', vacio: 'Sin host físico.' },
           { clave: 'ip', etiqueta: 'IP', vacio: 'Este servidor no tiene dirección IP.' },
+        ],
+      },
+      {
+        titulo: 'Servicios que aloja',
+        relaciones: [
+          {
+            clave: 'servicios',
+            etiqueta: 'Aplicaciones y APIs de este servidor',
+            vacio: 'Este servidor todavía no aloja aplicaciones ni APIs.',
+          },
         ],
       },
     ],

@@ -162,6 +162,94 @@ export const DEFINICIONES: Record<EntidadListado, DefinicionListado> = {
     filtros: { dependencia_id: Prisma.sql`t."dependencia_id"`, area_id: Prisma.sql`t."area_id"` },
   },
 
+  // An aplicacion and an API are rows of `servicio` (`t`, filtered by its type) with their extension (`e`, HU-12, D-126).
+  aplicacion: {
+    from: Prisma.sql`servicio t
+      JOIN aplicacion e ON e."servicio_id" = t."id" AND t."tipo" = 'aplicacion'
+      JOIN proyecto p ON p."id" = t."proyecto_id"
+      LEFT JOIN tipo_componente tc ON tc."id" = e."tipo_componente_id"
+      LEFT JOIN despliegue d ON d."id" = e."despliegue_id"
+      LEFT JOIN criticidad c ON c."id" = t."criticidad_id"
+      LEFT JOIN servidor_virtual sv ON sv."id" = t."servidor_virtual_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."proyecto_id" AS proyecto_id, p."nombre" AS proyecto,
+      e."tipo_componente_id" AS tipo_componente_id, tc."nombre" AS tipo_componente,
+      e."arquitectura_id" AS arquitectura_id,
+      e."despliegue_id" AS despliegue_id, d."nombre" AS despliegue,
+      t."criticidad_id" AS criticidad_id, c."nombre" AS criticidad,
+      t."servidor_virtual_id" AS servidor_virtual_id, sv."nombre" AS servidor_virtual,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`p."nombre"`,
+      Prisma.sql`tc."nombre"`,
+      Prisma.sql`d."nombre"`,
+      Prisma.sql`sv."nombre"`,
+      Prisma.sql`e."propietario"`,
+      Prisma.sql`e."host_fqdn"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      proyecto: texto(Prisma.sql`p."nombre"`),
+      tipo_componente: texto(Prisma.sql`tc."nombre"`),
+      despliegue: texto(Prisma.sql`d."nombre"`),
+      criticidad: texto(Prisma.sql`c."nombre"`),
+      servidor_virtual: texto(Prisma.sql`sv."nombre"`),
+      estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
+    },
+    filtros: {
+      proyecto_id: Prisma.sql`t."proyecto_id"`,
+      tipo_componente_id: Prisma.sql`e."tipo_componente_id"`,
+      arquitectura_id: Prisma.sql`e."arquitectura_id"`,
+      despliegue_id: Prisma.sql`e."despliegue_id"`,
+      criticidad_id: Prisma.sql`t."criticidad_id"`,
+      servidor_virtual_id: Prisma.sql`t."servidor_virtual_id"`,
+    },
+  },
+
+  api: {
+    from: Prisma.sql`servicio t
+      JOIN api e ON e."servicio_id" = t."id" AND t."tipo" = 'api'
+      JOIN proyecto p ON p."id" = t."proyecto_id"
+      LEFT JOIN estilo_api es ON es."id" = e."estilo_id"
+      LEFT JOIN despliegue d ON d."id" = e."despliegue_id"
+      LEFT JOIN criticidad c ON c."id" = t."criticidad_id"
+      LEFT JOIN servidor_virtual sv ON sv."id" = t."servidor_virtual_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."proyecto_id" AS proyecto_id, p."nombre" AS proyecto,
+      e."estilo_id" AS estilo_id, es."nombre" AS estilo, e."version_api" AS version_api,
+      e."despliegue_id" AS despliegue_id, d."nombre" AS despliegue,
+      t."criticidad_id" AS criticidad_id, c."nombre" AS criticidad,
+      t."servidor_virtual_id" AS servidor_virtual_id, sv."nombre" AS servidor_virtual,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`p."nombre"`,
+      Prisma.sql`es."nombre"`,
+      Prisma.sql`d."nombre"`,
+      Prisma.sql`sv."nombre"`,
+      Prisma.sql`e."propietario"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      proyecto: texto(Prisma.sql`p."nombre"`),
+      estilo: texto(Prisma.sql`es."nombre"`),
+      despliegue: texto(Prisma.sql`d."nombre"`),
+      criticidad: texto(Prisma.sql`c."nombre"`),
+      servidor_virtual: texto(Prisma.sql`sv."nombre"`),
+      estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
+    },
+    filtros: {
+      proyecto_id: Prisma.sql`t."proyecto_id"`,
+      estilo_id: Prisma.sql`e."estilo_id"`,
+      despliegue_id: Prisma.sql`e."despliegue_id"`,
+      criticidad_id: Prisma.sql`t."criticidad_id"`,
+      servidor_virtual_id: Prisma.sql`t."servidor_virtual_id"`,
+    },
+  },
+
   servidor_virtual: {
     from: Prisma.sql`servidor_virtual t
       JOIN host_fisico h ON h."id" = t."host_fisico_id"

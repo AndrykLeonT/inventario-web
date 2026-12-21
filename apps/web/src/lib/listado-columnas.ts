@@ -101,7 +101,87 @@ const conteo = (clave: string, titulo: string, ancho = '8rem'): Columna<ListadoF
   alinear: 'derecha',
 });
 
+const FILTRO_PROYECTO: FiltroListado = {
+  clave: 'proyecto_id',
+  etiqueta: 'Proyecto',
+  etiquetaTodas: 'Proyecto: todos',
+  origen: { tipo: 'listado', entidad: 'proyecto' },
+};
+const FILTRO_DESPLIEGUE: FiltroListado = {
+  clave: 'despliegue_id',
+  etiqueta: 'Despliegue',
+  origen: { tipo: 'catalogo', catalogo: 'despliegue' },
+};
+const FILTRO_CRITICIDAD: FiltroListado = {
+  clave: 'criticidad_id',
+  etiqueta: 'Criticidad',
+  etiquetaTodas: 'Criticidad: todas',
+  origen: { tipo: 'catalogo', catalogo: 'criticidad' },
+};
+
 export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
+  aplicaciones: {
+    entidad: 'aplicacion',
+    titulo: 'Aplicaciones',
+    plural: 'aplicaciones',
+    alta: { boton: 'Nueva aplicación', titulo: 'Nueva aplicación', creado: 'Aplicación creada' },
+    filtros: [
+      FILTRO_PROYECTO,
+      {
+        clave: 'tipo_componente_id',
+        etiqueta: 'Tipo de componente',
+        origen: { tipo: 'catalogo', catalogo: 'tipo_componente' },
+      },
+      {
+        clave: 'arquitectura_id',
+        etiqueta: 'Arquitectura',
+        etiquetaTodas: 'Arquitectura: todas',
+        origen: { tipo: 'catalogo', catalogo: 'arquitectura' },
+      },
+      FILTRO_DESPLIEGUE,
+      FILTRO_CRITICIDAD,
+      FILTRO_ESTADO,
+    ],
+    buscarPor: 'Buscar por nombre, proyecto, despliegue o servidor virtual',
+    vacio: 'Todavía no hay aplicaciones',
+    columnas: [
+      enlazada('aplicaciones', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
+      { clave: 'proyecto', titulo: 'Proyecto', ordenable: true },
+      { clave: 'tipo_componente', titulo: 'Tipo de componente', ordenable: true },
+      { clave: 'despliegue', titulo: 'Despliegue', ordenable: true },
+      { clave: 'criticidad', titulo: 'Criticidad', ordenable: true },
+      { clave: 'servidor_virtual', titulo: 'Servidor virtual', ordenable: true },
+      ESTADO,
+    ],
+  },
+  apis: {
+    entidad: 'api',
+    titulo: 'APIs',
+    plural: 'APIs',
+    alta: { boton: 'Nueva API', titulo: 'Nueva API', creado: 'API creada' },
+    filtros: [
+      FILTRO_PROYECTO,
+      {
+        clave: 'estilo_id',
+        etiqueta: 'Estilo de la API',
+        origen: { tipo: 'catalogo', catalogo: 'estilo_api' },
+      },
+      FILTRO_DESPLIEGUE,
+      FILTRO_CRITICIDAD,
+      FILTRO_ESTADO,
+    ],
+    buscarPor: 'Buscar por nombre, proyecto, estilo o servidor virtual',
+    vacio: 'Todavía no hay APIs',
+    columnas: [
+      enlazada('apis', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
+      { clave: 'proyecto', titulo: 'Proyecto', ordenable: true },
+      { clave: 'estilo', titulo: 'Estilo de la API', ordenable: true },
+      { clave: 'despliegue', titulo: 'Despliegue', ordenable: true },
+      { clave: 'criticidad', titulo: 'Criticidad', ordenable: true },
+      { clave: 'servidor_virtual', titulo: 'Servidor virtual', ordenable: true },
+      ESTADO,
+    ],
+  },
   proyectos: {
     entidad: 'proyecto',
     titulo: 'Proyectos',

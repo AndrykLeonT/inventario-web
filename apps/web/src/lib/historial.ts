@@ -46,6 +46,20 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   red_id: 'Red',
   vlan_id: 'VLAN',
   host_fisico_id: 'Host físico',
+  proyecto_id: 'Proyecto',
+  servidor_virtual_id: 'Servidor virtual',
+  criticidad_id: 'Criticidad',
+  tipo_componente_id: 'Tipo de componente',
+  arquitectura_id: 'Arquitectura',
+  despliegue_id: 'Despliegue',
+  estilo_id: 'Estilo de la API',
+  version_api: 'Versión de la API',
+  lenguaje_framework: 'Lenguaje o framework',
+  version_lenguaje: 'Versión del lenguaje',
+  repositorio: 'Repositorio',
+  es_propia: '¿Es propia?',
+  propietario: 'Propietario o líder técnico',
+  host_fqdn: 'Host o FQDN',
   dependencia_id: 'Dependencia',
   area_id: 'Área',
   ip_id: 'IP',
@@ -78,7 +92,7 @@ export function etiquetaCampo(campo: string): string {
 
 const NUMERO = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
 const GB = new Set(['memoria_gb', 'espacio_disco_gb']);
-const SI_NO = new Set(['migrar_nube', 'convertir_contenedor']);
+const SI_NO = new Set(['migrar_nube', 'convertir_contenedor', 'es_propia']);
 const MONO = new Set(['direccion', 'segmento_cidr', 'puerta_enlace', 'ip_id']);
 
 export const SIN_VALOR = 'Sin valor';

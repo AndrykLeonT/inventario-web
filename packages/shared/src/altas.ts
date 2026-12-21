@@ -11,6 +11,8 @@ export const ENTIDADES_ALTA = [
   'host_fisico',
   'servidor_virtual',
   'proyecto',
+  'aplicacion',
+  'api',
 ] as const;
 export type EntidadAlta = (typeof ENTIDADES_ALTA)[number];
 
@@ -112,6 +114,42 @@ export interface AltaProyectoInput {
   area?: ValorCatalogoAlta;
   activo: boolean;
   notas?: string;
+}
+
+// The texts of the extension of an aplicacion or an API (db/01): the longest each one can be.
+export const LENGUAJE_FRAMEWORK_MAX = 100;
+export const VERSION_TEXTO_MAX = 30;
+export const REPOSITORIO_MAX = 200;
+export const PROPIETARIO_MAX = 150;
+export const HOST_FQDN_MAX = 255;
+
+/** What an aplicacion and an API ask in common (HU-12, D-126). A catalog value is one chosen or a name to add. */
+export interface AltaServicioInput {
+  nombre: string;
+  proyectoId: number;
+  criticidad?: ValorCatalogoAlta;
+  despliegue?: ValorCatalogoAlta;
+  lenguajeFramework?: string;
+  versionLenguaje?: string;
+  repositorio?: string;
+  propietario?: string;
+  /** The virtual server where it is: optional, one only (Serverless and PaaS have none, D-29). */
+  servidorVirtualId?: number;
+  activo: boolean;
+  notas?: string;
+}
+
+export interface AltaAplicacionInput extends AltaServicioInput {
+  tipoComponente?: ValorCatalogoAlta;
+  arquitectura?: ValorCatalogoAlta;
+  /** «¿Es propia?»: Sí, No or not said. */
+  esPropia?: boolean;
+  hostFqdn?: string;
+}
+
+export interface AltaApiInput extends AltaServicioInput {
+  estilo?: ValorCatalogoAlta;
+  versionApi?: string;
 }
 
 /** What the API answers to an alta: the id of the new record, to open its detail. */
@@ -225,6 +263,11 @@ export function leerNumero(texto: string): number {
 }
 
 /** The description of a proyecto: optional, a long text. */
+/** An optional text with the length of its column: `etiqueta` is how the message names it («El repositorio»). */
+export function validarTextoMax(texto: string, max: number, etiqueta: string): string | null {
+  return texto.length > max ? `${etiqueta} no puede pasar de ${max} caracteres.` : null;
+}
+
 export function validarDescripcionProyecto(texto: string): string | null {
   return texto.length > DESCRIPCION_PROYECTO_MAX
     ? `La descripción no puede pasar de ${DESCRIPCION_PROYECTO_MAX} caracteres.`

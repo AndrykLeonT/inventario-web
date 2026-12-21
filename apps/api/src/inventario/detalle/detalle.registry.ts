@@ -26,6 +26,28 @@ const texto = (expression: Prisma.Sql) => Prisma.sql`normalizar_texto(${expressi
 const vigente = Prisma.sql`false AS eliminado`;
 const entidad = (name: EntidadListado) => Prisma.sql`${name}::text AS entidad`;
 
+// The servicios that hang from a record, as links: «aplicacion» or «api» by its type. The bases de datos have their own
+// detail with HU-13; until then they are left out so that no link goes to a page that does not exist.
+const serviciosDe = (donde: Prisma.Sql) => Prisma.sql`
+        SELECT s."tipo"::text AS entidad, s."id" AS id, s."nombre" AS nombre, ${vigente},
+               ${texto(Prisma.sql`s."nombre"`)} AS orden
+          FROM servicio s
+         WHERE ${donde} AND s."eliminado_en" IS NULL AND s."tipo" IN ('aplicacion', 'api')`;
+
+/** What an aplicacion and an API point to: its proyecto and, if it has one, its servidor virtual. */
+const relacionesDelServicio: DefinicionDetalle['relaciones'] = {
+  proyecto: (id) => Prisma.sql`
+        SELECT ${entidad('proyecto')}, p."id" AS id, p."nombre" AS nombre,
+               (p."eliminado_en" IS NOT NULL) AS eliminado, '' AS orden
+          FROM servicio t JOIN proyecto p ON p."id" = t."proyecto_id"
+         WHERE t."id" = ${id}::int`,
+  servidor_virtual: (id) => Prisma.sql`
+        SELECT ${entidad('servidor_virtual')}, v."id" AS id, v."nombre" AS nombre,
+               (v."eliminado_en" IS NOT NULL) AS eliminado, '' AS orden
+          FROM servicio t JOIN servidor_virtual v ON v."id" = t."servidor_virtual_id"
+         WHERE t."id" = ${id}::int`,
+};
+
 export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
   red: {
     from: Prisma.sql`red t JOIN forti f ON f."id" = t."forti_id"`,
@@ -114,8 +136,8 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
     },
   },
 
-  // Its services and its solicitudes are listed here when their own detail exists (HU-12, H6); until then the listing
-  // of the proyectos only counts them. The dependencia and the area are values of a catalog: they are not a link.
+  // Its services are listed here (HU-12); its solicitudes when their own detail exists (H6): until then the listing of
+  // the proyectos only counts them. The dependencia and the area are values of a catalog: they are not a link.
   proyecto: {
     from: Prisma.sql`proyecto t
       JOIN dependencia d ON d."id" = t."dependencia_id"
@@ -125,7 +147,49 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       t."nombre" AS nombre, t."descripcion" AS descripcion,
       d."nombre" AS dependencia, a."nombre" AS area,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
-    relaciones: {},
+    relaciones: {
+      servicios: (id) => serviciosDe(Prisma.sql`s."proyecto_id" = ${id}::int`),
+    },
+  },
+
+  // An aplicacion and an API are rows of `servicio` (`t`, filtered by its type) with their extension (`e`, HU-12, D-126).
+  aplicacion: {
+    from: Prisma.sql`servicio t
+      JOIN aplicacion e ON e."servicio_id" = t."id" AND t."tipo" = 'aplicacion'
+      JOIN proyecto p ON p."id" = t."proyecto_id"
+      LEFT JOIN tipo_componente tc ON tc."id" = e."tipo_componente_id"
+      LEFT JOIN arquitectura ar ON ar."id" = e."arquitectura_id"
+      LEFT JOIN despliegue d ON d."id" = e."despliegue_id"
+      LEFT JOIN criticidad c ON c."id" = t."criticidad_id"
+      LEFT JOIN servidor_virtual sv ON sv."id" = t."servidor_virtual_id"`,
+    titulo: Prisma.sql`t."nombre"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, p."nombre" AS proyecto, tc."nombre" AS tipo_componente,
+      ar."nombre" AS arquitectura, d."nombre" AS despliegue, c."nombre" AS criticidad,
+      e."lenguaje_framework" AS lenguaje_framework, e."version_lenguaje" AS version_lenguaje,
+      e."repositorio" AS repositorio, e."es_propia" AS es_propia, e."propietario" AS propietario,
+      e."host_fqdn" AS host_fqdn, sv."nombre" AS servidor_virtual,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    relaciones: relacionesDelServicio,
+  },
+
+  api: {
+    from: Prisma.sql`servicio t
+      JOIN api e ON e."servicio_id" = t."id" AND t."tipo" = 'api'
+      JOIN proyecto p ON p."id" = t."proyecto_id"
+      LEFT JOIN estilo_api es ON es."id" = e."estilo_id"
+      LEFT JOIN despliegue d ON d."id" = e."despliegue_id"
+      LEFT JOIN criticidad c ON c."id" = t."criticidad_id"
+      LEFT JOIN servidor_virtual sv ON sv."id" = t."servidor_virtual_id"`,
+    titulo: Prisma.sql`t."nombre"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, p."nombre" AS proyecto, es."nombre" AS estilo,
+      e."version_api" AS version_api, d."nombre" AS despliegue, c."nombre" AS criticidad,
+      e."lenguaje_framework" AS lenguaje_framework, e."version_lenguaje" AS version_lenguaje,
+      e."repositorio" AS repositorio, e."propietario" AS propietario,
+      sv."nombre" AS servidor_virtual,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    relaciones: relacionesDelServicio,
   },
 
   servidor_virtual: {
@@ -154,6 +218,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
                (i."eliminado_en" IS NOT NULL) AS eliminado, '' AS orden
           FROM servidor_virtual t JOIN ip i ON i."id" = t."ip_id"
          WHERE t."id" = ${id}::int`,
+      servicios: (id) => serviciosDe(Prisma.sql`s."servidor_virtual_id" = ${id}::int`),
     },
   },
 };

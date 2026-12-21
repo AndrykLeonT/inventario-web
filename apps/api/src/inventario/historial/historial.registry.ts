@@ -13,6 +13,31 @@ export const TABLA_HISTORIAL: Record<EntidadListado, Prisma.Sql> = {
   host_fisico: Prisma.sql`host_fisico`,
   servidor_virtual: Prisma.sql`servidor_virtual`,
   proyecto: Prisma.sql`proyecto`,
+  // The row of an aplicacion or an API is one of `servicio` (HU-12)
+  aplicacion: Prisma.sql`servicio`,
+  api: Prisma.sql`servicio`,
+};
+
+/** What makes a row of `TABLA_HISTORIAL` a record of the kind, when the table holds more than one kind. */
+export const FILTRO_HISTORIAL: Partial<Record<EntidadListado, Prisma.Sql>> = {
+  aplicacion: Prisma.sql`"tipo" = 'aplicacion'`,
+  api: Prisma.sql`"tipo" = 'api'`,
+};
+
+/**
+ * The tables that the triggers write under for a record of the kind (`historial_cambios.tabla`). An aplicacion or an API
+ * is two rows with the same id: the common one (`servicio`) and its extension, saved with the same `cambio_id` (D-84,
+ * D-95), so its history is both. The rest are one table with the name of the kind.
+ */
+export const TABLAS_DEL_HISTORIAL: Record<EntidadListado, readonly string[]> = {
+  red: ['red'],
+  vlan: ['vlan'],
+  ip: ['ip'],
+  host_fisico: ['host_fisico'],
+  servidor_virtual: ['servidor_virtual'],
+  proyecto: ['proyecto'],
+  aplicacion: ['servicio', 'aplicacion'],
+  api: ['servicio', 'api'],
 };
 
 /** The name that a record is known by, from its ids: `id` and `texto`. */
@@ -28,6 +53,8 @@ const red = nombres(Prisma.sql`red`);
 const vlan = nombres(Prisma.sql`vlan`);
 const ip = nombres(Prisma.sql`ip`, Prisma.sql`"direccion"`);
 const hostFisico = nombres(Prisma.sql`host_fisico`);
+const proyecto = nombres(Prisma.sql`proyecto`);
+const servidorVirtual = nombres(Prisma.sql`servidor_virtual`);
 
 /**
  * The fields of each kind whose value is the id of another record. The history keeps the id (it is what the row
@@ -48,5 +75,20 @@ export const CAMPOS_ENLAZADOS: Record<EntidadListado, Record<string, Nombrar>> =
   proyecto: {
     dependencia_id: nombres(Prisma.sql`dependencia`),
     area_id: nombres(Prisma.sql`area`),
+  },
+  aplicacion: {
+    proyecto_id: proyecto,
+    servidor_virtual_id: servidorVirtual,
+    criticidad_id: nombres(Prisma.sql`criticidad`),
+    tipo_componente_id: nombres(Prisma.sql`tipo_componente`),
+    arquitectura_id: nombres(Prisma.sql`arquitectura`),
+    despliegue_id: nombres(Prisma.sql`despliegue`),
+  },
+  api: {
+    proyecto_id: proyecto,
+    servidor_virtual_id: servidorVirtual,
+    criticidad_id: nombres(Prisma.sql`criticidad`),
+    estilo_id: nombres(Prisma.sql`estilo_api`),
+    despliegue_id: nombres(Prisma.sql`despliegue`),
   },
 };

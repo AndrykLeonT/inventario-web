@@ -100,6 +100,10 @@ describe('the formats', () => {
     expect(formatearValor(undefined)).toBe('No aplica');
     expect(formatearValor('')).toBe('No aplica');
     expect(formatearValor('Rack 4')).toBe('Rack 4');
+    // «¿Es propia?» can be left unanswered: that is not No
+    expect(formatearValor(true, 'si_no_o_vacio')).toBe('Sí');
+    expect(formatearValor(false, 'si_no_o_vacio')).toBe('No');
+    expect(formatearValor(null, 'si_no_o_vacio')).toBe('No aplica');
   });
 
   it('a zero or a «no» is a value, not an empty field', () => {
@@ -238,12 +242,8 @@ describe('the links', () => {
   it('every kind has its configuration, with at least one field and one relation', () => {
     for (const entidad of ENTIDADES_LISTADO) {
       expect(DETALLES[entidad].campos.length, entidad).toBeGreaterThan(0);
-      // The proyecto has no relation yet: its services and solicitudes come with their own detail (HU-12, H6)
-      if (entidad !== 'proyecto') {
-        expect(DETALLES[entidad].grupos.length, entidad).toBeGreaterThan(0);
-      }
+      expect(DETALLES[entidad].grupos.length, entidad).toBeGreaterThan(0);
     }
-    expect(DETALLES.proyecto.grupos).toEqual([]);
   });
 });
 
@@ -376,6 +376,26 @@ describe('what a record is missing (HU-18)', () => {
       host_fisico: ['descripcion', 'ip'],
       servidor_virtual: ['cpu', 'memoria_gb', 'sistema_operativo', 'ip'],
       proyecto: ['area'],
+      aplicacion: [
+        'criticidad',
+        'tipo_componente',
+        'arquitectura',
+        'despliegue',
+        'lenguaje_framework',
+        'es_propia',
+        'propietario',
+        'host_fqdn',
+        'servidor_virtual',
+      ],
+      api: [
+        'criticidad',
+        'estilo',
+        'version_api',
+        'despliegue',
+        'lenguaje_framework',
+        'propietario',
+        'servidor_virtual',
+      ],
     };
     for (const entidad of ENTIDADES_LISTADO) {
       for (const clave of claves[entidad]) {

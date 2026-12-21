@@ -3,7 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { translateServicioError } from '../prisma/database-error.js';
 import type { TransactionContext } from '../prisma/transaction-context.js';
 import { TransactionService } from '../prisma/transaction.service.js';
-import { isTipoServicio, validateRelaciones, type CrearServicioInput } from './servicio.js';
+import {
+  crearServicioEn,
+  isTipoServicio,
+  validateRelaciones,
+  type CrearServicioInput,
+} from './servicio.js';
 
 // The only way to create a servicio (HT-17). A servicio and its extension go in one transaction and share the
 // same cambio_id, so the history shows them as one save (D-84, D-95). The database is the barrier (type of the
@@ -25,34 +30,9 @@ export class ServicioService {
       throw new Error(`Unknown servicio type: ${String(tipoPedido)}`);
     const cambioId = context.cambioId ?? randomUUID();
     try {
-      return await this.transaction.run({ ...context, cambioId }, async (tx) => {
-        const servicio = await tx.servicio.create({
-          data: { ...input.servicio, tipo: input.tipo },
-          select: { id: true },
-        });
-        const servicio_id = servicio.id;
-        switch (input.tipo) {
-          case 'aplicacion':
-            await tx.aplicacion.create({
-              data: { ...input.extension, servicio_id },
-              select: { servicio_id: true },
-            });
-            break;
-          case 'api':
-            await tx.api.create({
-              data: { ...input.extension, servicio_id },
-              select: { servicio_id: true },
-            });
-            break;
-          case 'base_datos':
-            await tx.base_datos.create({
-              data: { ...input.extension, servicio_id },
-              select: { servicio_id: true },
-            });
-            break;
-        }
-        return { id: servicio_id, tipo: input.tipo };
-      });
+      return await this.transaction.run({ ...context, cambioId }, (tx) =>
+        crearServicioEn(tx, input),
+      );
     } catch (error) {
       throw translateServicioError(error);
     }

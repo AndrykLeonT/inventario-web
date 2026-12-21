@@ -57,6 +57,18 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear proyecto' })).toBeTruthy();
   });
 
+  it.each([
+    ['aplicaciones', 'Nueva aplicación', 'Crear aplicación'],
+    ['apis', 'Nueva API', 'Crear API'],
+  ])('«%s» has its title and the form of its servicio', (seccion, titulo, boton) => {
+    open(seccion);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(titulo);
+    expect(
+      screen.getByRole('link', { name: seccion === 'apis' ? 'APIs' : 'Aplicaciones' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: boton })).toBeTruthy();
+  });
+
   it('«Nueva VLAN» has the form of a VLAN, with its red', () => {
     open('vlans');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nueva VLAN');
@@ -64,7 +76,7 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear VLAN' })).toBeTruthy();
   });
 
-  it.each(['aplicaciones', 'algo-que-no-existe'])(
+  it.each(['bases-de-datos', 'algo-que-no-existe'])(
     '/inventario/%s/nueva is not a form of the inventory: it says so, with the way back',
     (seccion) => {
       open(seccion);

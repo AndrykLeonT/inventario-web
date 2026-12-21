@@ -3,6 +3,11 @@ import {
   esEntidadAlta,
   validarDescripcion,
   validarDireccionIp,
+  HOST_FQDN_MAX,
+  LENGUAJE_FRAMEWORK_MAX,
+  PROPIETARIO_MAX,
+  REPOSITORIO_MAX,
+  VERSION_TEXTO_MAX,
   validarNombreForti,
   validarCpu,
   validarDescripcionProyecto,
@@ -18,13 +23,17 @@ import {
   validarNotas,
   validarPuertaEnlace,
   validarSegmentoCidr,
+  validarTextoMax,
   validarUbicacion,
+  type AltaApiInput,
+  type AltaAplicacionInput,
   type AltaHostInput,
   type AltaIpInput,
   type AltaProyectoInput,
   type AltaServidorInput,
   type AltaRedInput,
   type AltaVlanInput,
+  type AltaServicioInput,
   type EntidadAlta,
   type ValorCatalogoAlta,
 } from '@inventario/shared';
@@ -46,7 +55,9 @@ export type AltaInput =
   | { entidad: 'ip'; datos: AltaIpInput }
   | { entidad: 'host_fisico'; datos: AltaHostInput }
   | { entidad: 'servidor_virtual'; datos: AltaServidorInput }
-  | { entidad: 'proyecto'; datos: AltaProyectoInput };
+  | { entidad: 'proyecto'; datos: AltaProyectoInput }
+  | { entidad: 'aplicacion'; datos: AltaAplicacionInput }
+  | { entidad: 'api'; datos: AltaApiInput };
 
 type Campos = Record<string, string>;
 
@@ -208,6 +219,160 @@ function parseProyecto(body: unknown): AltaInput {
   };
 }
 
+/** An optional text of the extension of a servicio: as long as its column, and `etiqueta` names it in the message. */
+function textoDelServicio(
+  dato: Record<string, unknown>,
+  campo: string,
+  max: number,
+  etiqueta: string,
+  campos: Campos,
+): string | undefined {
+  const texto = opcional(dato[campo], max, campos, campo);
+  if (texto !== undefined && campos[campo] === undefined) {
+    const problema = validarTextoMax(texto, max, etiqueta);
+    if (problema) campos[campo] = problema;
+  }
+  return texto;
+}
+
+/** The alta of an aplicacion or an API (HU-12, D-126): what they have in common and then what each one adds. */
+function parseServicio(tipo: 'aplicacion' | 'api', body: unknown): AltaInput {
+  const dato = record(body);
+  const campos: Campos = {};
+
+  const nombre = requerido(dato['nombre'], 150);
+  const problemaNombre = validarNombreRegistro(nombre);
+  if (problemaNombre) campos['nombre'] = problemaNombre;
+
+  let proyectoId = 0;
+  if (idValido(dato['proyectoId'])) proyectoId = dato['proyectoId'];
+  else campos['proyectoId'] = 'Elige un proyecto de la lista.';
+  let servidorVirtualId: number | undefined;
+  if (dato['servidorVirtualId'] !== undefined && dato['servidorVirtualId'] !== null) {
+    if (idValido(dato['servidorVirtualId'])) servidorVirtualId = dato['servidorVirtualId'];
+    else campos['servidorVirtualId'] = 'Elige un servidor virtual de la lista.';
+  }
+
+  const criticidad = catalogoOpcional(
+    dato,
+    'criticidad',
+    campos,
+    'Elige una criticidad de la lista.',
+    'la criticidad',
+  );
+  const despliegue = catalogoOpcional(
+    dato,
+    'despliegue',
+    campos,
+    'Elige un despliegue de la lista.',
+    'el despliegue',
+  );
+  const lenguajeFramework = textoDelServicio(
+    dato,
+    'lenguajeFramework',
+    LENGUAJE_FRAMEWORK_MAX,
+    'El lenguaje o framework',
+    campos,
+  );
+  const versionLenguaje = textoDelServicio(
+    dato,
+    'versionLenguaje',
+    VERSION_TEXTO_MAX,
+    'La versión del lenguaje',
+    campos,
+  );
+  const repositorio = textoDelServicio(
+    dato,
+    'repositorio',
+    REPOSITORIO_MAX,
+    'El repositorio',
+    campos,
+  );
+  const propietario = textoDelServicio(
+    dato,
+    'propietario',
+    PROPIETARIO_MAX,
+    'El propietario',
+    campos,
+  );
+  const notas = opcional(dato['notas'], 4000, campos, 'notas');
+  const activo = activoValido(dato, campos, 'activa');
+
+  const comun: AltaServicioInput = {
+    nombre,
+    proyectoId,
+    activo,
+    ...(servidorVirtualId !== undefined && { servidorVirtualId }),
+    ...(criticidad !== undefined && { criticidad }),
+    ...(despliegue !== undefined && { despliegue }),
+    ...(lenguajeFramework !== undefined && { lenguajeFramework }),
+    ...(versionLenguaje !== undefined && { versionLenguaje }),
+    ...(repositorio !== undefined && { repositorio }),
+    ...(propietario !== undefined && { propietario }),
+    ...(notas !== undefined && { notas }),
+  };
+
+  if (tipo === 'api') {
+    const estilo = catalogoOpcional(
+      dato,
+      'estilo',
+      campos,
+      'Elige un estilo de la lista.',
+      'el estilo de la API',
+    );
+    const versionApi = textoDelServicio(
+      dato,
+      'versionApi',
+      VERSION_TEXTO_MAX,
+      'La versión de la API',
+      campos,
+    );
+    revisar(campos, [['notas', notas, validarNotas]]);
+    fallar(campos);
+    return {
+      entidad: 'api',
+      datos: {
+        ...comun,
+        ...(estilo !== undefined && { estilo }),
+        ...(versionApi !== undefined && { versionApi }),
+      },
+    };
+  }
+
+  const tipoComponente = catalogoOpcional(
+    dato,
+    'tipoComponente',
+    campos,
+    'Elige un tipo de componente de la lista.',
+    'el tipo de componente',
+  );
+  const arquitectura = catalogoOpcional(
+    dato,
+    'arquitectura',
+    campos,
+    'Elige una arquitectura de la lista.',
+    'la arquitectura',
+  );
+  const hostFqdn = textoDelServicio(dato, 'hostFqdn', HOST_FQDN_MAX, 'El host o FQDN', campos);
+  let esPropia: boolean | undefined;
+  if (dato['esPropia'] !== undefined && dato['esPropia'] !== null) {
+    if (typeof dato['esPropia'] === 'boolean') esPropia = dato['esPropia'];
+    else campos['esPropia'] = 'Indica Sí o No.';
+  }
+  revisar(campos, [['notas', notas, validarNotas]]);
+  fallar(campos);
+  return {
+    entidad: 'aplicacion',
+    datos: {
+      ...comun,
+      ...(tipoComponente !== undefined && { tipoComponente }),
+      ...(arquitectura !== undefined && { arquitectura }),
+      ...(esPropia !== undefined && { esPropia }),
+      ...(hostFqdn !== undefined && { hostFqdn }),
+    },
+  };
+}
+
 function parseServidor(body: unknown): AltaInput {
   const dato = record(body);
   const campos: Campos = {};
@@ -303,6 +468,7 @@ export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
   if (entidad === 'host_fisico') return parseHost(body);
   if (entidad === 'servidor_virtual') return parseServidor(body);
   if (entidad === 'proyecto') return parseProyecto(body);
+  if (entidad === 'aplicacion' || entidad === 'api') return parseServicio(entidad, body);
   return parseRedOVlan(entidad, body);
 }
 

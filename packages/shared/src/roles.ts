@@ -63,8 +63,8 @@ const inventario: MenuSeccion = {
   items: [
     item('panel', 'Panel de indicadores', '/inventario/panel'),
     item('proyectos', 'Proyectos', '/inventario/proyectos', { disponible: true }),
-    item('aplicaciones', 'Aplicaciones', '/inventario/aplicaciones'),
-    item('apis', 'APIs', '/inventario/apis'),
+    item('aplicaciones', 'Aplicaciones', '/inventario/aplicaciones', { disponible: true }),
+    item('apis', 'APIs', '/inventario/apis', { disponible: true }),
     item('bases-de-datos', 'Bases de datos', '/inventario/bases-de-datos'),
     item('servidores-virtuales', 'Servidores virtuales', '/inventario/servidores-virtuales', {
       disponible: true,

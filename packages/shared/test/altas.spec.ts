@@ -20,13 +20,19 @@ import {
 } from '../src/altas.js';
 
 describe('the kinds that have an alta', () => {
-  it.each(['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual', 'proyecto'])(
-    '%s has one',
-    (entidad) => {
-      expect(esEntidadAlta(entidad)).toBe(true);
-    },
-  );
-  it.each(['servicio', 'IP', ''])('%s has none yet', (entidad) => {
+  it.each([
+    'red',
+    'vlan',
+    'ip',
+    'host_fisico',
+    'servidor_virtual',
+    'proyecto',
+    'aplicacion',
+    'api',
+  ])('%s has one', (entidad) => {
+    expect(esEntidadAlta(entidad)).toBe(true);
+  });
+  it.each(['servicio', 'base_datos', 'IP', ''])('%s has none yet', (entidad) => {
     expect(esEntidadAlta(entidad)).toBe(false);
   });
 });

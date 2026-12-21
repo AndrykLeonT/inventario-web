@@ -7,6 +7,7 @@ import { FieldsException } from '../../errors/fields.exception.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { RegistroConflictError, translateAltaError } from '../../prisma/database-error.js';
 import { TransactionService, type Tx } from '../../prisma/transaction.service.js';
+import { crearServicioEn } from '../servicio.js';
 import type { AltaInput } from './alta.dto.js';
 
 const INVALID = 'Hay datos que no son válidos.';
@@ -31,6 +32,36 @@ const CATALOGOS = {
     campo: 'tipoAsignacion',
     lista: 'Elige un tipo de asignación de la lista.',
     apagado: 'Ese tipo de asignación está desactivado.',
+  },
+  criticidad: {
+    tabla: Prisma.sql`criticidad`,
+    campo: 'criticidad',
+    lista: 'Elige una criticidad de la lista.',
+    apagado: 'Esa criticidad está desactivada.',
+  },
+  despliegue: {
+    tabla: Prisma.sql`despliegue`,
+    campo: 'despliegue',
+    lista: 'Elige un despliegue de la lista.',
+    apagado: 'Ese despliegue está desactivado.',
+  },
+  tipo_componente: {
+    tabla: Prisma.sql`tipo_componente`,
+    campo: 'tipoComponente',
+    lista: 'Elige un tipo de componente de la lista.',
+    apagado: 'Ese tipo de componente está desactivado.',
+  },
+  arquitectura: {
+    tabla: Prisma.sql`arquitectura`,
+    campo: 'arquitectura',
+    lista: 'Elige una arquitectura de la lista.',
+    apagado: 'Esa arquitectura está desactivada.',
+  },
+  estilo_api: {
+    tabla: Prisma.sql`estilo_api`,
+    campo: 'estilo',
+    lista: 'Elige un estilo de la lista.',
+    apagado: 'Ese estilo está desactivado.',
   },
   dependencia: {
     tabla: Prisma.sql`dependencia`,
@@ -70,6 +101,11 @@ const CAMPO_DUPLICADO: Record<string, string> = {
   uq_version_compose_nombre: 'versionCompose',
   ip_en_equipo: 'ipId',
   uq_forti_nombre: 'forti',
+  uq_criticidad_nombre: 'criticidad',
+  uq_despliegue_nombre: 'despliegue',
+  uq_tipo_componente_nombre: 'tipoComponente',
+  uq_arquitectura_nombre: 'arquitectura',
+  uq_estilo_api_nombre: 'estilo',
   uq_tipo_asignacion_ip_nombre: 'tipoAsignacion',
   uq_ip_direccion: 'direccion',
 };
@@ -93,9 +129,12 @@ export class AltaService {
       if (translated instanceof RegistroConflictError && translated.constraint !== undefined) {
         // The message goes under the field that holds the repeated value
         const campo = CAMPO_DUPLICADO[translated.constraint] ?? 'nombre';
-        throw new FieldsException(409, 'nombre_duplicado', translated.message, {
-          [campo]: translated.message,
-        });
+        const message =
+          translated.constraint === 'uq_servicio_nombre' &&
+          (alta.entidad === 'aplicacion' || alta.entidad === 'api')
+            ? `Ya existe ${alta.entidad === 'api' ? 'una API' : 'una aplicación'} vigente con ese nombre en ese proyecto.`
+            : translated.message;
+        throw new FieldsException(409, 'nombre_duplicado', message, { [campo]: message });
       }
       throw translated;
     }
@@ -139,6 +178,57 @@ export class AltaService {
         select: { id: true },
       });
       return { id: proyecto.id };
+    }
+
+    if (alta.entidad === 'aplicacion' || alta.entidad === 'api') {
+      const d = alta.datos;
+      await this.exigirProyectoVigente(tx, d.proyectoId);
+      if (d.servidorVirtualId !== undefined) {
+        await this.exigirServidorVigente(tx, d.servidorVirtualId);
+      }
+      const catalogo = async (nombre: CatalogoAlta, valor: ValorCatalogoAlta | undefined) =>
+        valor === undefined ? null : this.resolverCatalogo(tx, nombre, valor);
+      const servicio = {
+        nombre: d.nombre,
+        proyecto_id: d.proyectoId,
+        criticidad_id: await catalogo('criticidad', d.criticidad),
+        servidor_virtual_id: d.servidorVirtualId ?? null,
+        estado,
+        notas: d.notas ?? null,
+      };
+      const despliegueId = await catalogo('despliegue', d.despliegue);
+      const lenguaje = {
+        despliegue_id: despliegueId,
+        lenguaje_framework: d.lenguajeFramework ?? null,
+        version_lenguaje: d.versionLenguaje ?? null,
+        repositorio: d.repositorio ?? null,
+        propietario: d.propietario ?? null,
+      };
+      if (alta.entidad === 'aplicacion') {
+        const a = alta.datos;
+        const creado = await crearServicioEn(tx, {
+          tipo: 'aplicacion',
+          servicio,
+          extension: {
+            ...lenguaje,
+            tipo_componente_id: await catalogo('tipo_componente', a.tipoComponente),
+            arquitectura_id: await catalogo('arquitectura', a.arquitectura),
+            es_propia: a.esPropia ?? null,
+            host_fqdn: a.hostFqdn ?? null,
+          },
+        });
+        return { id: creado.id };
+      }
+      const creado = await crearServicioEn(tx, {
+        tipo: 'api',
+        servicio,
+        extension: {
+          ...lenguaje,
+          estilo_id: await catalogo('estilo_api', alta.datos.estilo),
+          version_api: alta.datos.versionApi ?? null,
+        },
+      });
+      return { id: creado.id };
     }
 
     if (alta.entidad === 'servidor_virtual') {
@@ -323,6 +413,24 @@ export class AltaService {
       throw tomada(
         `Esa IP ya está asignada a ${equipo === 'servidor_virtual' ? 'otro' : 'un'} servidor virtual.`,
       );
+    }
+  }
+
+  private async exigirProyectoVigente(tx: Tx, proyectoId: number): Promise<void> {
+    const proyecto = await tx.proyecto.findFirst({
+      where: { id: proyectoId, eliminado_en: null },
+      select: { id: true },
+    });
+    if (proyecto === null) throw invalid('proyectoId', 'Elige un proyecto que exista.');
+  }
+
+  private async exigirServidorVigente(tx: Tx, servidorId: number): Promise<void> {
+    const servidor = await tx.servidor_virtual.findFirst({
+      where: { id: servidorId, eliminado_en: null },
+      select: { id: true },
+    });
+    if (servidor === null) {
+      throw invalid('servidorVirtualId', 'Elige un servidor virtual que exista.');
     }
   }
 

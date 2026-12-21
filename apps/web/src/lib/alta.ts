@@ -1,6 +1,8 @@
 // The alta of a record of the inventory in the browser (HU-07, HU-08, HU-09, HU-10, D-121 to D-124): the call to `POST /api/inventario/:entidad`.
 // The forms collect the data and the API decides every rule (D-96); the messages of its fields come back in `ApiError`.
 import type {
+  AltaApiInput,
+  AltaAplicacionInput,
   AltaHostInput,
   AltaIpInput,
   AltaProyectoInput,
@@ -13,6 +15,8 @@ import type {
 import { api, type ApiClient } from '#lib/api/client.ts';
 
 export type {
+  AltaApiInput,
+  AltaAplicacionInput,
   AltaHostInput,
   AltaIpInput,
   AltaProyectoInput,
@@ -30,6 +34,8 @@ export const crearRegistro = (
     | AltaIpInput
     | AltaHostInput
     | AltaServidorInput
-    | AltaProyectoInput,
+    | AltaProyectoInput
+    | AltaAplicacionInput
+    | AltaApiInput,
   client: ApiClient = api,
 ) => client.post<AltaRespuesta>(`/inventario/${entidad}`, datos);

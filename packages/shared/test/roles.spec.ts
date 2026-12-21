@@ -78,9 +78,18 @@ describe('menu per role', () => {
     }
   });
 
-  it('only the screens that exist are available (the landing screens, the six listings of the inventory, Catálogos and, for the administrator, Usuarios)', () => {
+  it('only the screens that exist are available (the landing screens, the eight listings of the inventory, Catálogos and, for the administrator, Usuarios)', () => {
     // the listings of the inventory (HU-16.2), in the order of the menu
-    const LISTADOS = ['proyectos', 'servidores-virtuales', 'hosts-fisicos', 'ip', 'vlans', 'redes'];
+    const LISTADOS = [
+      'proyectos',
+      'aplicaciones',
+      'apis',
+      'servidores-virtuales',
+      'hosts-fisicos',
+      'ip',
+      'vlans',
+      'redes',
+    ];
     const expected: Record<string, string[]> = {
       programador: ['mis-solicitudes'],
       trabajador: ['inicio', ...LISTADOS, 'catalogos'],
@@ -143,7 +152,7 @@ describe('activeItem', () => {
 
   it('never marks a disabled item and returns nothing for unknown paths', () => {
     const menu = menuFor('trabajador');
-    expect(activeItem(menu, '/inventario/aplicaciones')).toBeUndefined();
+    expect(activeItem(menu, '/inventario/bases-de-datos')).toBeUndefined();
     expect(activeItem(menu, '/no-existe')).toBeUndefined();
     // and the ones that exist are marked, also on their detail
     expect(activeItem(menu, '/inventario/ip')?.id).toBe('ip');

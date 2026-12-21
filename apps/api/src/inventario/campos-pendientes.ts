@@ -18,6 +18,11 @@ export interface CampoEsperado {
 
 const vacio = (columna: Prisma.Sql) => Prisma.sql`nullif(btrim(${columna}), '') IS NULL`;
 
+// The virtual server of a servicio is expected when it is deployed in containers or standalone; Serverless and PaaS have
+// none (D-29). The type of deployment is compared by its normalized name, like the types of IP (`d` is `despliegue`).
+const faltaServidor = Prisma.sql`(t."servidor_virtual_id" IS NULL
+  AND normalizar_texto(d."nombre") IN ('contenedores', 'standalone'))`;
+
 export const CAMPOS_PENDIENTES: Record<EntidadListado, CampoEsperado[]> = {
   // `forti_id` is mandatory, so there is nothing to expect.
   red: [],
@@ -46,6 +51,26 @@ export const CAMPOS_PENDIENTES: Record<EntidadListado, CampoEsperado[]> = {
     { clave: 'ip', falta: Prisma.sql`t."ip_id" IS NULL` },
   ],
   proyecto: [{ clave: 'area', falta: Prisma.sql`t."area_id" IS NULL` }],
+  aplicacion: [
+    { clave: 'criticidad', falta: Prisma.sql`t."criticidad_id" IS NULL` },
+    { clave: 'tipo_componente', falta: Prisma.sql`e."tipo_componente_id" IS NULL` },
+    { clave: 'arquitectura', falta: Prisma.sql`e."arquitectura_id" IS NULL` },
+    { clave: 'despliegue', falta: Prisma.sql`e."despliegue_id" IS NULL` },
+    { clave: 'lenguaje_framework', falta: vacio(Prisma.sql`e."lenguaje_framework"`) },
+    { clave: 'es_propia', falta: Prisma.sql`e."es_propia" IS NULL` },
+    { clave: 'propietario', falta: vacio(Prisma.sql`e."propietario"`) },
+    { clave: 'host_fqdn', falta: vacio(Prisma.sql`e."host_fqdn"`) },
+    { clave: 'servidor_virtual', falta: faltaServidor },
+  ],
+  api: [
+    { clave: 'criticidad', falta: Prisma.sql`t."criticidad_id" IS NULL` },
+    { clave: 'estilo', falta: Prisma.sql`e."estilo_id" IS NULL` },
+    { clave: 'version_api', falta: vacio(Prisma.sql`e."version_api"`) },
+    { clave: 'despliegue', falta: Prisma.sql`e."despliegue_id" IS NULL` },
+    { clave: 'lenguaje_framework', falta: vacio(Prisma.sql`e."lenguaje_framework"`) },
+    { clave: 'propietario', falta: vacio(Prisma.sql`e."propietario"`) },
+    { clave: 'servidor_virtual', falta: faltaServidor },
+  ],
 };
 
 /** The keys of what is missing, as a column `text[]` (empty when the record is complete). */

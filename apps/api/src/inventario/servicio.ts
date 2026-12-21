@@ -4,6 +4,7 @@
 // cannot even build the wrong combination.
 import type { Prisma } from '../generated/prisma/client.js';
 import type { tipo_servicio } from '../generated/prisma/enums.js';
+import type { Tx } from '../prisma/transaction.service.js';
 
 /** The columns of `servicio` that the caller chooses; the type comes from the variant and the audit is the database's. */
 export type DatosServicio = Pick<
@@ -36,6 +37,43 @@ export const TIPOS_SERVICIO: readonly tipo_servicio[] = ['aplicacion', 'api', 'b
 
 export function isTipoServicio(tipo: unknown): tipo is tipo_servicio {
   return typeof tipo === 'string' && (TIPOS_SERVICIO as readonly string[]).includes(tipo);
+}
+
+/**
+ * Creates the servicio and its extension inside a transaction that the caller already has: `ServicioService.crear()`
+ * opens its own; the alta of the inventory (HU-12) adds the catalog values that were typed in that same transaction, so
+ * the history shows one save. Errors are not translated here: whoever owns the transaction does it.
+ */
+export async function crearServicioEn(
+  tx: Tx,
+  input: CrearServicioInput,
+): Promise<{ id: number; tipo: CrearServicioInput['tipo'] }> {
+  const servicio = await tx.servicio.create({
+    data: { ...input.servicio, tipo: input.tipo },
+    select: { id: true },
+  });
+  const servicio_id = servicio.id;
+  switch (input.tipo) {
+    case 'aplicacion':
+      await tx.aplicacion.create({
+        data: { ...input.extension, servicio_id },
+        select: { servicio_id: true },
+      });
+      break;
+    case 'api':
+      await tx.api.create({
+        data: { ...input.extension, servicio_id },
+        select: { servicio_id: true },
+      });
+      break;
+    case 'base_datos':
+      await tx.base_datos.create({
+        data: { ...input.extension, servicio_id },
+        select: { servicio_id: true },
+      });
+      break;
+  }
+  return { id: servicio_id, tipo: input.tipo };
 }
 
 /** Who consumes or queries whom (D-80): an id of a servicio and the ids it points to. */

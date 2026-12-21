@@ -109,9 +109,17 @@ describe('every listing and every way of sorting and filtering it', () => {
     await conServicio(async (service, tx) => {
       await infraestructura(tx);
       const dependencia = await tx.dependencia.create({ data: { nombre: 'Dependencia HU-16.1' } });
-      await tx.proyecto.create({
+      const proyecto = await tx.proyecto.create({
         data: { nombre: 'Proyecto HU-16.1', dependencia_id: dependencia.id },
       });
+      for (const tipo of ['aplicacion', 'api'] as const) {
+        const servicio = await tx.servicio.create({
+          data: { tipo, nombre: `Servicio ${tipo} HU-16.1`, proyecto_id: proyecto.id },
+        });
+        if (tipo === 'aplicacion')
+          await tx.aplicacion.create({ data: { servicio_id: servicio.id } });
+        else await tx.api.create({ data: { servicio_id: servicio.id } });
+      }
       for (const entidad of ENTIDADES_LISTADO) {
         const { orden, filtros } = LISTADO_OPCIONES[entidad];
         const base = await service.list(DBA, entidad);
