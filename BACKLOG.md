@@ -153,7 +153,7 @@
 | [x] | HU-13 | Servicios de base de datos, con respaldos. | M | M | HU-12 |
 | [ ] | HU-50 | API: alta, detalle, edición y eliminación. | M | M | HU-12 |
 | [x] | HU-14 | Dependencias entre servicios (consume y consulta). Al editar, las filas de `servicio_relacion` se reemplazan y el cambio queda en el historial. | S | M | HU-12, HU-13 |
-| [ ] | HU-44.1 | Paso 1 del alta: "¿activo?" y Notas, sin la pregunta de origen todavía. | S | M | HU-12 |
+| [x] | HU-44.1 | Paso 1 del alta: "¿activo?" y Notas, sin la pregunta de origen todavía. | S | M | HU-12 |
 | [ ] | HU-45 | Activar o inactivar un registro (los nueve tipos). | S | M | HU-44.1 |
 | [ ] | HU-49 | Editar un registro con el mismo formulario del alta (los nueve tipos). | M | M | HU-12, HU-44.1 |
 | [ ] | HU-15 | Eliminación lógica y restauración con motivo (los nueve tipos). | M | M | HT-06, HU-17, HU-49 |

@@ -220,7 +220,7 @@
       label="¿La IP está activa?"
       required
       error={errores.activo}
-      hint="Una inactiva se conserva, pero no se ofrece al capturar otros registros."
+      hint="Una inactiva se conserva y se sigue ofreciendo al capturar otros registros."
     >
       {#snippet control(field)}
         <Select {...field} bind:value={activa}>

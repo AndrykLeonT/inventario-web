@@ -321,7 +321,7 @@
       label="¿El servidor está activo?"
       required
       error={errores.activo}
-      hint="Uno inactivo se conserva, pero no se ofrece al capturar otros registros."
+      hint="Uno inactivo se conserva y se sigue ofreciendo al capturar otros registros."
     >
       {#snippet control(field)}
         <Select {...field} bind:value={activo}>
