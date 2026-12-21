@@ -250,6 +250,46 @@ export const DEFINICIONES: Record<EntidadListado, DefinicionListado> = {
     },
   },
 
+  // A base de datos is a row of `servicio` with its extension, like the aplicacion and the API (HU-13, D-127).
+  base_datos: {
+    from: Prisma.sql`servicio t
+      JOIN base_datos e ON e."servicio_id" = t."id" AND t."tipo" = 'base_datos'
+      JOIN proyecto p ON p."id" = t."proyecto_id"
+      LEFT JOIN estado_respaldo er ON er."id" = e."estado_respaldo_id"
+      LEFT JOIN criticidad c ON c."id" = t."criticidad_id"
+      LEFT JOIN servidor_virtual sv ON sv."id" = t."servidor_virtual_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."proyecto_id" AS proyecto_id, p."nombre" AS proyecto,
+      e."motor" AS motor, e."version" AS version,
+      t."servidor_virtual_id" AS servidor_virtual_id, sv."nombre" AS servidor_virtual,
+      e."estado_respaldo_id" AS estado_respaldo_id, er."nombre" AS estado_respaldo,
+      t."criticidad_id" AS criticidad_id, c."nombre" AS criticidad,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`p."nombre"`,
+      Prisma.sql`e."motor"`,
+      Prisma.sql`sv."nombre"`,
+      Prisma.sql`e."usuario_bd"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      proyecto: texto(Prisma.sql`p."nombre"`),
+      motor: texto(Prisma.sql`e."motor"`),
+      version: texto(Prisma.sql`e."version"`),
+      servidor_virtual: texto(Prisma.sql`sv."nombre"`),
+      estado_respaldo: texto(Prisma.sql`er."nombre"`),
+      estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
+    },
+    filtros: {
+      proyecto_id: Prisma.sql`t."proyecto_id"`,
+      estado_respaldo_id: Prisma.sql`e."estado_respaldo_id"`,
+      criticidad_id: Prisma.sql`t."criticidad_id"`,
+      servidor_virtual_id: Prisma.sql`t."servidor_virtual_id"`,
+    },
+  },
+
   servidor_virtual: {
     from: Prisma.sql`servidor_virtual t
       JOIN host_fisico h ON h."id" = t."host_fisico_id"

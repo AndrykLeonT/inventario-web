@@ -29,10 +29,11 @@ describe('the kinds that have an alta', () => {
     'proyecto',
     'aplicacion',
     'api',
+    'base_datos',
   ])('%s has one', (entidad) => {
     expect(esEntidadAlta(entidad)).toBe(true);
   });
-  it.each(['servicio', 'base_datos', 'IP', ''])('%s has none yet', (entidad) => {
+  it.each(['servicio', 'respaldo', 'IP', ''])('%s has none yet', (entidad) => {
     expect(esEntidadAlta(entidad)).toBe(false);
   });
 });

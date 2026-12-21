@@ -11,7 +11,7 @@ import {
 import { api, type ApiClient } from '#lib/api/client.ts';
 import { rutaDetalle, seccionDe } from '#lib/listado-columnas.ts';
 
-export type { DetalleRespuesta } from '@inventario/shared';
+export type { DetalleRespuesta, RespaldoDetalle } from '@inventario/shared';
 
 export const pedirDetalle = (entidad: EntidadListado, id: number, client: ApiClient = api) =>
   client.get<DetalleRespuesta>(`/inventario/${entidad}/${id}`);
@@ -110,8 +110,8 @@ interface DetalleConfig {
 
 const SERVICIOS_DEL_PROYECTO: RelacionConfig = {
   clave: 'servicios',
-  etiqueta: 'Aplicaciones y APIs de este proyecto',
-  vacio: 'Este proyecto todavía no tiene aplicaciones ni APIs.',
+  etiqueta: 'Aplicaciones, APIs y bases de datos de este proyecto',
+  vacio: 'Este proyecto todavía no tiene servicios.',
 };
 
 /** What an aplicacion and an API point to (HU-12): their proyecto and the virtual server where they are. */
@@ -288,6 +288,24 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'version_lenguaje', etiqueta: 'Versión del lenguaje' },
       { clave: 'repositorio', etiqueta: 'Repositorio' },
       { clave: 'propietario', etiqueta: 'Propietario o líder técnico' },
+      { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: GRUPOS_DEL_SERVICIO,
+  },
+  base_datos: {
+    tipo: 'Base de datos',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'proyecto', etiqueta: 'Proyecto' },
+      { clave: 'motor', etiqueta: 'Motor' },
+      { clave: 'version', etiqueta: 'Versión' },
+      { clave: 'puerto', etiqueta: 'Puerto' },
+      { clave: 'en_contenedor', etiqueta: '¿En contenedor?', formato: 'si_no_o_vacio' },
+      { clave: 'ruta_servidor', etiqueta: 'Ruta en el servidor', formato: 'mono' },
+      { clave: 'usuario_bd', etiqueta: 'Usuario de la base de datos' },
+      { clave: 'estado_respaldo', etiqueta: 'Respaldo' },
+      { clave: 'criticidad', etiqueta: 'Criticidad' },
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],

@@ -5,6 +5,7 @@ import {
   type EntidadListado,
   type GrupoRelacion,
   type RelacionRegistro,
+  type RespaldoDetalle,
   type ValorDato,
 } from '@inventario/shared';
 import { contextOf } from '../../auth/current-user.js';
@@ -92,6 +93,17 @@ export class DetalleService {
         relaciones[clave] = { total, registros };
       }
 
+      // The respaldos are not records with a screen: they come inside the detail of their base de datos (HU-13)
+      const respaldos =
+        entidad === 'base_datos'
+          ? await tx.$queryRaw<RespaldoDetalle[]>(Prisma.sql`
+              SELECT r."id" AS id, r."nombre" AS nombre, r."ubicacion" AS ubicacion, r."ruta" AS ruta,
+                     r."frecuencia" AS frecuencia, r."notas" AS notas
+                FROM respaldo_base_datos r
+               WHERE r."base_datos_id" = ${id}::int AND r."eliminado_en" IS NULL
+               ORDER BY normalizar_texto(coalesce(r."nombre", '')), r."id"`)
+          : undefined;
+
       return {
         entidad,
         id: fila.id,
@@ -101,6 +113,7 @@ export class DetalleService {
         datos,
         pendientes: fila.pendientes,
         relaciones,
+        ...(respaldos !== undefined && { respaldos }),
         notas: fila.notas,
         creadoEn: fila.creado_en.toISOString(),
         creadoPor: fila.creado_por,

@@ -62,6 +62,8 @@ describe('the values', () => {
     ['es_propia', 'true', 'Sí'],
     ['es_propia', 'false', 'No'],
     ['es_propia', null, SIN_VALOR],
+    ['en_contenedor', 'true', 'Sí'],
+    ['en_contenedor', 'false', 'No'],
     ['nombre', null, SIN_VALOR],
     ['nombre', '', SIN_VALOR],
     ['nombre', 'vm-db-01', 'vm-db-01'],

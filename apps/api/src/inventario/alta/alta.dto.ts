@@ -4,6 +4,15 @@ import {
   validarDescripcion,
   validarDireccionIp,
   HOST_FQDN_MAX,
+  MOTOR_MAX,
+  PUERTO_MAX,
+  RESPALDO_FRECUENCIA_MAX,
+  RESPALDO_NOMBRE_MAX,
+  RESPALDO_RUTA_MAX,
+  RESPALDO_UBICACION_MAX,
+  RESPALDOS_MAX,
+  RUTA_SERVIDOR_MAX,
+  USUARIO_BD_MAX,
   LENGUAJE_FRAMEWORK_MAX,
   PROPIETARIO_MAX,
   REPOSITORIO_MAX,
@@ -27,6 +36,8 @@ import {
   validarUbicacion,
   type AltaApiInput,
   type AltaAplicacionInput,
+  type AltaBaseDatosInput,
+  type AltaRespaldoInput,
   type AltaHostInput,
   type AltaIpInput,
   type AltaProyectoInput,
@@ -57,7 +68,8 @@ export type AltaInput =
   | { entidad: 'servidor_virtual'; datos: AltaServidorInput }
   | { entidad: 'proyecto'; datos: AltaProyectoInput }
   | { entidad: 'aplicacion'; datos: AltaAplicacionInput }
-  | { entidad: 'api'; datos: AltaApiInput };
+  | { entidad: 'api'; datos: AltaApiInput }
+  | { entidad: 'base_datos'; datos: AltaBaseDatosInput };
 
 type Campos = Record<string, string>;
 
@@ -373,6 +385,132 @@ function parseServicio(tipo: 'aplicacion' | 'api', body: unknown): AltaInput {
   };
 }
 
+/** The respaldos of an alta of a base de datos: a list of rows, each with optional texts; an error says its row. */
+function parseRespaldos(valor: unknown, campos: Campos): AltaRespaldoInput[] {
+  if (valor === undefined || valor === null) return [];
+  if (!Array.isArray(valor)) {
+    campos['respaldos'] = 'Los respaldos no tienen un formato válido.';
+    return [];
+  }
+  if (valor.length > RESPALDOS_MAX) {
+    campos['respaldos'] = `Se pueden agregar hasta ${RESPALDOS_MAX} respaldos.`;
+    return [];
+  }
+  const respaldos: AltaRespaldoInput[] = [];
+  valor.forEach((fila: unknown, i) => {
+    const dato = record(fila);
+    const texto = (campo: string, max: number, etiqueta: string): string | undefined => {
+      const clave = `respaldos.${i}.${campo}`;
+      const valorTexto = opcional(dato[campo], max, campos, clave);
+      if (valorTexto !== undefined && campos[clave] === undefined) {
+        const problema = validarTextoMax(valorTexto, max, etiqueta);
+        if (problema) campos[clave] = problema;
+      }
+      return valorTexto;
+    };
+    const nombre = texto('nombre', RESPALDO_NOMBRE_MAX, 'El nombre del respaldo');
+    const ubicacion = texto('ubicacion', RESPALDO_UBICACION_MAX, 'La ubicación');
+    const ruta = texto('ruta', RESPALDO_RUTA_MAX, 'La ruta');
+    const frecuencia = texto('frecuencia', RESPALDO_FRECUENCIA_MAX, 'La frecuencia');
+    const notas = opcional(dato['notas'], 4000, campos, `respaldos.${i}.notas`);
+    if (notas !== undefined && campos[`respaldos.${i}.notas`] === undefined) {
+      const problema = validarNotas(notas);
+      if (problema) campos[`respaldos.${i}.notas`] = problema;
+    }
+    const algo = [nombre, ubicacion, ruta, frecuencia, notas].some((x) => x !== undefined);
+    if (!algo && !Object.keys(campos).some((k) => k.startsWith(`respaldos.${i}.`))) {
+      campos[`respaldos.${i}`] = 'Escribe al menos un dato del respaldo o quita la fila.';
+    }
+    respaldos.push({
+      ...(nombre !== undefined && { nombre }),
+      ...(ubicacion !== undefined && { ubicacion }),
+      ...(ruta !== undefined && { ruta }),
+      ...(frecuencia !== undefined && { frecuencia }),
+      ...(notas !== undefined && { notas }),
+    });
+  });
+  return respaldos;
+}
+
+/** The alta of a base de datos (HU-13, D-127): the servicio, its own data and its respaldos. */
+function parseBaseDatos(body: unknown): AltaInput {
+  const dato = record(body);
+  const campos: Campos = {};
+
+  const nombre = requerido(dato['nombre'], 150);
+  const problemaNombre = validarNombreRegistro(nombre);
+  if (problemaNombre) campos['nombre'] = problemaNombre;
+
+  let proyectoId = 0;
+  if (idValido(dato['proyectoId'])) proyectoId = dato['proyectoId'];
+  else campos['proyectoId'] = 'Elige un proyecto de la lista.';
+  let servidorVirtualId: number | undefined;
+  if (dato['servidorVirtualId'] !== undefined && dato['servidorVirtualId'] !== null) {
+    if (idValido(dato['servidorVirtualId'])) servidorVirtualId = dato['servidorVirtualId'];
+    else campos['servidorVirtualId'] = 'Elige un servidor virtual de la lista.';
+  }
+  const criticidad = catalogoOpcional(
+    dato,
+    'criticidad',
+    campos,
+    'Elige una criticidad de la lista.',
+    'la criticidad',
+  );
+  const estadoRespaldo = catalogoOpcional(
+    dato,
+    'estadoRespaldo',
+    campos,
+    'Elige un estado de respaldo de la lista.',
+    'el estado del respaldo',
+  );
+  const motor = textoDelServicio(dato, 'motor', MOTOR_MAX, 'El motor', campos);
+  const version = textoDelServicio(dato, 'version', VERSION_TEXTO_MAX, 'La versión', campos);
+  const puerto = textoDelServicio(dato, 'puerto', PUERTO_MAX, 'El puerto', campos);
+  const rutaServidor = textoDelServicio(
+    dato,
+    'rutaServidor',
+    RUTA_SERVIDOR_MAX,
+    'La ruta en el servidor',
+    campos,
+  );
+  const usuarioBd = textoDelServicio(
+    dato,
+    'usuarioBd',
+    USUARIO_BD_MAX,
+    'El usuario de la base de datos',
+    campos,
+  );
+  let enContenedor: boolean | undefined;
+  if (dato['enContenedor'] !== undefined && dato['enContenedor'] !== null) {
+    if (typeof dato['enContenedor'] === 'boolean') enContenedor = dato['enContenedor'];
+    else campos['enContenedor'] = 'Indica Sí o No.';
+  }
+  const respaldos = parseRespaldos(dato['respaldos'], campos);
+  const notas = opcional(dato['notas'], 4000, campos, 'notas');
+  const activo = activoValido(dato, campos, 'activa');
+  revisar(campos, [['notas', notas, validarNotas]]);
+  fallar(campos);
+  return {
+    entidad: 'base_datos',
+    datos: {
+      nombre,
+      proyectoId,
+      activo,
+      respaldos,
+      ...(servidorVirtualId !== undefined && { servidorVirtualId }),
+      ...(criticidad !== undefined && { criticidad }),
+      ...(estadoRespaldo !== undefined && { estadoRespaldo }),
+      ...(motor !== undefined && { motor }),
+      ...(version !== undefined && { version }),
+      ...(puerto !== undefined && { puerto }),
+      ...(enContenedor !== undefined && { enContenedor }),
+      ...(rutaServidor !== undefined && { rutaServidor }),
+      ...(usuarioBd !== undefined && { usuarioBd }),
+      ...(notas !== undefined && { notas }),
+    },
+  };
+}
+
 function parseServidor(body: unknown): AltaInput {
   const dato = record(body);
   const campos: Campos = {};
@@ -469,6 +607,7 @@ export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
   if (entidad === 'servidor_virtual') return parseServidor(body);
   if (entidad === 'proyecto') return parseProyecto(body);
   if (entidad === 'aplicacion' || entidad === 'api') return parseServicio(entidad, body);
+  if (entidad === 'base_datos') return parseBaseDatos(body);
   return parseRedOVlan(entidad, body);
 }
 

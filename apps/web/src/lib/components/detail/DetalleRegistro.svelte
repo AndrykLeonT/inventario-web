@@ -8,6 +8,7 @@
     type CampoMostrado,
     type GrupoMostrado,
     type Pestana,
+    type RespaldoDetalle,
   } from '#lib/detalle.ts';
 
   // The detail of a record of the inventory (HU-17, D-118), the same for every kind: a header with the name and the
@@ -33,6 +34,8 @@
     pendientes: string[];
     campos: CampoMostrado[];
     notas: string | null;
+    /** Only a base de datos has them (HU-13): its respaldos, in the tab «Datos». Not given, no section. */
+    respaldos?: RespaldoDetalle[];
     grupos: GrupoMostrado[];
     pestana: Pestana;
     /** The address of a tab, to write its link. */
@@ -54,6 +57,7 @@
     pendientes,
     campos,
     notas,
+    respaldos,
     grupos,
     pestana,
     hrefPestana,
@@ -155,6 +159,43 @@
           {/each}
         </dl>
       </section>
+      {#if respaldos}
+        <section
+          class="rounded-lg border border-line bg-sidebar p-6"
+          aria-labelledby="titulo-respaldos"
+        >
+          <h2 id="titulo-respaldos" class="m-0 mb-3 text-sm font-semibold text-ink">
+            Respaldos{respaldos.length > 0 ? ` (${respaldos.length})` : ''}
+          </h2>
+          {#if respaldos.length === 0}
+            <p class="m-0 text-[13px] text-muted">Esta base de datos no tiene respaldos registrados.</p>
+          {:else}
+            <ul class="m-0 flex list-none flex-col gap-3 p-0">
+              {#each respaldos as respaldo (respaldo.id)}
+                <li class="rounded-md border border-line bg-white p-4" data-testid="respaldo">
+                  <p class="m-0 mb-3 text-[13px] font-semibold text-ink">
+                    {respaldo.nombre || 'Respaldo sin nombre'}
+                  </p>
+                  <dl class="m-0 grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-6 gap-y-3">
+                    {#each [['Ubicación', respaldo.ubicacion, false], ['Ruta', respaldo.ruta, true], ['Frecuencia', respaldo.frecuencia, false], ['Notas', respaldo.notas, false]] as [etiqueta, valor, mono] (etiqueta)}
+                      <div class="min-w-0">
+                        <dt class="mb-0.5 text-xs text-muted">{etiqueta}</dt>
+                        <dd
+                          class="m-0 text-[13px] break-words whitespace-pre-line {mono
+                            ? 'font-mono'
+                            : ''} {valor ? 'text-ink' : 'text-muted'}"
+                        >
+                          {valor || 'No aplica'}
+                        </dd>
+                      </div>
+                    {/each}
+                  </dl>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
+      {/if}
       <section class="rounded-lg border border-line bg-sidebar p-6" aria-labelledby="titulo-notas">
         <h2 id="titulo-notas" class="m-0 mb-2 text-sm font-semibold text-ink">Notas</h2>
         <p class="m-0 text-[13px] break-words whitespace-pre-line {notas ? 'text-ink' : 'text-muted'}">

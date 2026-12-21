@@ -196,6 +196,7 @@ const ALTA_DUPLICATE: Record<string, string> = {
   uq_tipo_componente_nombre: 'Ya existe un tipo de componente con ese nombre.',
   uq_arquitectura_nombre: 'Ya existe una arquitectura con ese nombre.',
   uq_estilo_api_nombre: 'Ya existe un estilo de la API con ese nombre.',
+  uq_estado_respaldo_nombre: 'Ya existe un estado de respaldo con ese nombre.',
   servidor_virtual_ip_id_key: 'Esa IP ya está asignada a otro servidor virtual.',
   uq_sistema_operativo_nombre: 'Ya existe un sistema operativo con ese nombre.',
   uq_version_docker_nombre: 'Ya existe una versión de Docker con ese nombre.',

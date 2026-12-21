@@ -71,6 +71,15 @@ export const CAMPOS_PENDIENTES: Record<EntidadListado, CampoEsperado[]> = {
     { clave: 'propietario', falta: vacio(Prisma.sql`e."propietario"`) },
     { clave: 'servidor_virtual', falta: faltaServidor },
   ],
+  // A base de datos has no despliegue, so its virtual server is not expected (D-127)
+  base_datos: [
+    { clave: 'criticidad', falta: Prisma.sql`t."criticidad_id" IS NULL` },
+    { clave: 'motor', falta: vacio(Prisma.sql`e."motor"`) },
+    { clave: 'version', falta: vacio(Prisma.sql`e."version"`) },
+    { clave: 'en_contenedor', falta: Prisma.sql`e."en_contenedor" IS NULL` },
+    { clave: 'puerto', falta: vacio(Prisma.sql`e."puerto"`) },
+    { clave: 'estado_respaldo', falta: Prisma.sql`e."estado_respaldo_id" IS NULL` },
+  ],
 };
 
 /** The keys of what is missing, as a column `text[]` (empty when the record is complete). */

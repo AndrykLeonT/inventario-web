@@ -141,9 +141,10 @@ describe('what it asks for', () => {
         'proyectos',
         'aplicaciones',
         'apis',
+        'bases-de-datos',
       ].every(valid),
     ).toBe(true);
-    for (const other of ['bases-de-datos', 'panel', '__proto__', 'constructor', 'red', '']) {
+    for (const other of ['base-de-datos', 'panel', '__proto__', 'constructor', 'red', '']) {
       expect(valid(other), other).toBe(false);
     }
   });

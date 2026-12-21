@@ -11,6 +11,7 @@ export const ENTIDADES_LISTADO = [
   'proyecto',
   'aplicacion',
   'api',
+  'base_datos',
 ] as const;
 export type EntidadListado = (typeof ENTIDADES_LISTADO)[number];
 
@@ -123,6 +124,19 @@ export const LISTADO_OPCIONES = {
       'fecha_vencimiento',
     ],
     filtros: ['proyecto_id', 'estilo_id', 'despliegue_id', 'criticidad_id', 'servidor_virtual_id'],
+  },
+  base_datos: {
+    orden: [
+      'nombre',
+      'proyecto',
+      'motor',
+      'version',
+      'servidor_virtual',
+      'estado_respaldo',
+      'estado',
+      'fecha_vencimiento',
+    ],
+    filtros: ['proyecto_id', 'estado_respaldo_id', 'criticidad_id', 'servidor_virtual_id'],
   },
 } as const satisfies Record<
   EntidadListado,

@@ -182,6 +182,38 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       ESTADO,
     ],
   },
+  'bases-de-datos': {
+    entidad: 'base_datos',
+    titulo: 'Bases de datos',
+    plural: 'bases de datos',
+    alta: {
+      boton: 'Nueva base de datos',
+      titulo: 'Nueva base de datos',
+      creado: 'Base de datos creada',
+    },
+    filtros: [
+      FILTRO_PROYECTO,
+      {
+        clave: 'estado_respaldo_id',
+        etiqueta: 'Respaldo',
+        etiquetaTodas: 'Respaldo: todos',
+        origen: { tipo: 'catalogo', catalogo: 'estado_respaldo' },
+      },
+      FILTRO_CRITICIDAD,
+      FILTRO_ESTADO,
+    ],
+    buscarPor: 'Buscar por nombre, proyecto, motor o servidor virtual',
+    vacio: 'Todavía no hay bases de datos',
+    columnas: [
+      enlazada('bases-de-datos', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
+      { clave: 'proyecto', titulo: 'Proyecto', ordenable: true },
+      { clave: 'motor', titulo: 'Motor', ordenable: true },
+      { clave: 'version', titulo: 'Versión', ordenable: true },
+      { clave: 'servidor_virtual', titulo: 'Servidor virtual', ordenable: true },
+      { clave: 'estado_respaldo', titulo: 'Respaldo', ordenable: true },
+      ESTADO,
+    ],
+  },
   proyectos: {
     entidad: 'proyecto',
     titulo: 'Proyectos',

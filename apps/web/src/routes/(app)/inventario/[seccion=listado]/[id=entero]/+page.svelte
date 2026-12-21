@@ -140,6 +140,7 @@
     pendientes={etiquetasPendientes(detalle)}
     {campos}
     notas={detalle.notas}
+    respaldos={detalle.respaldos}
     {grupos}
     {pestana}
     hrefPestana={(p) => `${base}${consultaPestana(p)}`}

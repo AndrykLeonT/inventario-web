@@ -5,6 +5,7 @@
   import { crearRegistro } from '#lib/alta.ts';
   import HostForm from '#lib/components/inventario/HostForm.svelte';
   import IpForm from '#lib/components/inventario/IpForm.svelte';
+  import BaseDatosForm from '#lib/components/inventario/BaseDatosForm.svelte';
   import ProyectoForm from '#lib/components/inventario/ProyectoForm.svelte';
   import ServicioForm from '#lib/components/inventario/ServicioForm.svelte';
   import ServidorVirtualForm from '#lib/components/inventario/ServidorVirtualForm.svelte';
@@ -41,7 +42,9 @@
       <span class="text-ink">{alta.titulo}</span>
     </nav>
     <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{alta.titulo}</h1>
-    {#if entidad === 'aplicacion' || entidad === 'api'}
+    {#if entidad === 'base_datos'}
+      <BaseDatosForm onSubmit={guardar} onCancel={volver} />
+    {:else if entidad === 'aplicacion' || entidad === 'api'}
       <ServicioForm tipo={entidad} onSubmit={guardar} onCancel={volver} />
     {:else if entidad === 'proyecto'}
       <ProyectoForm onSubmit={guardar} onCancel={volver} />

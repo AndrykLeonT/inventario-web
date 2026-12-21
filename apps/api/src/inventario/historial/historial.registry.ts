@@ -16,12 +16,14 @@ export const TABLA_HISTORIAL: Record<EntidadListado, Prisma.Sql> = {
   // The row of an aplicacion or an API is one of `servicio` (HU-12)
   aplicacion: Prisma.sql`servicio`,
   api: Prisma.sql`servicio`,
+  base_datos: Prisma.sql`servicio`,
 };
 
 /** What makes a row of `TABLA_HISTORIAL` a record of the kind, when the table holds more than one kind. */
 export const FILTRO_HISTORIAL: Partial<Record<EntidadListado, Prisma.Sql>> = {
   aplicacion: Prisma.sql`"tipo" = 'aplicacion'`,
   api: Prisma.sql`"tipo" = 'api'`,
+  base_datos: Prisma.sql`"tipo" = 'base_datos'`,
 };
 
 /**
@@ -38,6 +40,7 @@ export const TABLAS_DEL_HISTORIAL: Record<EntidadListado, readonly string[]> = {
   proyecto: ['proyecto'],
   aplicacion: ['servicio', 'aplicacion'],
   api: ['servicio', 'api'],
+  base_datos: ['servicio', 'base_datos'],
 };
 
 /** The name that a record is known by, from its ids: `id` and `texto`. */
@@ -90,5 +93,11 @@ export const CAMPOS_ENLAZADOS: Record<EntidadListado, Record<string, Nombrar>> =
     criticidad_id: nombres(Prisma.sql`criticidad`),
     estilo_id: nombres(Prisma.sql`estilo_api`),
     despliegue_id: nombres(Prisma.sql`despliegue`),
+  },
+  base_datos: {
+    proyecto_id: proyecto,
+    servidor_virtual_id: servidorVirtual,
+    criticidad_id: nombres(Prisma.sql`criticidad`),
+    estado_respaldo_id: nombres(Prisma.sql`estado_respaldo`),
   },
 };

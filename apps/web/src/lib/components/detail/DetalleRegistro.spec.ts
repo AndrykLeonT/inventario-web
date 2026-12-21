@@ -319,3 +319,63 @@ describe('the state mark and the notice of what is missing (HU-18)', () => {
     expect(screen.getByText('Este registro tiene campos pendientes')).toBeTruthy();
   });
 });
+
+describe('the respaldos of a base de datos (HU-13)', () => {
+  const respaldo = (id: number, extra: Record<string, string | null> = {}) => ({
+    id,
+    nombre: null,
+    ubicacion: null,
+    ruta: null,
+    frecuencia: null,
+    notas: null,
+    ...extra,
+  });
+
+  it('a record that does not have them (not a base de datos) has no section', () => {
+    render(DetalleRegistro, props());
+    expect(screen.queryByRole('heading', { name: /^Respaldos/ })).toBeNull();
+  });
+
+  it('a base without respaldos says so', () => {
+    render(DetalleRegistro, props({ respaldos: [] }));
+    expect(screen.getByRole('heading', { name: 'Respaldos' })).toBeTruthy();
+    expect(screen.getByText('Esta base de datos no tiene respaldos registrados.')).toBeTruthy();
+    expect(screen.queryAllByTestId('respaldo')).toHaveLength(0);
+  });
+
+  it('lists each respaldo with its data, and «No aplica» for what was not written', () => {
+    render(
+      DetalleRegistro,
+      props({
+        respaldos: [
+          respaldo(1, {
+            nombre: 'becas_diario',
+            ubicacion: 'Servidor de respaldos',
+            ruta: '/respaldos/becas',
+            frecuencia: 'Diario',
+            notas: 'A las 02:00 h.',
+          }),
+          respaldo(2),
+        ],
+      }),
+    );
+    expect(screen.getByRole('heading', { name: 'Respaldos (2)' })).toBeTruthy();
+    const [primero, segundo] = screen.getAllByTestId('respaldo');
+    expect(within(primero!).getByText('becas_diario')).toBeTruthy();
+    expect(within(primero!).getByText('Servidor de respaldos')).toBeTruthy();
+    expect(within(primero!).getByText('/respaldos/becas').className).toContain('font-mono');
+    expect(within(primero!).getByText('Diario')).toBeTruthy();
+    expect(within(primero!).getByText('A las 02:00 h.')).toBeTruthy();
+    // a respaldo without a name is still listed, and what is empty says so
+    expect(within(segundo!).getByText('Respaldo sin nombre')).toBeTruthy();
+    expect(within(segundo!).getAllByText('No aplica')).toHaveLength(4);
+  });
+
+  it('are in the tab «Datos» and not in the others', () => {
+    render(
+      DetalleRegistro,
+      props({ respaldos: [respaldo(1, { nombre: 'Uno' })], pestana: 'relaciones' }),
+    );
+    expect(screen.queryByRole('heading', { name: /^Respaldos/ })).toBeNull();
+  });
+});

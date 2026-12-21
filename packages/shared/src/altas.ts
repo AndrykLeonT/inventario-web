@@ -13,6 +13,7 @@ export const ENTIDADES_ALTA = [
   'proyecto',
   'aplicacion',
   'api',
+  'base_datos',
 ] as const;
 export type EntidadAlta = (typeof ENTIDADES_ALTA)[number];
 
@@ -150,6 +151,49 @@ export interface AltaAplicacionInput extends AltaServicioInput {
 export interface AltaApiInput extends AltaServicioInput {
   estilo?: ValorCatalogoAlta;
   versionApi?: string;
+}
+
+// The texts of the extension of a base de datos and of each respaldo (db/01): the longest each one can be.
+export const MOTOR_MAX = 50;
+export const RUTA_SERVIDOR_MAX = 255;
+export const PUERTO_MAX = 20;
+export const USUARIO_BD_MAX = 100;
+export const RESPALDO_NOMBRE_MAX = 150;
+export const RESPALDO_UBICACION_MAX = 255;
+export const RESPALDO_RUTA_MAX = 255;
+export const RESPALDO_FRECUENCIA_MAX = 50;
+/** The most respaldos that one alta carries; there is no limit in the database, this one only keeps the form usable. */
+export const RESPALDOS_MAX = 10;
+
+/** A respaldo of a base de datos (HU-13, D-127): all of its fields are optional, but a row without any is not saved. */
+export interface AltaRespaldoInput {
+  nombre?: string;
+  ubicacion?: string;
+  ruta?: string;
+  frecuencia?: string;
+  notas?: string;
+}
+
+/** The alta of a base de datos (HU-13, D-127): a servicio with its extension and its respaldos. */
+export interface AltaBaseDatosInput {
+  nombre: string;
+  proyectoId: number;
+  criticidad?: ValorCatalogoAlta;
+  /** The virtual server where it is: optional, one only. */
+  servidorVirtualId?: number;
+  motor?: string;
+  version?: string;
+  puerto?: string;
+  /** «¿En contenedor?»: Sí, No or not said. */
+  enContenedor?: boolean;
+  rutaServidor?: string;
+  /** Only the name of the user: a password is never saved (RNF-SEG-06). */
+  usuarioBd?: string;
+  /** The state of the respaldo (Sí, No, Próximo a respaldar): chosen or a name to add. */
+  estadoRespaldo?: ValorCatalogoAlta;
+  respaldos: AltaRespaldoInput[];
+  activo: boolean;
+  notas?: string;
 }
 
 /** What the API answers to an alta: the id of the new record, to open its detail. */

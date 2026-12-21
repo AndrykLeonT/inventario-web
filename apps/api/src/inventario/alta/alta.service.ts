@@ -57,6 +57,12 @@ const CATALOGOS = {
     lista: 'Elige una arquitectura de la lista.',
     apagado: 'Esa arquitectura está desactivada.',
   },
+  estado_respaldo: {
+    tabla: Prisma.sql`estado_respaldo`,
+    campo: 'estadoRespaldo',
+    lista: 'Elige un estado de respaldo de la lista.',
+    apagado: 'Ese estado de respaldo está desactivado.',
+  },
   estilo_api: {
     tabla: Prisma.sql`estilo_api`,
     campo: 'estilo',
@@ -106,6 +112,7 @@ const CAMPO_DUPLICADO: Record<string, string> = {
   uq_tipo_componente_nombre: 'tipoComponente',
   uq_arquitectura_nombre: 'arquitectura',
   uq_estilo_api_nombre: 'estilo',
+  uq_estado_respaldo_nombre: 'estadoRespaldo',
   uq_tipo_asignacion_ip_nombre: 'tipoAsignacion',
   uq_ip_direccion: 'direccion',
 };
@@ -131,8 +138,8 @@ export class AltaService {
         const campo = CAMPO_DUPLICADO[translated.constraint] ?? 'nombre';
         const message =
           translated.constraint === 'uq_servicio_nombre' &&
-          (alta.entidad === 'aplicacion' || alta.entidad === 'api')
-            ? `Ya existe ${alta.entidad === 'api' ? 'una API' : 'una aplicación'} vigente con ese nombre en ese proyecto.`
+          (alta.entidad === 'aplicacion' || alta.entidad === 'api' || alta.entidad === 'base_datos')
+            ? `Ya existe ${alta.entidad === 'api' ? 'una API' : alta.entidad === 'base_datos' ? 'una base de datos' : 'una aplicación'} vigente con ese nombre en ese proyecto.`
             : translated.message;
         throw new FieldsException(409, 'nombre_duplicado', message, { [campo]: message });
       }
@@ -228,6 +235,51 @@ export class AltaService {
           version_api: alta.datos.versionApi ?? null,
         },
       });
+      return { id: creado.id };
+    }
+
+    if (alta.entidad === 'base_datos') {
+      const d = alta.datos;
+      await this.exigirProyectoVigente(tx, d.proyectoId);
+      if (d.servidorVirtualId !== undefined) {
+        await this.exigirServidorVigente(tx, d.servidorVirtualId);
+      }
+      const catalogo = async (nombre: CatalogoAlta, valor: ValorCatalogoAlta | undefined) =>
+        valor === undefined ? null : this.resolverCatalogo(tx, nombre, valor);
+      const creado = await crearServicioEn(tx, {
+        tipo: 'base_datos',
+        servicio: {
+          nombre: d.nombre,
+          proyecto_id: d.proyectoId,
+          criticidad_id: await catalogo('criticidad', d.criticidad),
+          servidor_virtual_id: d.servidorVirtualId ?? null,
+          estado,
+          notas: d.notas ?? null,
+        },
+        extension: {
+          motor: d.motor ?? null,
+          version: d.version ?? null,
+          puerto: d.puerto ?? null,
+          en_contenedor: d.enContenedor ?? null,
+          ruta_servidor: d.rutaServidor ?? null,
+          usuario_bd: d.usuarioBd ?? null,
+          estado_respaldo_id: await catalogo('estado_respaldo', d.estadoRespaldo),
+        },
+      });
+      // The respaldos go after the extension, in the same transaction and with the same `cambio_id`
+      for (const r of d.respaldos) {
+        await tx.respaldo_base_datos.create({
+          data: {
+            base_datos_id: creado.id,
+            nombre: r.nombre ?? null,
+            ubicacion: r.ubicacion ?? null,
+            ruta: r.ruta ?? null,
+            frecuencia: r.frecuencia ?? null,
+            notas: r.notas ?? null,
+          },
+          select: { id: true },
+        });
+      }
       return { id: creado.id };
     }
 

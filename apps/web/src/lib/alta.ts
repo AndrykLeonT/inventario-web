@@ -3,6 +3,7 @@
 import type {
   AltaApiInput,
   AltaAplicacionInput,
+  AltaBaseDatosInput,
   AltaHostInput,
   AltaIpInput,
   AltaProyectoInput,
@@ -17,10 +18,12 @@ import { api, type ApiClient } from '#lib/api/client.ts';
 export type {
   AltaApiInput,
   AltaAplicacionInput,
+  AltaBaseDatosInput,
   AltaHostInput,
   AltaIpInput,
   AltaProyectoInput,
   AltaRedInput,
+  AltaRespaldoInput,
   AltaRespuesta,
   AltaServidorInput,
   AltaVlanInput,
@@ -36,6 +39,7 @@ export const crearRegistro = (
     | AltaServidorInput
     | AltaProyectoInput
     | AltaAplicacionInput
-    | AltaApiInput,
+    | AltaApiInput
+    | AltaBaseDatosInput,
   client: ApiClient = api,
 ) => client.post<AltaRespuesta>(`/inventario/${entidad}`, datos);

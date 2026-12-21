@@ -25,6 +25,16 @@ export interface GrupoRelacion {
 /** The most records that a relation lists; the rest are in the listing of that entity, already filtered. */
 export const TOPE_RELACION = 200;
 
+/** A respaldo of a base de datos, as the detail lists it (HU-13, D-127): it has no screen of its own, so it is not a link. */
+export interface RespaldoDetalle {
+  id: number;
+  nombre: string | null;
+  ubicacion: string | null;
+  ruta: string | null;
+  frecuencia: string | null;
+  notas: string | null;
+}
+
 export interface DetalleRespuesta {
   entidad: EntidadListado;
   id: number;
@@ -38,6 +48,8 @@ export interface DetalleRespuesta {
   pendientes: string[];
   /** Relation key (`vlan`, `ips`, `servidores_virtuales`…) → its records. A relation with nothing has `total: 0`. */
   relaciones: Record<string, GrupoRelacion>;
+  /** Only a base de datos has them: its respaldos that are not eliminated. */
+  respaldos?: RespaldoDetalle[];
   notas: string | null;
   /** ISO instants; the screen shows them in America/Mazatlan. */
   creadoEn: string;

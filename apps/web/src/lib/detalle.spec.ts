@@ -387,6 +387,7 @@ describe('what a record is missing (HU-18)', () => {
         'host_fqdn',
         'servidor_virtual',
       ],
+      base_datos: ['criticidad', 'motor', 'version', 'en_contenedor', 'puerto', 'estado_respaldo'],
       api: [
         'criticidad',
         'estilo',

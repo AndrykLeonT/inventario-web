@@ -60,11 +60,16 @@ describe('the screen', () => {
   it.each([
     ['aplicaciones', 'Nueva aplicación', 'Crear aplicación'],
     ['apis', 'Nueva API', 'Crear API'],
+    ['bases-de-datos', 'Nueva base de datos', 'Crear base de datos'],
   ])('«%s» has its title and the form of its servicio', (seccion, titulo, boton) => {
     open(seccion);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(titulo);
     expect(
-      screen.getByRole('link', { name: seccion === 'apis' ? 'APIs' : 'Aplicaciones' }),
+      screen.getByRole('link', {
+        name: { aplicaciones: 'Aplicaciones', apis: 'APIs', 'bases-de-datos': 'Bases de datos' }[
+          seccion
+        ],
+      }),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: boton })).toBeTruthy();
   });
@@ -76,7 +81,7 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear VLAN' })).toBeTruthy();
   });
 
-  it.each(['bases-de-datos', 'algo-que-no-existe'])(
+  it.each(['panel', 'algo-que-no-existe'])(
     '/inventario/%s/nueva is not a form of the inventory: it says so, with the way back',
     (seccion) => {
       open(seccion);

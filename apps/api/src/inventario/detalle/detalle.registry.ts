@@ -26,13 +26,12 @@ const texto = (expression: Prisma.Sql) => Prisma.sql`normalizar_texto(${expressi
 const vigente = Prisma.sql`false AS eliminado`;
 const entidad = (name: EntidadListado) => Prisma.sql`${name}::text AS entidad`;
 
-// The servicios that hang from a record, as links: «aplicacion» or «api» by its type. The bases de datos have their own
-// detail with HU-13; until then they are left out so that no link goes to a page that does not exist.
+// The servicios that hang from a record, as links: «aplicacion», «api» or «base_datos» by its type.
 const serviciosDe = (donde: Prisma.Sql) => Prisma.sql`
         SELECT s."tipo"::text AS entidad, s."id" AS id, s."nombre" AS nombre, ${vigente},
                ${texto(Prisma.sql`s."nombre"`)} AS orden
           FROM servicio s
-         WHERE ${donde} AND s."eliminado_en" IS NULL AND s."tipo" IN ('aplicacion', 'api')`;
+         WHERE ${donde} AND s."eliminado_en" IS NULL AND s."tipo" IN ('aplicacion', 'api', 'base_datos')`;
 
 /** What an aplicacion and an API point to: its proyecto and, if it has one, its servidor virtual. */
 const relacionesDelServicio: DefinicionDetalle['relaciones'] = {
@@ -187,6 +186,23 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."version_api" AS version_api, d."nombre" AS despliegue, c."nombre" AS criticidad,
       e."lenguaje_framework" AS lenguaje_framework, e."version_lenguaje" AS version_lenguaje,
       e."repositorio" AS repositorio, e."propietario" AS propietario,
+      sv."nombre" AS servidor_virtual,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    relaciones: relacionesDelServicio,
+  },
+
+  base_datos: {
+    from: Prisma.sql`servicio t
+      JOIN base_datos e ON e."servicio_id" = t."id" AND t."tipo" = 'base_datos'
+      JOIN proyecto p ON p."id" = t."proyecto_id"
+      LEFT JOIN estado_respaldo er ON er."id" = e."estado_respaldo_id"
+      LEFT JOIN criticidad c ON c."id" = t."criticidad_id"
+      LEFT JOIN servidor_virtual sv ON sv."id" = t."servidor_virtual_id"`,
+    titulo: Prisma.sql`t."nombre"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, p."nombre" AS proyecto, e."motor" AS motor, e."version" AS version,
+      e."puerto" AS puerto, e."en_contenedor" AS en_contenedor, e."ruta_servidor" AS ruta_servidor,
+      e."usuario_bd" AS usuario_bd, er."nombre" AS estado_respaldo, c."nombre" AS criticidad,
       sv."nombre" AS servidor_virtual,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
     relaciones: relacionesDelServicio,

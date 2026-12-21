@@ -364,6 +364,19 @@ El proyecto aún no muestra servicios ni solicitudes en el detalle: llegan con H
 
 Con esta tarea el detalle del proyecto lista sus aplicaciones y APIs y el del servidor virtual «Servicios que aloja». Las bases de datos entran con HU-13.
 
+## 6.15 Bases de datos con sus respaldos: listado, detalle y alta (HU-13, D-127)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `base_datos` en los registros genéricos | Listado, detalle, historial y campos pendientes se declaran en los mismos archivos que las demás entidades; es `servicio` (`t`, filtrado por tipo) más su extensión (`e`). | `listado.registry.ts`, `detalle.registry.ts`, `historial.registry.ts`, `campos-pendientes.ts` |
+| `AltaService.crear()` | Para `base_datos`: comprueba proyecto y servidor virtual vigentes, resuelve criticidad y estado del respaldo con `resolverCatalogo()`, crea el servicio con `crearServicioEn()` y luego inserta cada respaldo, todo con un solo `cambio_id`. | `apps/api/src/inventario/alta/alta.service.ts` |
+| `parseAltaDto('base_datos', …)` | Valida nombre, proyecto, servidor virtual, textos con el tope de su columna, «¿en contenedor?» y la lista de respaldos; un error de un respaldo se nombra por su fila (`respaldos.1.ruta`). | `alta.dto.ts` |
+| `respaldos` en `DetalleRespuesta` | Solo para bases de datos: los respaldos vigentes, ordenados por nombre. No son enlaces. | `detalle.service.ts`, `packages/shared/src/detalle.ts` |
+| `BaseDatosForm` y `RespaldosCampos` | El formulario del alta y el bloque repetible de respaldos; este último devuelve cada error a su fila aunque se hayan omitido filas vacías. | `apps/web/src/lib/components/inventario/` |
+| `DetalleRegistro` | Muestra la sección «Respaldos» en la pestaña «Datos» cuando recibe `respaldos`. | `apps/web/src/lib/components/detail/DetalleRegistro.svelte` |
+
+Con esta tarea el detalle del proyecto y el de la VM incluyen sus bases de datos. Los respaldos sueltos se editan y se eliminan con HU-49 y HU-15.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -443,6 +456,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-10 | Hecha | Alta de servidores virtuales: `servidor_virtual` en `POST /api/inventario/:entidad`, pantalla `/inventario/servidores-virtuales/nueva` con `ServidorVirtualForm.svelte`; host obligatorio, IP libre de tipo servidor virtual (fuente `ip_para_servidor_virtual`) y catálogos que se eligen o se agregan (D-124). |
 | HU-11 | Hecha | Proyectos: `proyecto` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/proyectos` y `/inventario/proyectos/nueva` con `ProyectoForm.svelte`; dependencia y área que se eligen o se agregan al catálogo, el área dentro de su dependencia (D-125). |
 | HU-12 | Hecha | Aplicaciones y APIs: `aplicacion` y `api` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/aplicaciones` y `/inventario/apis` (y `/nueva`) con `ServicioForm.svelte`; servicio y extensión con `crearServicioEn()`, catálogos que se eligen o se agregan, y los servicios en el detalle del proyecto y de la VM (D-126). |
+| HU-13 | Hecha | Bases de datos con respaldos: `base_datos` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/bases-de-datos` y `/nueva` con `BaseDatosForm.svelte` y `RespaldosCampos.svelte`; servicio, extensión y respaldos en una transacción con un solo `cambio_id`, estado del respaldo que se elige o se agrega, y los respaldos en el detalle (D-127). |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |
