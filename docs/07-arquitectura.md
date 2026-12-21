@@ -283,6 +283,29 @@ Una sola ruta para el detalle de los cinco tipos de infraestructura; solo DBA y 
 | `Columna.marca`, `Columna.aviso`, `atenuada` | `DataTable` dibuja el círculo del estado, el icono de «Con campos pendientes» y atenúa las filas eliminadas. | `apps/web/src/lib/components/table/` |
 | `etiquetasPendientes()`, `marcaDeEstado()` | Las etiquetas de lo que falta (las de «Datos») y la marca del estado en el detalle. | `apps/web/src/lib/detalle.ts` |
 
+## 6.8 Historial de cambios (HU-19, D-120)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `HistorialService.get()` | Lee `historial_cambios` de un registro en la transacción con el rol de la persona: cuenta los guardados, toma la página (de más nuevo a más antiguo), agrupa las filas por `cambio_id` y traduce los ids. Solo lee: la tabla es de solo agregar. | `apps/api/src/inventario/historial/historial.service.ts` |
+| `TABLA_HISTORIAL`, `CAMPOS_ENLAZADOS` | La tabla de cada tipo y, por campo que apunta a otro registro, cómo se dice su nombre. Es el único lugar que conoce las tablas; todo va con `Prisma.sql`. | `historial.registry.ts` |
+| `HistorialController`, `parseHistorialParams()` | `GET /api/inventario/:entidad/:id/historial?pagina=`; solo DBA y administrador. Entidad o id que no existen, 404; página inválida, 400 que la nombra. | `historial.controller.ts`, `historial.dto.ts` |
+| `HistorialRespuesta`, `TAMANO_HISTORIAL` | Lo que contesta la API (compartido con la web) y el tamaño de la página. | `packages/shared/src/historial.ts` |
+| `pedirHistorial()`, `cambioDe()`, `juntarCambios()` | La llamada, las etiquetas y formatos que la web escribe, y la unión de páginas sin repetir guardados. | `apps/web/src/lib/historial.ts` |
+| `HistorialCambios` | Dibuja los guardados, «Ver más (N)», la carga y el error con «Reintentar». La pantalla del detalle lo pide al abrir la pestaña y lo pasa a `DetalleRegistro` como `historial`. | `apps/web/src/lib/components/detail/` |
+
+## 6.9 Alta de redes y VLANs (HU-07, D-121)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `AltaService.crear()` | Una transacción con un solo `cambio_id`: resuelve el forti (por id, por nombre existente o agregándolo), comprueba red vigente y forti activo, y crea. Traduce el nombre repetido a 409 bajo su campo. | `apps/api/src/inventario/alta/alta.service.ts` |
+| `parseAltaDto()`, `parseAltaEntidad()` | Valida el cuerpo y dice cada campo mal escrito (400); una entidad sin alta es 404. | `alta.dto.ts` |
+| `AltaController` | `POST /api/inventario/:entidad`, solo DBA y administrador, `201 { id }`. | `alta.controller.ts` |
+| `translateAltaError()` | Índices únicos de nombre → `nombre_duplicado`. | `apps/api/src/prisma/database-error.ts` |
+| `ENTIDADES_ALTA`, validadores, `esIpv4`, `esCidrIpv4` | Lo que la web y la API validan igual. | `packages/shared/src/altas.ts` |
+| `RedVlanForm` | Formulario de red y de VLAN: forti con `Datalist`, red de la VLAN, aviso de forti distinto, mensajes del servidor bajo su campo. | `apps/web/src/lib/components/inventario/` |
+| `[seccion=listado]/nueva` | La pantalla del alta; un listado sin alta responde «No encontramos esa página». | `apps/web/src/routes/(app)/inventario/` |
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -353,8 +376,10 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-16.1 | Hecha | Listado genérico en la API: `GET /api/listados/:entidad` para redes, VLANs, IP, hosts y servidores virtuales, con búsqueda sin acentos, filtros, orden, páginas, eliminados y tope de 5 000 en «todos»; probado con 10 000 direcciones en menos de 2 s (D-115). La tabla es HU-16.2 |
 | HU-16.2 | Hecha | Componente de tabla (`DataTable`, `Paginacion`) y listados de lectura de Redes, VLANs, IP, Hosts físicos y Servidores virtuales (`/inventario/[seccion=listado]`), con orden por encabezado, búsqueda en vivo y estado en la dirección (D-116). |
 | HU-16.3 | Hecha | Barra de filtros (`BarraFiltros`): listas desplegables por listado, «Mostrar eliminados», recuadros de filtros activos y «Quitar filtros»; `disponibilidad` de la IP en la API; criticidad como texto sencillo (regla probada); `pnpm verify` ahora construye la web (D-117) |
-| HU-17 | Hecha | Detalle de Red, VLAN, IP, Host físico y Servidor virtual (`/inventario/<seccion>/<id>`) con pestañas Datos y Relaciones (el historial es HU-19), enlaces entre registros y `GET /api/inventario/:entidad/:id`; el primer campo de cada fila de los listados lleva al detalle; las acciones están desactivadas hasta H5 (D-118) |
+| HU-17 | Hecha | Detalle de Red, VLAN, IP, Host físico y Servidor virtual (`/inventario/<seccion>/<id>`) con pestañas Datos, Relaciones e Historial de cambios (HU-19), enlaces entre registros y `GET /api/inventario/:entidad/:id`; el primer campo de cada fila de los listados lleva al detalle; las acciones están desactivadas hasta H5 (D-118) |
 | HU-18 | Hecha | Marcas de estado (círculo lleno, hueco o ninguno con la fila atenuada), campos pendientes calculados al consultar (aviso junto al nombre, aviso amarillo en el detalle y casilla «Con campos pendientes») y «No aplica» en las celdas vacías de los listados (D-119) |
+| HU-19 | Hecha | Pestaña «Historial de cambios» del detalle: `GET /api/inventario/:entidad/:id/historial` (`apps/api/src/inventario/historial/`), guardados agrupados por `cambio_id`, 25 por página con «Ver más», ids dichos con su nombre y motivo de las restauraciones; `HistorialCambios.svelte` y `lib/historial.ts` (D-120). |
+| HU-07 | Hecha | Alta de redes y VLANs: `POST /api/inventario/:entidad` (`apps/api/src/inventario/alta/`), pantalla `/inventario/<seccion>/nueva` con `RedVlanForm.svelte`, botón «Nueva red» y «Nueva VLAN» en el listado; el forti se elige o se agrega en la misma transacción (D-121). |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

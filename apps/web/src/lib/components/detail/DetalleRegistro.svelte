@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import {
@@ -12,7 +13,7 @@
   // The detail of a record of the inventory (HU-17, D-118), the same for every kind: a header with the name and the
   // state, the actions, and three tabs (Datos, Relaciones, Historial de cambios). It only draws what it is given: the
   // screen asks the API and writes the labels. The actions are in their place but off until the editing of the
-  // inventory arrives (H5); the history is HU-19.
+  // inventory arrives (H5). The history (HU-19) is what the screen gives as `historial`: only the screen asks for it.
   interface Props {
     /** The listing the record belongs to, for the way back. */
     listadoHref: string;
@@ -36,6 +37,8 @@
     pestana: Pestana;
     /** The address of a tab, to write its link. */
     hrefPestana: (pestana: Pestana) => string;
+    /** What the tab «Historial de cambios» shows. */
+    historial?: Snippet;
   }
 
   let {
@@ -54,6 +57,7 @@
     grupos,
     pestana,
     hrefPestana,
+    historial,
   }: Props = $props();
 
   const PRONTO = 'Todavía no disponible';
@@ -205,9 +209,7 @@
         {/each}
       </section>
     {:else}
-      <section class="rounded-lg border border-line bg-sidebar p-6">
-        <p class="m-0 text-[13px] text-muted">El historial de cambios todavía no está disponible.</p>
-      </section>
+      {@render historial?.()}
     {/if}
   </div>
 </div>

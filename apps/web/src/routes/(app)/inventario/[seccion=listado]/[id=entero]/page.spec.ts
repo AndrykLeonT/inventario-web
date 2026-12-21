@@ -5,12 +5,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DetalleRespuesta } from '@inventario/shared';
 import { ApiError } from '#lib/api/client.ts';
 import { pedirDetalle } from '#lib/detalle.ts';
+import { pedirHistorial, type HistorialRespuesta } from '#lib/historial.ts';
 import { route } from '#lib/testing/route.svelte.ts';
 import { params } from '../../../../../params.ts';
 import Page from './+page.svelte';
 
 vi.mock('$app/state', async () => ({
   page: (await import('#lib/testing/route.svelte.ts')).route,
+}));
+vi.mock('#lib/historial.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('#lib/historial.ts')>()),
+  pedirHistorial: vi.fn(),
 }));
 vi.mock('#lib/detalle.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/detalle.ts')>()),
@@ -58,8 +63,31 @@ function open(seccion: string, id: string, search = '') {
   return render(Page);
 }
 
+const guardado = (n: number): HistorialRespuesta['cambios'][number] => ({
+  cambioId: `c${n}`,
+  accion: 'editar',
+  fecha: '2026-10-12T16:14:00.000Z',
+  usuario: 'Marta Ríos',
+  nota: null,
+  campos: [{ campo: 'nombre', anterior: `antes ${n}`, nuevo: `después ${n}` }],
+});
+const pagina = (
+  numero: number,
+  desde: number,
+  cuantos: number,
+  total: number,
+): HistorialRespuesta => ({
+  cambios: Array.from({ length: cuantos }, (_, i) => guardado(desde + i)),
+  pagina: numero,
+  total,
+  hayMas: numero * 25 < total,
+});
+
 beforeEach(() => {
   vi.mocked(pedirDetalle).mockReset().mockResolvedValue(ip());
+  vi.mocked(pedirHistorial)
+    .mockReset()
+    .mockResolvedValue(pagina(1, 1, 2, 2));
 });
 
 describe('the address', () => {
@@ -168,7 +196,7 @@ describe('the tab is in the address', () => {
       ),
     );
     route.url = new URL('http://localhost/inventario/ip/12?pestana=historial');
-    await waitFor(() => screen.getByText('El historial de cambios todavía no está disponible.'));
+    await screen.findByRole('region', { name: 'Historial de cambios' });
     expect(pedirDetalle).toHaveBeenCalledTimes(1);
   });
 
@@ -262,5 +290,84 @@ describe('the state and what is missing (HU-18)', () => {
     open('ip', '12');
     await screen.findByRole('tablist');
     expect(screen.getByTestId('estado').querySelector('[data-marca]')).toBeNull();
+  });
+});
+
+describe('the history (HU-19)', () => {
+  it('is not asked for until its tab is opened', async () => {
+    open('ip', '12');
+    await screen.findByRole('tablist');
+    expect(pedirHistorial).not.toHaveBeenCalled();
+  });
+
+  it('opening its tab asks for the first page of that record and draws it', async () => {
+    open('servidores-virtuales', '7', '?pestana=historial');
+    expect(await screen.findAllByTestId('cambio')).toHaveLength(2);
+    expect(pedirHistorial).toHaveBeenCalledWith('servidor_virtual', 7, 1);
+    expect(pedirHistorial).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaving the tab and coming back does not ask again', async () => {
+    open('ip', '12', '?pestana=historial');
+    await screen.findAllByTestId('cambio');
+    route.url = new URL('http://localhost/inventario/ip/12');
+    await screen.findByRole('heading', { name: 'Notas' });
+    route.url = new URL('http://localhost/inventario/ip/12?pestana=historial');
+    await screen.findAllByTestId('cambio');
+    expect(pedirHistorial).toHaveBeenCalledTimes(1);
+  });
+
+  it('«Ver más» adds the next page after the first, with no save twice', async () => {
+    vi.mocked(pedirHistorial)
+      .mockResolvedValueOnce(pagina(1, 1, 25, 27))
+      .mockResolvedValueOnce(pagina(2, 25, 3, 27));
+    open('ip', '12', '?pestana=historial');
+    await screen.findByRole('button', { name: 'Ver más (2)' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Ver más (2)' }));
+    await waitFor(() => expect(screen.getAllByTestId('cambio')).toHaveLength(27));
+    expect(pedirHistorial).toHaveBeenLastCalledWith('ip', 12, 2);
+    expect(screen.queryByRole('button', { name: /Ver más/ })).toBeNull();
+  });
+
+  it('a page that fails keeps what is on screen and can be tried again', async () => {
+    vi.mocked(pedirHistorial)
+      .mockResolvedValueOnce(pagina(1, 1, 25, 30))
+      .mockRejectedValueOnce(
+        new ApiError(500, 'internal_error', 'No se pudo completar la operación.'),
+      )
+      .mockResolvedValueOnce(pagina(2, 26, 5, 30));
+    open('ip', '12', '?pestana=historial');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Ver más (5)' }));
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'No se pudo completar la operación.',
+    );
+    expect(screen.getAllByTestId('cambio')).toHaveLength(25);
+    await fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    await waitFor(() => expect(screen.getAllByTestId('cambio')).toHaveLength(30));
+    expect(pedirHistorial).toHaveBeenLastCalledWith('ip', 12, 2);
+  });
+
+  it('if the first page fails, it says so and «Reintentar» asks for the first page again', async () => {
+    vi.mocked(pedirHistorial)
+      .mockRejectedValueOnce(
+        new ApiError(500, 'internal_error', 'No se pudo completar la operación.'),
+      )
+      .mockResolvedValueOnce(pagina(1, 1, 2, 2));
+    open('ip', '12', '?pestana=historial');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findAllByTestId('cambio')).toHaveLength(2);
+    expect(pedirHistorial).toHaveBeenLastCalledWith('ip', 12, 1);
+  });
+
+  it('going to another record asks for its history, not the old one', async () => {
+    open('ip', '12', '?pestana=historial');
+    await screen.findAllByTestId('cambio');
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ id: 13, titulo: '10.88.1.10' }));
+    vi.mocked(pedirHistorial).mockResolvedValue(pagina(1, 50, 1, 1));
+    route.url = new URL('http://localhost/inventario/ip/13?pestana=historial');
+    route.params = { seccion: 'ip', id: '13' };
+    await waitFor(() => expect(screen.getByText('después 50')).toBeTruthy());
+    expect(screen.queryByText('después 1')).toBeNull();
+    expect(pedirHistorial).toHaveBeenLastCalledWith('ip', 13, 1);
   });
 });

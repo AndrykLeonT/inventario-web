@@ -665,3 +665,23 @@ describe('the state and what is missing (HU-18)', () => {
     expect(within(filaDe('Red 1')).getByText('No aplica').className).toContain('text-muted');
   });
 });
+
+describe('the button to create (HU-07)', () => {
+  it.each([
+    ['redes', 'Nueva red', '/inventario/redes/nueva'],
+    ['vlans', 'Nueva VLAN', '/inventario/vlans/nueva'],
+  ])('/inventario/%s offers «%s»', async (seccion, texto, href) => {
+    open(seccion);
+    await screen.findByText('Red 1');
+    expect(screen.getByRole('link', { name: texto }).getAttribute('href')).toBe(href);
+  });
+
+  it.each(['ip', 'hosts-fisicos', 'servidores-virtuales'])(
+    '/inventario/%s does not offer it yet',
+    async (seccion) => {
+      open(seccion);
+      await screen.findByText('Red 1');
+      expect(screen.queryByRole('link', { name: /^Nuev/ })).toBeNull();
+    },
+  );
+});

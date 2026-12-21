@@ -131,8 +131,8 @@
 | [x] | HU-16.3 | Filtros en la interfaz y criticidad como texto sencillo. | S | M | HU-16.2 |
 | [x] | HU-17 | Detalle con relaciones navegables (componente genérico). | M | M | HU-16.3 |
 | [x] | HU-18 | Estado de registro, "No aplica" y campos pendientes. | S | M | HU-16.3 |
-| [ ] | HU-19 | Historial de cambios en el detalle. | M | M | HU-17, HT-05.4 |
-| [ ] | HU-07 | Redes y VLANs (con forti). | M | M | HU-17, HU-18 |
+| [x] | HU-19 | Historial de cambios en el detalle. | M | M | HU-17, HT-05.4 |
+| [x] | HU-07 | Redes y VLANs (con forti). | M | M | HU-17, HU-18 |
 | [ ] | HU-08 | Direcciones IP. | M | M | HU-07 |
 | [ ] | HU-09 | Hosts físicos. | S | M | HU-08 |
 | [ ] | HU-10 | Servidores virtuales. | M | M | HU-09 |

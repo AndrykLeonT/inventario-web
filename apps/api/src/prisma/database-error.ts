@@ -175,3 +175,23 @@ export function translateServicioError(error: unknown): unknown {
   }
   return error;
 }
+
+/** What a name that is already taken says, by the unique index that protects it (HU-07). */
+const ALTA_DUPLICATE: Record<string, string> = {
+  uq_red_nombre: 'Ya existe una red vigente con ese nombre.',
+  uq_vlan_nombre: 'Ya existe una VLAN vigente con ese nombre.',
+  uq_forti_nombre: 'Ya existe un forti con ese nombre.',
+};
+
+/**
+ * Same idea as `translateServicioError`, for the alta of a red or a VLAN (HU-07, D-121): a unique index on creation is
+ * a repeated name. Any other error comes back unchanged, so it is never hidden.
+ */
+export function translateAltaError(error: unknown): unknown {
+  const { code, constraint } = readDatabaseError(error);
+  const message = constraint === undefined ? undefined : ALTA_DUPLICATE[constraint];
+  if (code === '23505' && message !== undefined) {
+    return new RegistroConflictError('nombre_duplicado', message, constraint, { cause: error });
+  }
+  return error;
+}

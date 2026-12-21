@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
   import DetalleRegistro from '#lib/components/detail/DetalleRegistro.svelte';
+  import HistorialCambios from '#lib/components/detail/HistorialCambios.svelte';
   import PantallaError from '#lib/components/layout/PantallaError.svelte';
   import { ApiError } from '#lib/api/client.ts';
   import {
@@ -16,11 +17,18 @@
     DETALLES,
     type DetalleRespuesta,
   } from '#lib/detalle.ts';
+  import {
+    cambioDe,
+    juntarCambios,
+    pedirHistorial,
+    type HistorialRespuesta,
+  } from '#lib/historial.ts';
   import { SECCIONES_LISTADO } from '#lib/listado-columnas.ts';
 
   // The detail of a record of the inventory (HU-17, D-118): Redes, VLANs, IP, Hosts físicos and Servidores virtuales
   // share this screen. The section and the id come from the address (`/inventario/ip/12`); the tab, from
   // `?pestana=`. The record is asked again when the address changes to another one; changing tab does not ask again.
+  // The history (HU-19) is asked the first time its tab is opened, a page at a time («Ver más»).
   const seccionClave = $derived(page.params['seccion'] ?? '');
   const seccion = $derived(SECCIONES_LISTADO[seccionClave]!);
   const id = $derived(Number(page.params['id']));
@@ -34,8 +42,43 @@
   let pedido = 0;
   let cargado: string | undefined;
 
+  let datosHistorial = $state<HistorialRespuesta | undefined>();
+  let cargandoHistorial = $state(false);
+  let errorHistorial = $state<string | undefined>();
+  let pedidoHistorial = 0;
+  /** The record whose history is on screen (or on its way), so that opening the tab again does not ask again. */
+  let historialDe: string | undefined;
+
+  async function cargarHistorial(entidad: typeof seccion.entidad, registro: number, pagina: number) {
+    const mio = ++pedidoHistorial;
+    cargandoHistorial = true;
+    errorHistorial = undefined;
+    try {
+      const respuesta = await pedirHistorial(entidad, registro, pagina);
+      if (mio !== pedidoHistorial) return;
+      datosHistorial = {
+        ...respuesta,
+        cambios: juntarCambios(datosHistorial?.cambios ?? [], respuesta.cambios),
+      };
+    } catch (e) {
+      if (mio !== pedidoHistorial) return;
+      errorHistorial = e instanceof ApiError ? e.message : 'No se pudo cargar el historial.';
+    } finally {
+      if (mio === pedidoHistorial) cargandoHistorial = false;
+    }
+  }
+
+  /** The next page; if the first one failed, the first one again. */
+  const pedirMas = () =>
+    void cargarHistorial(seccion.entidad, id, datosHistorial ? datosHistorial.pagina + 1 : 1);
+
   async function cargar(entidad: typeof seccion.entidad, registro: number) {
     const mio = ++pedido;
+    ++pedidoHistorial;
+    datosHistorial = undefined;
+    historialDe = undefined;
+    cargandoHistorial = false;
+    errorHistorial = undefined;
     detalle = undefined;
     cargando = true;
     noExiste = false;
@@ -59,6 +102,14 @@
     if (cargado === clave) return;
     cargado = clave;
     void cargar(entidad, id);
+  });
+
+  $effect(() => {
+    if (pestana !== 'historial' || !detalle) return;
+    const clave = `${seccionClave}/${id}`;
+    if (historialDe === clave) return;
+    historialDe = clave;
+    void cargarHistorial(seccion.entidad, id, 1);
   });
 
   const campos = $derived(detalle ? camposDe(detalle) : []);
@@ -92,7 +143,19 @@
     {grupos}
     {pestana}
     hrefPestana={(p) => `${base}${consultaPestana(p)}`}
-  />
+  >
+    {#snippet historial()}
+      <HistorialCambios
+        cambios={(datosHistorial?.cambios ?? []).map(cambioDe)}
+        total={datosHistorial?.total ?? 0}
+        cargando={cargandoHistorial}
+        error={errorHistorial}
+        hayMas={datosHistorial?.hayMas ?? false}
+        onMas={pedirMas}
+        onReintentar={pedirMas}
+      />
+    {/snippet}
+  </DetalleRegistro>
 {:else if noExiste}
   <PantallaError
     icono="buscar"

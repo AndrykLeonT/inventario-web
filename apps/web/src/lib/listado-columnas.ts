@@ -29,6 +29,16 @@ export interface SeccionListado {
   columnas: Columna<ListadoFila>[];
   /** What is said when the list has nothing at all. */
   vacio: string;
+  /** The alta (HU-07): only the kinds that have one. */
+  alta?: AltaSeccion;
+}
+
+/** What a listing says about creating one of its records: the button, the title of the form and the notice. */
+export interface AltaSeccion {
+  boton: string;
+  titulo: string;
+  /** The notice after saving ("Red creada"). */
+  creado: string;
 }
 
 /** Activo and Inactivo, or Eliminado: it wins over the other two (D-57). */
@@ -99,6 +109,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
     filtros: [FILTRO_FORTI, FILTRO_ESTADO],
     buscarPor: 'Buscar por nombre, descripción o segmento',
     vacio: 'Todavía no hay redes',
+    alta: { boton: 'Nueva red', titulo: 'Nueva red', creado: 'Red creada' },
     columnas: [
       enlazada('redes', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
       { clave: 'descripcion', titulo: 'Descripción' },
@@ -122,6 +133,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
     ],
     buscarPor: 'Buscar por nombre, red o segmento',
     vacio: 'Todavía no hay VLANs',
+    alta: { boton: 'Nueva VLAN', titulo: 'Nueva VLAN', creado: 'VLAN creada' },
     columnas: [
       enlazada('vlans', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
       { clave: 'red', titulo: 'Red', ordenable: true },

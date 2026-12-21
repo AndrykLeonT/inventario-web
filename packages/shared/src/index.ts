@@ -12,3 +12,5 @@ export * from './catalogos.js';
 
 export * from './listados.js';
 export * from './detalle.js';
+export * from './historial.js';
+export * from './altas.js';

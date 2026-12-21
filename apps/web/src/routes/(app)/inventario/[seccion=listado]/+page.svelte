@@ -222,6 +222,14 @@
 <div class="mx-auto box-border flex h-full max-w-400 flex-col gap-4 p-8">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{seccion.titulo}</h1>
+    {#if seccion.alta}
+      <a
+        href="{page.url.pathname}/nueva"
+        class="inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] font-medium text-white no-underline hover:bg-accent"
+      >
+        {seccion.alta.boton}
+      </a>
+    {/if}
   </div>
 
   <div class="flex flex-col gap-2">

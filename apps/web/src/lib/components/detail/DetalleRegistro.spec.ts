@@ -1,5 +1,6 @@
 // The detail of a record (HU-17): the header, the three tabs and what each one draws. It only draws what it is given.
 import { render, screen, within } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import type { CampoMostrado, GrupoMostrado, Pestana } from '#lib/detalle.ts';
 import DetalleRegistro from './DetalleRegistro.svelte';
@@ -162,7 +163,7 @@ describe('«Datos»', () => {
     expect(notas.nextElementSibling!.textContent!.trim()).toBe('No aplica');
   });
 
-  it('does not draw the relations or the history', () => {
+  it('does not draw the relations', () => {
     render(DetalleRegistro, props());
     expect(screen.queryByText('Servidores')).toBeNull();
     expect(screen.queryByText(/historial de cambios todavía/)).toBeNull();
@@ -244,9 +245,22 @@ describe('«Relaciones»', () => {
 });
 
 describe('«Historial de cambios»', () => {
-  it('says that it is not available yet (HU-19)', () => {
-    render(DetalleRegistro, props({ pestana: 'historial' }));
-    expect(screen.getByText('El historial de cambios todavía no está disponible.')).toBeTruthy();
+  const conHistorial = createRawSnippet(() => ({
+    render: () => '<p>Lo que dibuja la pantalla</p>',
+  }));
+
+  it('draws what the screen gives as the history (HU-19)', () => {
+    render(DetalleRegistro, props({ pestana: 'historial', historial: conHistorial }));
+    expect(
+      within(screen.getByRole('tabpanel', { name: 'Historial de cambios' })).getByText(
+        'Lo que dibuja la pantalla',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('draws nothing of it in the other tabs', () => {
+    render(DetalleRegistro, props({ pestana: 'datos', historial: conHistorial }));
+    expect(screen.queryByText('Lo que dibuja la pantalla')).toBeNull();
   });
 });
 
