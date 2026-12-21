@@ -102,6 +102,31 @@ const conteo = (clave: string, titulo: string, ancho = '8rem'): Columna<ListadoF
 });
 
 export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
+  proyectos: {
+    entidad: 'proyecto',
+    titulo: 'Proyectos',
+    plural: 'proyectos',
+    alta: { boton: 'Nuevo proyecto', titulo: 'Nuevo proyecto', creado: 'Proyecto creado' },
+    filtros: [
+      {
+        clave: 'dependencia_id',
+        etiqueta: 'Dependencia',
+        origen: { tipo: 'catalogo', catalogo: 'dependencia' },
+      },
+      { clave: 'area_id', etiqueta: 'Área', origen: { tipo: 'catalogo', catalogo: 'area' } },
+      FILTRO_ESTADO,
+    ],
+    buscarPor: 'Buscar por nombre, dependencia o área',
+    vacio: 'Todavía no hay proyectos',
+    columnas: [
+      enlazada('proyectos', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
+      { clave: 'dependencia', titulo: 'Dependencia', ordenable: true },
+      { clave: 'area', titulo: 'Área', ordenable: true },
+      conteo('servicios', 'Servicios'),
+      conteo('solicitudes', 'Solicitudes'),
+      ESTADO,
+    ],
+  },
   redes: {
     entidad: 'red',
     titulo: 'Redes',

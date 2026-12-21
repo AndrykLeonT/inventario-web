@@ -32,6 +32,12 @@ const CATALOGOS = {
     lista: 'Elige un tipo de asignación de la lista.',
     apagado: 'Ese tipo de asignación está desactivado.',
   },
+  dependencia: {
+    tabla: Prisma.sql`dependencia`,
+    campo: 'dependencia',
+    lista: 'Elige una dependencia de la lista.',
+    apagado: 'Esa dependencia está desactivada.',
+  },
   sistema_operativo: {
     tabla: Prisma.sql`sistema_operativo`,
     campo: 'sistemaOperativo',
@@ -56,6 +62,8 @@ type CatalogoAlta = keyof typeof CATALOGOS;
 /** The field that holds the repeated value, by the unique index that refused it. */
 const CAMPO_DUPLICADO: Record<string, string> = {
   host_fisico_ip_id_key: 'ipId',
+  uq_dependencia_nombre: 'dependencia',
+  uq_area_nombre: 'area',
   servidor_virtual_ip_id_key: 'ipId',
   uq_sistema_operativo_nombre: 'sistemaOperativo',
   uq_version_docker_nombre: 'versionDocker',
@@ -112,6 +120,25 @@ export class AltaService {
         select: { id: true },
       });
       return { id: host.id };
+    }
+
+    if (alta.entidad === 'proyecto') {
+      const d = alta.datos;
+      const dependenciaId = await this.resolverCatalogo(tx, 'dependencia', d.dependencia);
+      const areaId =
+        d.area === undefined ? null : await this.resolverArea(tx, dependenciaId, d.area);
+      const proyecto = await tx.proyecto.create({
+        data: {
+          nombre: d.nombre,
+          descripcion: d.descripcion ?? null,
+          dependencia_id: dependenciaId,
+          area_id: areaId,
+          estado,
+          notas: d.notas ?? null,
+        },
+        select: { id: true },
+      });
+      return { id: proyecto.id };
     }
 
     if (alta.entidad === 'servidor_virtual') {
@@ -214,6 +241,46 @@ export class AltaService {
       Prisma.sql`INSERT INTO ${tabla} ("nombre") VALUES (${valor.nombre}) RETURNING "id"`,
     );
     return nuevo[0]!.id;
+  }
+
+  /**
+   * The id of the area of a dependencia: the one that was chosen (it has to be of that dependencia), or the one that
+   * already has that name inside it, or a new one added under it now. The names are compared without capitals,
+   * accents or spaces, like the unique index `(dependencia_id, nombre)` does. An inactive one is not used.
+   */
+  private async resolverArea(
+    tx: Tx,
+    dependenciaId: number,
+    area: ValorCatalogoAlta,
+  ): Promise<number> {
+    const apagada = 'Esa área está desactivada.';
+    if ('id' in area) {
+      const found = await tx.area.findUnique({
+        where: { id: area.id },
+        select: { id: true, activo: true, dependencia_id: true },
+      });
+      if (found === null) throw invalid('area', 'Elige un área de la lista.');
+      if (found.dependencia_id !== dependenciaId) {
+        throw invalid('area', 'Esa área no es de la dependencia elegida.');
+      }
+      if (!found.activo) throw invalid('area', apagada);
+      return found.id;
+    }
+    const existentes = await tx.$queryRaw<{ id: number; activo: boolean }[]>(Prisma.sql`
+      SELECT "id", "activo" FROM area
+       WHERE "dependencia_id" = ${dependenciaId}::int
+         AND normalizar_texto("nombre") = normalizar_texto(${area.nombre})`);
+    const existente = existentes[0];
+    if (existente !== undefined) {
+      if (!existente.activo) throw invalid('area', apagada);
+      return existente.id;
+    }
+    return (
+      await tx.area.create({
+        data: { nombre: area.nombre, dependencia_id: dependenciaId },
+        select: { id: true },
+      })
+    ).id;
   }
 
   private async exigirRedVigente(tx: Tx, redId: number): Promise<void> {

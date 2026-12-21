@@ -25,7 +25,8 @@ function fields(fn: () => unknown): Record<string, string> {
 }
 
 describe('the kind of record', () => {
-  it('red, VLAN, IP, host and virtual server have an alta', () => {
+  it('red, VLAN, IP, host, virtual server and proyecto have an alta', () => {
+    expect(parseAltaEntidad('proyecto')).toBe('proyecto');
     expect(parseAltaEntidad('red')).toBe('red');
     expect(parseAltaEntidad('vlan')).toBe('vlan');
     expect(parseAltaEntidad('ip')).toBe('ip');
@@ -33,7 +34,7 @@ describe('the kind of record', () => {
     expect(parseAltaEntidad('servidor_virtual')).toBe('servidor_virtual');
   });
 
-  it.each(['proyecto', 'RED', '', 'red%20'])('«%s» has no alta yet: 404', (entidad) => {
+  it.each(['servicio', 'RED', '', 'red%20'])('«%s» has no alta yet: 404', (entidad) => {
     expect(() => parseAltaEntidad(entidad)).toThrow(NotFoundException);
   });
 });

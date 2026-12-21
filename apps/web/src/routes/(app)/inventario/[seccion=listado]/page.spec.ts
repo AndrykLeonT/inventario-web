@@ -131,18 +131,10 @@ describe('what it asks for', () => {
   it('only the listings that exist have an address', () => {
     const valid = (param: string) =>
       !('issues' in (params.listado['~standard'].validate(param) as object));
-    expect(['redes', 'vlans', 'ip', 'hosts-fisicos', 'servidores-virtuales'].every(valid)).toBe(
-      true,
-    );
-    for (const other of [
-      'proyectos',
-      'aplicaciones',
-      'panel',
-      '__proto__',
-      'constructor',
-      'red',
-      '',
-    ]) {
+    expect(
+      ['redes', 'vlans', 'ip', 'hosts-fisicos', 'servidores-virtuales', 'proyectos'].every(valid),
+    ).toBe(true);
+    for (const other of ['aplicaciones', 'panel', '__proto__', 'constructor', 'red', '']) {
       expect(valid(other), other).toBe(false);
     }
   });

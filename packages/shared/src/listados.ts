@@ -1,8 +1,15 @@
 // The generic listing of the inventory (HU-16, D-64): one route, one answer, for every kind of record. The API and the
 // table of the screen share what is here, so a column that can be sorted or a filter that exists is written once.
 
-/** The records that have a listing. The ones of H5 (proyecto, servicio) and H6 (solicitud) are added as they arrive. */
-export const ENTIDADES_LISTADO = ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual'] as const;
+/** The records that have a listing. The ones of H5 (servicio) and H6 (solicitud) are added as they arrive. */
+export const ENTIDADES_LISTADO = [
+  'red',
+  'vlan',
+  'ip',
+  'host_fisico',
+  'servidor_virtual',
+  'proyecto',
+] as const;
 export type EntidadListado = (typeof ENTIDADES_LISTADO)[number];
 
 export function esEntidadListado(value: unknown): value is EntidadListado {
@@ -77,6 +84,10 @@ export const LISTADO_OPCIONES = {
       'fecha_vencimiento',
     ],
     filtros: ['host_fisico_id', 'sistema_operativo_id'],
+  },
+  proyecto: {
+    orden: ['nombre', 'dependencia', 'area', 'servicios', 'solicitudes', 'estado'],
+    filtros: ['dependencia_id', 'area_id'],
   },
 } as const satisfies Record<
   EntidadListado,

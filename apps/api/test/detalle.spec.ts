@@ -342,12 +342,17 @@ describe('the envelope', () => {
   it('is plain JSON for every entity: no dates, decimals or big numbers left to the serializer', async () => {
     await conServicio(async (service, tx) => {
       const { red, vlan, ip9, host, vm1 } = await infraestructura(tx);
+      const dependencia = await tx.dependencia.create({ data: { nombre: 'Dependencia HU-17' } });
+      const proyecto = await tx.proyecto.create({
+        data: { nombre: 'Proyecto HU-17', dependencia_id: dependencia.id },
+      });
       const ids = {
         red: red.id,
         vlan: vlan.id,
         ip: ip9.id,
         host_fisico: host.id,
         servidor_virtual: vm1.id,
+        proyecto: proyecto.id,
       };
       for (const entidad of ENTIDADES_LISTADO) {
         const detalle = await service.get(DBA, entidad, ids[entidad]);

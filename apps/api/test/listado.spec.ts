@@ -105,9 +105,13 @@ async function infraestructura(tx: Tx) {
 }
 
 describe('every listing and every way of sorting and filtering it', () => {
-  it('runs for the five entities, each column, both directions and each filter, against the real schema', async () => {
+  it('runs for every entity, each column, both directions and each filter, against the real schema', async () => {
     await conServicio(async (service, tx) => {
       await infraestructura(tx);
+      const dependencia = await tx.dependencia.create({ data: { nombre: 'Dependencia HU-16.1' } });
+      await tx.proyecto.create({
+        data: { nombre: 'Proyecto HU-16.1', dependencia_id: dependencia.id },
+      });
       for (const entidad of ENTIDADES_LISTADO) {
         const { orden, filtros } = LISTADO_OPCIONES[entidad];
         const base = await service.list(DBA, entidad);

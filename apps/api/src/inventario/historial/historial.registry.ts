@@ -12,6 +12,7 @@ export const TABLA_HISTORIAL: Record<EntidadListado, Prisma.Sql> = {
   ip: Prisma.sql`ip`,
   host_fisico: Prisma.sql`host_fisico`,
   servidor_virtual: Prisma.sql`servidor_virtual`,
+  proyecto: Prisma.sql`proyecto`,
 };
 
 /** The name that a record is known by, from its ids: `id` and `texto`. */
@@ -43,5 +44,9 @@ export const CAMPOS_ENLAZADOS: Record<EntidadListado, Record<string, Nombrar>> =
     sistema_operativo_id: nombres(Prisma.sql`sistema_operativo`),
     version_docker_id: nombres(Prisma.sql`version_docker`),
     version_compose_id: nombres(Prisma.sql`version_compose`),
+  },
+  proyecto: {
+    dependencia_id: nombres(Prisma.sql`dependencia`),
+    area_id: nombres(Prisma.sql`area`),
   },
 };

@@ -114,6 +114,20 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
     },
   },
 
+  // Its services and its solicitudes are listed here when their own detail exists (HU-12, H6); until then the listing
+  // of the proyectos only counts them. The dependencia and the area are values of a catalog: they are not a link.
+  proyecto: {
+    from: Prisma.sql`proyecto t
+      JOIN dependencia d ON d."id" = t."dependencia_id"
+      LEFT JOIN area a ON a."id" = t."area_id"`,
+    titulo: Prisma.sql`t."nombre"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."descripcion" AS descripcion,
+      d."nombre" AS dependencia, a."nombre" AS area,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    relaciones: {},
+  },
+
   servidor_virtual: {
     from: Prisma.sql`servidor_virtual t
       JOIN host_fisico h ON h."id" = t."host_fisico_id"

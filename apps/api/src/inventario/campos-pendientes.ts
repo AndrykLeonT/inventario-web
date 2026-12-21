@@ -45,6 +45,7 @@ export const CAMPOS_PENDIENTES: Record<EntidadListado, CampoEsperado[]> = {
     { clave: 'sistema_operativo', falta: Prisma.sql`t."sistema_operativo_id" IS NULL` },
     { clave: 'ip', falta: Prisma.sql`t."ip_id" IS NULL` },
   ],
+  proyecto: [{ clave: 'area', falta: Prisma.sql`t."area_id" IS NULL` }],
 };
 
 /** The keys of what is missing, as a column `text[]` (empty when the record is complete). */

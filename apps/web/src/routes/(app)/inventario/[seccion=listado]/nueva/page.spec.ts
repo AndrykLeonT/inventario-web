@@ -48,6 +48,15 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear red' })).toBeTruthy();
   });
 
+  it('«Nuevo proyecto» has its way back, its title and the form of a proyecto', () => {
+    open('proyectos');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nuevo proyecto');
+    expect(screen.getByRole('link', { name: 'Proyectos' }).getAttribute('href')).toBe(
+      '/inventario/proyectos',
+    );
+    expect(screen.getByRole('button', { name: 'Crear proyecto' })).toBeTruthy();
+  });
+
   it('«Nueva VLAN» has the form of a VLAN, with its red', () => {
     open('vlans');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nueva VLAN');
@@ -55,7 +64,7 @@ describe('the screen', () => {
     expect(screen.getByRole('button', { name: 'Crear VLAN' })).toBeTruthy();
   });
 
-  it.each(['proyectos', 'algo-que-no-existe'])(
+  it.each(['aplicaciones', 'algo-que-no-existe'])(
     '/inventario/%s/nueva is not a form of the inventory: it says so, with the way back',
     (seccion) => {
       open(seccion);

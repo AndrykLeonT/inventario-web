@@ -4,7 +4,14 @@
 // records that are not eliminated.
 
 /** The kinds that already have an alta. */
-export const ENTIDADES_ALTA = ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual'] as const;
+export const ENTIDADES_ALTA = [
+  'red',
+  'vlan',
+  'ip',
+  'host_fisico',
+  'servidor_virtual',
+  'proyecto',
+] as const;
 export type EntidadAlta = (typeof ENTIDADES_ALTA)[number];
 
 export const esEntidadAlta = (value: string): value is EntidadAlta =>
@@ -15,6 +22,8 @@ export const DESCRIPCION_MAX = 255;
 /** The name of a host is a name or a domain: `varchar(255)`. */
 export const NOMBRE_HOST_MAX = 255;
 export const UBICACION_MAX = 150;
+/** The description of a proyecto is a long text; this is a ceiling, like the one of the notes. */
+export const DESCRIPCION_PROYECTO_MAX = 4000;
 /** What the columns of a virtual server hold: `integer`, `numeric(8,2)` and `numeric(10,2)`. */
 export const ENTERO_MAX = 2_147_483_647;
 export const MEMORIA_GB_MAX = 999_999.99;
@@ -90,6 +99,17 @@ export interface AltaServidorInput {
   ipId?: number;
   migrarNube: boolean;
   convertirContenedor: boolean;
+  activo: boolean;
+  notas?: string;
+}
+
+export interface AltaProyectoInput {
+  nombre: string;
+  descripcion?: string;
+  /** One that exists or a name that is added to the catalog in the same save. */
+  dependencia: ValorCatalogoAlta;
+  /** Optional. One that is not of the dependencia is refused; a name that is new is added under it. */
+  area?: ValorCatalogoAlta;
   activo: boolean;
   notas?: string;
 }
@@ -202,6 +222,21 @@ export function validarValorCatalogo(texto: string, etiqueta: string): string | 
 /** The text of a number field as a number: only digits and, if it has, a point. Anything else is `NaN`. */
 export function leerNumero(texto: string): number {
   return /^\d+(\.\d+)?$/.test(texto) ? Number(texto) : Number.NaN;
+}
+
+/** The description of a proyecto: optional, a long text. */
+export function validarDescripcionProyecto(texto: string): string | null {
+  return texto.length > DESCRIPCION_PROYECTO_MAX
+    ? `La descripción no puede pasar de ${DESCRIPCION_PROYECTO_MAX} caracteres.`
+    : null;
+}
+
+/** The name of a catalog value that is typed where the field is required (the dependencia of a proyecto). */
+export function validarNombreObligatorio(texto: string, etiqueta: string): string | null {
+  if (texto === '') return `Elige o escribe ${etiqueta}.`;
+  return texto.length > NOMBRE_REGISTRO_MAX
+    ? `El valor no puede pasar de ${NOMBRE_REGISTRO_MAX} caracteres.`
+    : null;
 }
 
 export function validarDescripcion(texto: string): string | null {

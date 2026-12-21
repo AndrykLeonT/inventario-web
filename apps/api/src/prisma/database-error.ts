@@ -186,6 +186,9 @@ const ALTA_DUPLICATE: Record<string, string> = {
   uq_host_fisico_nombre: 'Ya existe un host físico vigente con ese nombre.',
   // One IP in one host (db/01): two saves at the same time that choose the same IP
   host_fisico_ip_id_key: 'Esa IP ya está asignada a otro host físico.',
+  uq_proyecto_nombre: 'Ya existe un proyecto vigente con ese nombre.',
+  uq_dependencia_nombre: 'Ya existe una dependencia con ese nombre.',
+  uq_area_nombre: 'Ya existe un área con ese nombre en esa dependencia.',
   uq_servidor_virtual_nombre: 'Ya existe un servidor virtual vigente con ese nombre.',
   servidor_virtual_ip_id_key: 'Esa IP ya está asignada a otro servidor virtual.',
   uq_sistema_operativo_nombre: 'Ya existe un sistema operativo con ese nombre.',

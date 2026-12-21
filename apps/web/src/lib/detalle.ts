@@ -210,6 +210,19 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       },
     ],
   },
+  // Its services and its solicitudes are listed when their own detail exists (HU-12, H6): until then there is nothing
+  // to link to, and the listing of the proyectos counts them.
+  proyecto: {
+    tipo: 'Proyecto',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'descripcion', etiqueta: 'Descripción' },
+      { clave: 'dependencia', etiqueta: 'Dependencia' },
+      { clave: 'area', etiqueta: 'Área' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: [],
+  },
   servidor_virtual: {
     tipo: 'Servidor virtual',
     campos: [

@@ -135,6 +135,33 @@ export const DEFINICIONES: Record<EntidadListado, DefinicionListado> = {
     filtros: {},
   },
 
+  proyecto: {
+    from: Prisma.sql`proyecto t
+      JOIN dependencia d ON d."id" = t."dependencia_id"
+      LEFT JOIN area a ON a."id" = t."area_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."descripcion" AS descripcion,
+      t."dependencia_id" AS dependencia_id, d."nombre" AS dependencia,
+      t."area_id" AS area_id, a."nombre" AS area,
+      (SELECT count(*)::int FROM servicio s WHERE s."proyecto_id" = t."id" AND s."eliminado_en" IS NULL) AS servicios,
+      (SELECT count(*)::int FROM solicitud so WHERE so."proyecto_id" = t."id") AS solicitudes`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`t."descripcion"`,
+      Prisma.sql`d."nombre"`,
+      Prisma.sql`a."nombre"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      dependencia: texto(Prisma.sql`d."nombre"`),
+      area: texto(Prisma.sql`a."nombre"`),
+      servicios: Prisma.sql`(SELECT count(*) FROM servicio s WHERE s."proyecto_id" = t."id" AND s."eliminado_en" IS NULL)`,
+      solicitudes: Prisma.sql`(SELECT count(*) FROM solicitud so WHERE so."proyecto_id" = t."id")`,
+      estado: Prisma.sql`t."estado"::text`,
+    },
+    filtros: { dependencia_id: Prisma.sql`t."dependencia_id"`, area_id: Prisma.sql`t."area_id"` },
+  },
+
   servidor_virtual: {
     from: Prisma.sql`servidor_virtual t
       JOIN host_fisico h ON h."id" = t."host_fisico_id"

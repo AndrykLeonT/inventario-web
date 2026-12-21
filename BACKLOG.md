@@ -148,7 +148,7 @@
 
 | Estado | ID | Tarea | Tam. | Prior. | Depende de |
 |:-:|---|---|:-:|:-:|---|
-| [ ] | HU-11 | Proyectos (con aviso de duplicado). | M | M | H4 |
+| [x] | HU-11 | Proyectos (con aviso de duplicado). | M | M | H4 |
 | [ ] | HU-12 | Servicios: aplicaciones y APIs (alta común con extensión). | M | M | HU-11, HT-17 |
 | [ ] | HU-13 | Servicios de base de datos, con respaldos. | M | M | HU-12 |
 | [ ] | HU-50 | API: alta, detalle, edición y eliminación. | M | M | HU-12 |

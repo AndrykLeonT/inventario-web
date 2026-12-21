@@ -238,8 +238,12 @@ describe('the links', () => {
   it('every kind has its configuration, with at least one field and one relation', () => {
     for (const entidad of ENTIDADES_LISTADO) {
       expect(DETALLES[entidad].campos.length, entidad).toBeGreaterThan(0);
-      expect(DETALLES[entidad].grupos.length, entidad).toBeGreaterThan(0);
+      // The proyecto has no relation yet: its services and solicitudes come with their own detail (HU-12, H6)
+      if (entidad !== 'proyecto') {
+        expect(DETALLES[entidad].grupos.length, entidad).toBeGreaterThan(0);
+      }
     }
+    expect(DETALLES.proyecto.grupos).toEqual([]);
   });
 });
 
@@ -371,6 +375,7 @@ describe('what a record is missing (HU-18)', () => {
       ip: ['nombre', 'asignada_a'],
       host_fisico: ['descripcion', 'ip'],
       servidor_virtual: ['cpu', 'memoria_gb', 'sistema_operativo', 'ip'],
+      proyecto: ['area'],
     };
     for (const entidad of ENTIDADES_LISTADO) {
       for (const clave of claves[entidad]) {

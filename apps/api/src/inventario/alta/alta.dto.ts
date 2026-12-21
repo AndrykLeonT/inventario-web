@@ -5,9 +5,11 @@ import {
   validarDireccionIp,
   validarNombreForti,
   validarCpu,
+  validarDescripcionProyecto,
   validarEspacioDiscoGb,
   validarMemoriaGb,
   validarNombreHost,
+  validarNombreObligatorio,
   validarNumDiscos,
   validarValorCatalogo,
   validarNombreIp,
@@ -19,6 +21,7 @@ import {
   validarUbicacion,
   type AltaHostInput,
   type AltaIpInput,
+  type AltaProyectoInput,
   type AltaServidorInput,
   type AltaRedInput,
   type AltaVlanInput,
@@ -42,7 +45,8 @@ export type AltaInput =
   | { entidad: 'vlan'; datos: AltaVlanInput }
   | { entidad: 'ip'; datos: AltaIpInput }
   | { entidad: 'host_fisico'; datos: AltaHostInput }
-  | { entidad: 'servidor_virtual'; datos: AltaServidorInput };
+  | { entidad: 'servidor_virtual'; datos: AltaServidorInput }
+  | { entidad: 'proyecto'; datos: AltaProyectoInput };
 
 type Campos = Record<string, string>;
 
@@ -165,6 +169,45 @@ function siNoOpcional(dato: Record<string, unknown>, campo: string, campos: Camp
   return valor === true;
 }
 
+function parseProyecto(body: unknown): AltaInput {
+  const dato = record(body);
+  const campos: Campos = {};
+
+  const nombre = requerido(dato['nombre'], 150);
+  const problemaNombre = validarNombreRegistro(nombre);
+  if (problemaNombre) campos['nombre'] = problemaNombre;
+
+  const dependencia = valorCatalogo(
+    dato['dependencia'],
+    campos,
+    'dependencia',
+    'Elige una dependencia de la lista.',
+    'Elige o escribe la dependencia.',
+    (texto) => validarNombreObligatorio(texto, 'la dependencia'),
+  );
+  const area = catalogoOpcional(dato, 'area', campos, 'Elige un área de la lista.', 'el área');
+  const descripcion = opcional(dato['descripcion'], 4000, campos, 'descripcion');
+  const notas = opcional(dato['notas'], 4000, campos, 'notas');
+  const activo = activoValido(dato, campos, 'activo');
+  revisar(campos, [
+    ['descripcion', descripcion, validarDescripcionProyecto],
+    ['notas', notas, validarNotas],
+  ]);
+  fallar(campos);
+
+  return {
+    entidad: 'proyecto',
+    datos: {
+      nombre,
+      dependencia: dependencia!,
+      activo,
+      ...(area !== undefined && { area }),
+      ...(descripcion !== undefined && { descripcion }),
+      ...(notas !== undefined && { notas }),
+    },
+  };
+}
+
 function parseServidor(body: unknown): AltaInput {
   const dato = record(body);
   const campos: Campos = {};
@@ -259,6 +302,7 @@ export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
   if (entidad === 'ip') return parseIp(body);
   if (entidad === 'host_fisico') return parseHost(body);
   if (entidad === 'servidor_virtual') return parseServidor(body);
+  if (entidad === 'proyecto') return parseProyecto(body);
   return parseRedOVlan(entidad, body);
 }
 

@@ -185,20 +185,20 @@ const valido = (extra: Record<string, unknown> = {}) => ({
 
 describe('who can enter', () => {
   it('asks for a session', async () => {
-    for (const entidad of ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual']) {
+    for (const entidad of ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual', 'proyecto']) {
       expect((await post(undefined, `inventario/${entidad}`, valido())).status, entidad).toBe(401);
     }
   });
 
   it('refuses the programador before reading the body', async () => {
-    for (const entidad of ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual']) {
+    for (const entidad of ['red', 'vlan', 'ip', 'host_fisico', 'servidor_virtual', 'proyecto']) {
       const answer = await post(tokens['programador'], `inventario/${entidad}`, valido());
       expect(answer.status, entidad).toBe(403);
       expect(code(answer)).toBe('forbidden');
     }
   });
 
-  it.each(['proyecto', 'RED', 'red%20'])('a kind without alta («%s») is a 404', async (entidad) => {
+  it.each(['servicio', 'RED', 'red%20'])('a kind without alta («%s») is a 404', async (entidad) => {
     const answer = await post(tokens['dba'], `inventario/${entidad}`, valido());
     expect(answer.status).toBe(404);
     expect(code(answer)).toBe('not_found');

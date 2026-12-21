@@ -46,6 +46,8 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   red_id: 'Red',
   vlan_id: 'VLAN',
   host_fisico_id: 'Host físico',
+  dependencia_id: 'Dependencia',
+  area_id: 'Área',
   ip_id: 'IP',
   direccion: 'Dirección IP',
   tipo_asignacion_id: 'Tipo de asignación',
