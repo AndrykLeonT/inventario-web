@@ -27,6 +27,10 @@ export const ENTIDADES_SUGERENCIA = [
   'ip_para_host',
   // The same for a servidor virtual (HU-10).
   'ip_para_servidor_virtual',
+  // The servicios that a servicio can consume (aplicaciones and APIs) and query (bases de datos), written
+  // «Nombre · Proyecto» (HU-14). Choices, not names to create.
+  'servicio_consumible',
+  'base_datos',
   // Free text with suggestions (sugerencias_texto() of the database, the only door of the programador to them).
   'lenguaje_framework',
   'motor',
@@ -115,6 +119,8 @@ export const ENTIDAD_NOMBRE: Record<
   servidor_virtual: { nombre: 'servidor virtual', genero: 'masculino' },
   ip_para_host: { nombre: 'IP libre', genero: 'femenino' },
   ip_para_servidor_virtual: { nombre: 'IP libre', genero: 'femenino' },
+  servicio_consumible: { nombre: 'servicio', genero: 'masculino' },
+  base_datos: { nombre: 'base de datos', genero: 'femenino' },
   lenguaje_framework: { nombre: 'lenguaje o framework', genero: 'masculino' },
   motor: { nombre: 'motor', genero: 'masculino' },
 };

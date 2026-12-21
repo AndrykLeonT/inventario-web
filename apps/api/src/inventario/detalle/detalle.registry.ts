@@ -47,6 +47,31 @@ const relacionesDelServicio: DefinicionDetalle['relaciones'] = {
          WHERE t."id" = ${id}::int`,
 };
 
+// What a servicio depends on and who depends on it (HU-14, D-80, D-128). The rows of `servicio_relacion` are never
+// deleted with the servicio: they stop showing while either end is eliminated (D-76, P-70), and come back if it is
+// restored. Each link says the proyecto too, since two projects can have a servicio with the same name.
+const ORIGEN = Prisma.sql`r."origen_id"`;
+const DESTINO = Prisma.sql`r."destino_id"`;
+const dependencia = (sentido: 'destinos' | 'origenes', tipos: string[], id: number) => {
+  const [mio, otro] = sentido === 'destinos' ? [ORIGEN, DESTINO] : [DESTINO, ORIGEN];
+  return Prisma.sql`
+        SELECT x."tipo"::text AS entidad, x."id" AS id, x."nombre" || ' · ' || p."nombre" AS nombre, ${vigente},
+               ${texto(Prisma.sql`x."nombre"`)} AS orden
+          FROM servicio_relacion r
+          JOIN servicio yo ON yo."id" = ${mio}
+          JOIN servicio x ON x."id" = ${otro}
+          JOIN proyecto p ON p."id" = x."proyecto_id"
+         WHERE yo."id" = ${id}::int AND yo."eliminado_en" IS NULL AND x."eliminado_en" IS NULL
+           AND x."tipo"::text = ANY(${tipos}::text[])`;
+};
+
+/** What an aplicacion or an API consumes, queries and is consumed by. */
+const relacionesDeDependencia: DefinicionDetalle['relaciones'] = {
+  consume: (id) => dependencia('destinos', ['aplicacion', 'api'], id),
+  consulta: (id) => dependencia('destinos', ['base_datos'], id),
+  consumida_por: (id) => dependencia('origenes', ['aplicacion', 'api'], id),
+};
+
 export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
   red: {
     from: Prisma.sql`red t JOIN forti f ON f."id" = t."forti_id"`,
@@ -169,7 +194,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."repositorio" AS repositorio, e."es_propia" AS es_propia, e."propietario" AS propietario,
       e."host_fqdn" AS host_fqdn, sv."nombre" AS servidor_virtual,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
-    relaciones: relacionesDelServicio,
+    relaciones: { ...relacionesDelServicio, ...relacionesDeDependencia },
   },
 
   api: {
@@ -188,7 +213,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."repositorio" AS repositorio, e."propietario" AS propietario,
       sv."nombre" AS servidor_virtual,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
-    relaciones: relacionesDelServicio,
+    relaciones: { ...relacionesDelServicio, ...relacionesDeDependencia },
   },
 
   base_datos: {
@@ -205,7 +230,10 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."usuario_bd" AS usuario_bd, er."nombre" AS estado_respaldo, c."nombre" AS criticidad,
       sv."nombre" AS servidor_virtual,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
-    relaciones: relacionesDelServicio,
+    relaciones: {
+      ...relacionesDelServicio,
+      consultada_por: (id) => dependencia('origenes', ['aplicacion', 'api'], id),
+    },
   },
 
   servidor_virtual: {

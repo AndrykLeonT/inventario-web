@@ -216,3 +216,47 @@ describe('what is not valid says what is wrong, field by field', () => {
     }
   });
 });
+
+describe('the relations of the alta (HU-14)', () => {
+  it('«consume» and «consulta» are lists of ids; the same id twice is one, and empty or missing is none', () => {
+    expect(
+      parseAltaDto('aplicacion', aplicacion({ consume: [4, 5, 4], consulta: [9] })),
+    ).toMatchObject({ datos: { consume: [4, 5], consulta: [9] } });
+    const sin = parseAltaDto('api', api({ consume: [], consulta: null })) as unknown as {
+      datos: Record<string, unknown>;
+    };
+    expect('consume' in sin.datos).toBe(false);
+    expect('consulta' in sin.datos).toBe(false);
+  });
+
+  it.each([5, 'uno', {}, [1, 'a'], [0], [-1], [1.5], [null], [2_147_483_648]])(
+    '%j is not a list of ids: it is refused under its field',
+    (valor) => {
+      expect(fields(() => parseAltaDto('aplicacion', aplicacion({ consume: valor })))).toEqual({
+        consume: 'Elige las aplicaciones y APIs de la lista.',
+      });
+      expect(fields(() => parseAltaDto('api', api({ consulta: valor })))).toEqual({
+        consulta: 'Elige las bases de datos de la lista.',
+      });
+    },
+  );
+
+  it('fifty is the most of each list', () => {
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+    expect(() => parseAltaDto('aplicacion', aplicacion({ consume: ids(50) }))).not.toThrow();
+    expect(fields(() => parseAltaDto('api', api({ consulta: ids(51) })))).toEqual({
+      consulta: 'Se pueden elegir hasta 50 servicios.',
+    });
+  });
+
+  it('a base de datos does not take them: they are left out', () => {
+    const { datos } = parseAltaDto('base_datos', {
+      nombre: 'BD',
+      proyectoId: 3,
+      activo: true,
+      consume: [1],
+      consulta: [2],
+    }) as unknown as { datos: Record<string, unknown> };
+    expect('consume' in datos || 'consulta' in datos).toBe(false);
+  });
+});

@@ -124,6 +124,9 @@ export const REPOSITORIO_MAX = 200;
 export const PROPIETARIO_MAX = 150;
 export const HOST_FQDN_MAX = 255;
 
+/** The most servicios that one servicio consumes, and the most that it queries (HU-14). */
+export const RELACIONES_MAX = 50;
+
 /** What an aplicacion and an API ask in common (HU-12, D-126). A catalog value is one chosen or a name to add. */
 export interface AltaServicioInput {
   nombre: string;
@@ -136,6 +139,10 @@ export interface AltaServicioInput {
   propietario?: string;
   /** The virtual server where it is: optional, one only (Serverless and PaaS have none, D-29). */
   servidorVirtualId?: number;
+  /** The aplicaciones and APIs that it consumes (HU-14, D-80): ids. */
+  consume?: number[];
+  /** The bases de datos that it queries: ids. */
+  consulta?: number[];
   activo: boolean;
   notas?: string;
 }

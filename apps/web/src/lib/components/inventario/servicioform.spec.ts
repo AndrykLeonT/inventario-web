@@ -16,6 +16,11 @@ const LISTAS: Record<string, Sugerencia[]> = {
   arquitectura: [{ id: 4, valor: 'Monolito' }],
   estilo_api: [{ id: 5, valor: 'REST' }],
   lenguaje_framework: [{ id: null, valor: 'Node.js' }],
+  servicio_consumible: [
+    { id: 31, valor: 'API de becas · Sistema de becas' },
+    { id: 32, valor: 'Portal · Sistema de becas' },
+  ],
+  base_datos: [{ id: 41, valor: 'BD de becas · Sistema de becas' }],
 };
 
 function fakeClient() {
@@ -233,6 +238,79 @@ describe('what is checked before sending', () => {
       await screen.findByText('El repositorio no puede pasar de 200 caracteres.'),
     ).toBeTruthy();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('the relations', () => {
+  it('«Consume» and «Consulta» are in the form of an aplicacion and of an API, under «Relaciones»', () => {
+    for (const tipo of ['aplicacion', 'api'] as const) {
+      const { unmount } = render(ServicioForm, {
+        tipo,
+        onSubmit: vi.fn(),
+        onCancel: vi.fn(),
+        cliente: fakeClient().cliente,
+      });
+      expect(screen.getByRole('heading', { name: 'Relaciones' })).toBeTruthy();
+      expect(screen.getByLabelText('Consume')).toBeTruthy();
+      expect(screen.getByLabelText('Consulta')).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it('send the ids of what was chosen, and nothing when nothing was', async () => {
+    const { onSubmit } = mostrar('aplicacion');
+    await escribir(/^Nombre/, 'Portal');
+    await escogerDeLaLista(/^Proyecto/, 'Sis', 'Sistema de becas');
+    await pulsar('Crear aplicación');
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.not.objectContaining({ consume: expect.anything() }),
+    );
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.not.objectContaining({ consulta: expect.anything() }),
+    );
+  });
+
+  it('what was chosen goes as ids: the aplicaciones and APIs in «consume», the bases in «consulta»', async () => {
+    const { onSubmit } = mostrar('api');
+    await escribir(/^Nombre/, 'API nueva');
+    await escogerDeLaLista(/^Proyecto/, 'Sis', 'Sistema de becas');
+    await escogerDeLaLista(/^Consume/, 'a', 'API de becas · Sistema de becas');
+    await escogerDeLaLista(/^Consume/, 'p', 'Portal · Sistema de becas');
+    await escogerDeLaLista(/^Consulta/, 'b', 'BD de becas · Sistema de becas');
+    await pulsar('Crear API');
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ consume: [31, 32], consulta: [41] }),
+    );
+  });
+
+  it('a label that is taken off is not sent', async () => {
+    const { onSubmit } = mostrar('aplicacion');
+    await escribir(/^Nombre/, 'Portal');
+    await escogerDeLaLista(/^Proyecto/, 'Sis', 'Sistema de becas');
+    await escogerDeLaLista(/^Consume/, 'a', 'API de becas · Sistema de becas');
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Quitar API de becas · Sistema de becas' }),
+    );
+    await pulsar('Crear aplicación');
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.not.objectContaining({ consume: expect.anything() }),
+    );
+  });
+
+  it('the message of the API goes under «Consume» or «Consulta»', async () => {
+    const { onSubmit } = mostrar('aplicacion');
+    onSubmit.mockRejectedValue(
+      new ApiError(400, 'invalid_request', 'Hay datos que no son válidos.', {
+        fields: { consume: 'Elige aplicaciones o APIs que existan.' },
+      }),
+    );
+    await escribir(/^Nombre/, 'Portal');
+    await escogerDeLaLista(/^Proyecto/, 'Sis', 'Sistema de becas');
+    await pulsar('Crear aplicación');
+    expect(await screen.findByText('Elige aplicaciones o APIs que existan.')).toBeTruthy();
   });
 });
 

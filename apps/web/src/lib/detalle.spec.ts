@@ -338,6 +338,76 @@ describe('the blocks of «Relaciones»', () => {
   });
 });
 
+describe('the dependencies of a servicio (HU-14)', () => {
+  const rel = (entidad: string, id: number, nombre: string) => ({
+    total: 1,
+    registros: [{ entidad: entidad as 'api', id, nombre, eliminado: false }],
+  });
+  const vacio = { total: 0, registros: [] };
+
+  it('an aplicacion says what it consumes and queries, and who consumes it, with links by kind', () => {
+    const grupos = gruposDe(
+      detalle({
+        entidad: 'aplicacion',
+        relaciones: {
+          proyecto: vacio,
+          servidor_virtual: vacio,
+          consume: rel('api', 4, 'API de becas · Becas'),
+          consulta: rel('base_datos', 9, 'BD de becas · Becas'),
+          consumida_por: rel('aplicacion', 6, 'Portal · Becas'),
+        },
+      }),
+    );
+    expect(grupos.map((g) => g.titulo)).toEqual([
+      'Proyecto',
+      'Servidor virtual',
+      'Depende de',
+      'Dependen de este servicio',
+    ]);
+    const [consume, consulta] = grupos[2]!.relaciones;
+    expect(consume!.etiqueta).toBe('Consume');
+    expect(consume!.enlaces).toEqual([
+      { href: '/inventario/apis/4', nombre: 'API de becas · Becas', tipo: 'API', eliminado: false },
+    ]);
+    expect(consulta!.enlaces[0]).toMatchObject({
+      href: '/inventario/bases-de-datos/9',
+      tipo: 'Base de datos',
+    });
+    expect(grupos[3]!.relaciones[0]!.enlaces[0]).toMatchObject({
+      href: '/inventario/aplicaciones/6',
+      tipo: 'Aplicación',
+    });
+  });
+
+  it('what is empty says it, and a base de datos only says who queries it', () => {
+    const app = gruposDe(
+      detalle({
+        entidad: 'api',
+        relaciones: { proyecto: vacio, servidor_virtual: vacio, consume: vacio, consulta: vacio },
+      }),
+    );
+    expect(app[2]!.relaciones.map((r) => r.vacio)).toEqual([
+      'No consume otras aplicaciones ni APIs.',
+      'No consulta ninguna base de datos.',
+    ]);
+    const bd = gruposDe(
+      detalle({
+        entidad: 'base_datos',
+        relaciones: { proyecto: vacio, servidor_virtual: vacio, consultada_por: vacio },
+      }),
+    );
+    expect(bd.map((g) => g.titulo)).toEqual([
+      'Proyecto',
+      'Servidor virtual',
+      'Dependen de esta base de datos',
+    ]);
+    expect(bd[2]!.relaciones[0]).toMatchObject({
+      etiqueta: 'Consultada por',
+      vacio: 'Ninguna aplicación ni API la consulta.',
+    });
+  });
+});
+
 describe('the mark of the state (HU-18)', () => {
   it('full for Activo, hollow for Inactivo, none for Eliminado, which wins over the other two', () => {
     expect(marcaDeEstado({ estado: 'activo', eliminado: false })).toBe('lleno');

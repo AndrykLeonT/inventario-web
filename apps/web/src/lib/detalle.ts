@@ -132,6 +132,27 @@ const GRUPOS_DEL_SERVICIO: DetalleConfig['grupos'] = [
   },
 ];
 
+/** What an aplicacion or an API depends on and who depends on it (HU-14, D-80, D-128); the last one is read-only. */
+const DEPENDENCIAS_DE_APLICACION_O_API: DetalleConfig['grupos'] = [
+  {
+    titulo: 'Depende de',
+    relaciones: [
+      { clave: 'consume', etiqueta: 'Consume', vacio: 'No consume otras aplicaciones ni APIs.' },
+      { clave: 'consulta', etiqueta: 'Consulta', vacio: 'No consulta ninguna base de datos.' },
+    ],
+  },
+  {
+    titulo: 'Dependen de este servicio',
+    relaciones: [
+      {
+        clave: 'consumida_por',
+        etiqueta: 'Consumida por',
+        vacio: 'Ninguna aplicación ni API lo consume.',
+      },
+    ],
+  },
+];
+
 export const DETALLES: Record<EntidadListado, DetalleConfig> = {
   red: {
     tipo: 'Red',
@@ -273,7 +294,7 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
-    grupos: GRUPOS_DEL_SERVICIO,
+    grupos: [...GRUPOS_DEL_SERVICIO, ...DEPENDENCIAS_DE_APLICACION_O_API],
   },
   api: {
     tipo: 'API',
@@ -291,7 +312,7 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
-    grupos: GRUPOS_DEL_SERVICIO,
+    grupos: [...GRUPOS_DEL_SERVICIO, ...DEPENDENCIAS_DE_APLICACION_O_API],
   },
   base_datos: {
     tipo: 'Base de datos',
@@ -309,7 +330,19 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
-    grupos: GRUPOS_DEL_SERVICIO,
+    grupos: [
+      ...GRUPOS_DEL_SERVICIO,
+      {
+        titulo: 'Dependen de esta base de datos',
+        relaciones: [
+          {
+            clave: 'consultada_por',
+            etiqueta: 'Consultada por',
+            vacio: 'Ninguna aplicación ni API la consulta.',
+          },
+        ],
+      },
+    ],
   },
   servidor_virtual: {
     tipo: 'Servidor virtual',

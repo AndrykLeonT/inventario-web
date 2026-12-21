@@ -30,6 +30,11 @@ export interface Fuente {
    * with it is not a name that is created, so "already exists a similar one" does not apply to it.
    */
   condicion?: Prisma.Sql;
+  /**
+   * What is answered as the value when it is more than the searched column (alias `t`): a servicio is told with its
+   * proyecto, because its name is only unique inside one. The search and the order still go by the column.
+   */
+  etiqueta?: Prisma.Sql;
 }
 
 const catalogo = (tabla: string): Fuente => ({
@@ -65,6 +70,16 @@ const ipLibreDeTipo = (tipo: 'Host físico' | 'Servidor virtual') => Prisma.sql`
   AND NOT EXISTS (SELECT 1 FROM host_fisico h WHERE h."ip_id" = t."id")
   AND NOT EXISTS (SELECT 1 FROM servidor_virtual s WHERE s."ip_id" = t."id")`;
 
+/**
+ * A servicio that another one can depend on (HU-14, D-128): current and of the types that fit, written with its proyecto
+ * since two projects can have a servicio with the same name. `tipos` is written in this file, never taken from the browser.
+ */
+const servicioElegible = (tipos: ('aplicacion' | 'api' | 'base_datos')[]): Fuente => ({
+  ...inventario('servicio', 'texto'),
+  condicion: Prisma.sql`t."tipo"::text IN (${Prisma.join(tipos)})`,
+  etiqueta: Prisma.sql`t."nombre" || ' · ' || (SELECT p."nombre" FROM proyecto p WHERE p."id" = t."proyecto_id")`,
+});
+
 export const FUENTES: Record<EntidadConTabla, Fuente> = {
   // The programador reads only id and nombre of the project (D-90): `estado` is never in these queries.
   proyecto: inventario('proyecto', 'texto'),
@@ -85,6 +100,8 @@ export const FUENTES: Record<EntidadConTabla, Fuente> = {
   vlan: inventario('vlan', 'nombre'),
   host_fisico: inventario('host_fisico', 'nombre'),
   servidor_virtual: inventario('servidor_virtual', 'nombre'),
+  servicio_consumible: servicioElegible(['aplicacion', 'api']),
+  base_datos: servicioElegible(['base_datos']),
   ip_para_host: {
     ...inventario('ip', 'texto'),
     columna: 'direccion',
@@ -137,6 +154,7 @@ function parts(fuente: Fuente, dependenciaId?: number, filtrarEliminados = true)
   return {
     from: Prisma.sql`FROM ${identifier(fuente.tabla)} t`,
     value: Prisma.sql`t.${column}`,
+    shown: fuente.etiqueta ?? Prisma.sql`t.${column}`,
     normalizedValue: Prisma.sql`${norm}(t.${column})`,
     typed: (text: string) => Prisma.sql`${norm}(${text}::text)`,
     active: fuente.conActivo ? Prisma.sql`t."activo"` : Prisma.sql`NULL::boolean`,
@@ -165,7 +183,7 @@ export function consultaSugerencias(
   ];
   if (fuente.conActivo) conditions.push(Prisma.sql`t."activo"`);
   return Prisma.sql`
-    SELECT t."id" AS id, ${p.value} AS valor, ${p.active} AS activo
+    SELECT t."id" AS id, ${p.shown} AS valor, ${p.active} AS activo
       ${p.from}
       ${where(conditions)}
      ORDER BY (strpos(${p.normalizedValue}, ${p.typed(texto)}) = 1) DESC, ${p.normalizedValue}, ${p.value}
@@ -194,7 +212,7 @@ export function consultaParecido(
     Prisma.sql`length(${typed}) > 0`,
   ];
   return Prisma.sql`
-    SELECT t."id" AS id, ${p.value} AS valor, ${p.active} AS activo, (${p.normalizedValue} = ${typed}) AS exacto
+    SELECT t."id" AS id, ${p.shown} AS valor, ${p.active} AS activo, (${p.normalizedValue} = ${typed}) AS exacto
       ${p.from}
       ${where(conditions)}
      ORDER BY (${p.normalizedValue} = ${typed}) DESC, ${p.normalizedValue}, ${p.value}

@@ -6,6 +6,7 @@ import {
   HOST_FQDN_MAX,
   MOTOR_MAX,
   PUERTO_MAX,
+  RELACIONES_MAX,
   RESPALDO_FRECUENCIA_MAX,
   RESPALDO_NOMBRE_MAX,
   RESPALDO_RUTA_MAX,
@@ -247,6 +248,29 @@ function textoDelServicio(
   return texto;
 }
 
+/**
+ * A list of ids of servicios that the new one depends on (HU-14): missing or null is none, the same id twice is one, and
+ * a list that is not of ids or has too many is refused under its field.
+ */
+function listaDeIds(
+  valor: unknown,
+  campo: string,
+  campos: Campos,
+  mensaje: string,
+): number[] | undefined {
+  if (valor === undefined || valor === null) return undefined;
+  if (!Array.isArray(valor) || !valor.every(idValido)) {
+    campos[campo] = mensaje;
+    return undefined;
+  }
+  const ids = [...new Set(valor)];
+  if (ids.length > RELACIONES_MAX) {
+    campos[campo] = `Se pueden elegir hasta ${RELACIONES_MAX} servicios.`;
+    return undefined;
+  }
+  return ids.length === 0 ? undefined : ids;
+}
+
 /** The alta of an aplicacion or an API (HU-12, D-126): what they have in common and then what each one adds. */
 function parseServicio(tipo: 'aplicacion' | 'api', body: unknown): AltaInput {
   const dato = record(body);
@@ -307,6 +331,18 @@ function parseServicio(tipo: 'aplicacion' | 'api', body: unknown): AltaInput {
     'El propietario',
     campos,
   );
+  const consume = listaDeIds(
+    dato['consume'],
+    'consume',
+    campos,
+    'Elige las aplicaciones y APIs de la lista.',
+  );
+  const consulta = listaDeIds(
+    dato['consulta'],
+    'consulta',
+    campos,
+    'Elige las bases de datos de la lista.',
+  );
   const notas = opcional(dato['notas'], 4000, campos, 'notas');
   const activo = activoValido(dato, campos, 'activa');
 
@@ -315,6 +351,8 @@ function parseServicio(tipo: 'aplicacion' | 'api', body: unknown): AltaInput {
     proyectoId,
     activo,
     ...(servidorVirtualId !== undefined && { servidorVirtualId }),
+    ...(consume !== undefined && { consume }),
+    ...(consulta !== undefined && { consulta }),
     ...(criticidad !== undefined && { criticidad }),
     ...(despliegue !== undefined && { despliegue }),
     ...(lenguajeFramework !== undefined && { lenguajeFramework }),

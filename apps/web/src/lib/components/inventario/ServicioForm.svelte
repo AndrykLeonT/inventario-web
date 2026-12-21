@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     HOST_FQDN_MAX,
+    RELACIONES_MAX,
     LENGUAJE_FRAMEWORK_MAX,
     NOMBRE_REGISTRO_MAX,
     NOTAS_MAX,
@@ -23,6 +24,7 @@
   import FormField from '../ui/FormField.svelte';
   import Input from '../ui/Input.svelte';
   import Select from '../ui/Select.svelte';
+  import ServiciosElegidos from './ServiciosElegidos.svelte';
   import Textarea from '../ui/Textarea.svelte';
 
   // The form of an aplicacion or an API (design Inv-Form-Aplicacion and Inv-Form-Api, HU-12, D-126): the new one. One
@@ -56,6 +58,8 @@
     | 'propietario'
     | 'hostFqdn'
     | 'servidorVirtualId'
+    | 'consume'
+    | 'consulta'
     | 'activo'
     | 'notas'
     | 'general';
@@ -88,6 +92,8 @@
   let hostFqdn = $state('');
   let servidorTexto = $state('');
   let servidorElegido = $state<Sugerencia | null>(null);
+  let consume = $state<Sugerencia[]>([]);
+  let consulta = $state<Sugerencia[]>([]);
   let activo = $state('si');
   let notas = $state('');
   let enviando = $state(false);
@@ -153,6 +159,8 @@
       proyectoId: proyectoElegido!.id!,
       activo: activo === 'si',
       ...opcional('servidorVirtualId', servidorElegido?.id ?? undefined),
+      ...opcional('consume', consume.length > 0 ? consume.map((s) => s.id!) : undefined),
+      ...opcional('consulta', consulta.length > 0 ? consulta.map((s) => s.id!) : undefined),
       ...opcional('criticidad', valorDe(criticidadTexto, criticidadElegida)),
       ...opcional('despliegue', valorDe(despliegueTexto, despliegueElegido)),
       ...opcional('lenguajeFramework', texto(lenguajeFramework)),
@@ -449,6 +457,46 @@
       {/snippet}
     </FormField>
   </div>
+
+  <section class="flex flex-col gap-5" aria-labelledby="titulo-relaciones">
+    <h2 id="titulo-relaciones" class="m-0 text-sm font-semibold text-ink">Relaciones</h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-x-6 gap-y-5">
+      <FormField
+        id="consume"
+        label="Consume"
+        error={errores.consume}
+        hint="Las aplicaciones y APIs que usa."
+      >
+        {#snippet control(field)}
+          <ServiciosElegidos
+            {...field}
+            entidad="servicio_consumible"
+            bind:elegidos={consume}
+            max={RELACIONES_MAX}
+            placeholder="Busca una aplicación o una API"
+            {cliente}
+          />
+        {/snippet}
+      </FormField>
+      <FormField
+        id="consulta"
+        label="Consulta"
+        error={errores.consulta}
+        hint="Las bases de datos que consulta."
+      >
+        {#snippet control(field)}
+          <ServiciosElegidos
+            {...field}
+            entidad="base_datos"
+            bind:elegidos={consulta}
+            max={RELACIONES_MAX}
+            placeholder="Busca una base de datos"
+            {cliente}
+          />
+        {/snippet}
+      </FormField>
+    </div>
+  </section>
 
   <FormField id="notas" label="Notas" error={errores.notas}>
     {#snippet control(field)}

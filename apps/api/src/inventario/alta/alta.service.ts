@@ -224,6 +224,7 @@ export class AltaService {
             host_fqdn: a.hostFqdn ?? null,
           },
         });
+        await this.crearRelaciones(tx, creado.id, a.consume, a.consulta);
         return { id: creado.id };
       }
       const creado = await crearServicioEn(tx, {
@@ -235,6 +236,7 @@ export class AltaService {
           version_api: alta.datos.versionApi ?? null,
         },
       });
+      await this.crearRelaciones(tx, creado.id, alta.datos.consume, alta.datos.consulta);
       return { id: creado.id };
     }
 
@@ -466,6 +468,36 @@ export class AltaService {
         `Esa IP ya está asignada a ${equipo === 'servidor_virtual' ? 'otro' : 'un'} servidor virtual.`,
       );
     }
+  }
+
+  /**
+   * What the new servicio consumes (aplicaciones and APIs) and queries (bases de datos), D-80. Each one has to exist, not
+   * be eliminated and be of the type that goes with its field; the rows are created in the transaction of the alta, with
+   * its `cambio_id`. The database repeats that a base de datos is never the origin (`tg_relacion`).
+   */
+  private async crearRelaciones(
+    tx: Tx,
+    origenId: number,
+    consume: number[] | undefined,
+    consulta: number[] | undefined,
+  ): Promise<void> {
+    const grupos = [
+      ['consume', consume, ['aplicacion', 'api'], 'Elige aplicaciones o APIs que existan.'],
+      ['consulta', consulta, ['base_datos'], 'Elige bases de datos que existan.'],
+    ] as const;
+    const destinos: number[] = [];
+    for (const [campo, ids, tipos, mensaje] of grupos) {
+      if (ids === undefined) continue;
+      const validos = await tx.servicio.count({
+        where: { id: { in: ids }, tipo: { in: [...tipos] }, eliminado_en: null },
+      });
+      if (validos !== ids.length) throw invalid(campo, mensaje);
+      destinos.push(...ids);
+    }
+    if (destinos.length === 0) return;
+    await tx.servicio_relacion.createMany({
+      data: destinos.map((destino_id) => ({ origen_id: origenId, destino_id })),
+    });
   }
 
   private async exigirProyectoVigente(tx: Tx, proyectoId: number): Promise<void> {

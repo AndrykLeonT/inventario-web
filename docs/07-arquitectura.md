@@ -377,6 +377,20 @@ Con esta tarea el detalle del proyecto lista sus aplicaciones y APIs y el del se
 
 Con esta tarea el detalle del proyecto y el de la VM incluyen sus bases de datos. Los respaldos sueltos se editan y se eliminan con HU-49 y HU-15.
 
+## 6.16 Dependencias entre servicios: consume y consulta (HU-14, D-128)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `consume` y `consulta` en `AltaServicioInput` | Listas de ids (hasta `RELACIONES_MAX` = 50) que solo llevan la aplicación y la API. | `packages/shared/src/altas.ts` |
+| `parseAltaDto` | Valida que sean listas de ids positivos, quita los repetidos y rechaza más de 50; el error va bajo `consume` o `consulta`. | `alta.dto.ts` |
+| `AltaService.crearRelaciones()` | Con una consulta por lista comprueba que cada destino exista, esté vigente y sea del tipo de su campo, y crea las filas de `servicio_relacion` en la misma transacción. La base repite que una base de datos no es origen (`tg_relacion`). | `alta.service.ts` |
+| Fuentes `servicio_consumible` y `base_datos` | Sugerencias para elegir servicios; buscan por el nombre y devuelven «Nombre · Proyecto» con `Fuente.etiqueta`. Solo DBA y administrador; sin aviso de «parecido». | `apps/api/src/sugerencias/fuentes.ts`, `packages/shared/src/sugerencias.ts` |
+| Relaciones del detalle | `consume`, `consulta` y `consumida_por` en aplicaciones y APIs, y `consultada_por` en bases de datos; ocultan la relación si algún extremo está eliminado. | `detalle.registry.ts` |
+| `ServiciosElegidos` | Campo que busca mientras se escribe y deja cada servicio elegido como una etiqueta que se puede quitar. | `apps/web/src/lib/components/inventario/` |
+| `ServicioForm` y `detalle.ts` | La sección «Relaciones» del formulario y los bloques «Depende de», «Dependen de este servicio» y «Dependen de esta base de datos» del detalle. | `ServicioForm.svelte`, `apps/web/src/lib/detalle.ts` |
+
+Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, que reutiliza `ServicioService.reemplazarRelaciones()`.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -457,6 +471,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-11 | Hecha | Proyectos: `proyecto` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/proyectos` y `/inventario/proyectos/nueva` con `ProyectoForm.svelte`; dependencia y área que se eligen o se agregan al catálogo, el área dentro de su dependencia (D-125). |
 | HU-12 | Hecha | Aplicaciones y APIs: `aplicacion` y `api` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/aplicaciones` y `/inventario/apis` (y `/nueva`) con `ServicioForm.svelte`; servicio y extensión con `crearServicioEn()`, catálogos que se eligen o se agregan, y los servicios en el detalle del proyecto y de la VM (D-126). |
 | HU-13 | Hecha | Bases de datos con respaldos: `base_datos` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/bases-de-datos` y `/nueva` con `BaseDatosForm.svelte` y `RespaldosCampos.svelte`; servicio, extensión y respaldos en una transacción con un solo `cambio_id`, estado del respaldo que se elige o se agrega, y los respaldos en el detalle (D-127). |
+| HU-14 | Hecha | Dependencias entre servicios: `consume` y `consulta` en el alta de aplicaciones y APIs, destinos validados por tipo, las dos direcciones en el detalle y las sugerencias `servicio_consumible` y `base_datos` («Nombre · Proyecto»). Editar y ver el historial de las relaciones llega con HU-49 (D-128). |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |
