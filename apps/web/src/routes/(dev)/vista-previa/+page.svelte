@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { ROLES, ROL_ETIQUETA, type Rol, type Sugerencia } from '@inventario/shared';
+  import { ROLES, ROL_ETIQUETA, type Direccion, type Rol, type Sugerencia, type TamanoPagina } from '@inventario/shared';
   import { page } from '$app/state';
   import AppShell from '#lib/components/layout/AppShell.svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import type { ApiClient } from '#lib/api/client.ts';
   import Checkbox from '#lib/components/ui/Checkbox.svelte';
+  import DataTable from '#lib/components/table/DataTable.svelte';
+  import type { Columna } from '#lib/components/table/tipos.ts';
   import Datalist from '#lib/components/ui/Datalist.svelte';
   import FormField from '#lib/components/ui/FormField.svelte';
   import Input from '#lib/components/ui/Input.svelte';
@@ -48,6 +50,52 @@
   async function ask(options: Parameters<typeof dialogs.confirm>[0]) {
     const result = await dialogs.confirm(options);
     lastAnswer = JSON.stringify(result);
+  }
+
+  // Example data for the table (HU-16.2): 40 fake VLANs that are sorted and paged here, in the browser, with no API.
+  interface VlanEjemplo {
+    id: number;
+    nombre: string;
+    red: string;
+    ips: number;
+    estado: string;
+  }
+  const todasLasVlan: VlanEjemplo[] = Array.from({ length: 40 }, (_, i) => ({
+    id: i + 1,
+    nombre: `VLAN de ejemplo ${String(i + 1).padStart(2, '0')}`,
+    red: ['Red de servidores', 'Red de usuarios', 'Red de impresión'][i % 3]!,
+    ips: (i * 7) % 60,
+    estado: i % 5 === 4 ? 'Inactivo' : 'Activo',
+  }));
+  const columnasEjemplo: Columna<VlanEjemplo>[] = [
+    { clave: 'nombre', titulo: 'Nombre', ordenable: true },
+    { clave: 'red', titulo: 'Red', ordenable: true },
+    { clave: 'ips', titulo: 'IP', ordenable: true, alinear: 'derecha', ancho: '8rem' },
+    { clave: 'estado', titulo: 'Estado de registro', ordenable: true, ancho: '11rem' },
+  ];
+  let tablaPagina = $state(1);
+  let tablaTamano = $state<TamanoPagina>(12);
+  let tablaOrden = $state<string | undefined>();
+  let tablaDir = $state<Direccion | undefined>();
+  const tablaOrdenadas = $derived(
+    tablaOrden === undefined
+      ? todasLasVlan
+      : [...todasLasVlan].sort((a, b) => {
+          const x = a[tablaOrden as keyof VlanEjemplo];
+          const y = b[tablaOrden as keyof VlanEjemplo];
+          return (x < y ? -1 : x > y ? 1 : a.id - b.id) * (tablaDir === 'desc' ? -1 : 1);
+        }),
+  );
+  const tablaFilas = $derived(
+    tablaTamano === 'todos'
+      ? tablaOrdenadas
+      : tablaOrdenadas.slice((tablaPagina - 1) * tablaTamano, tablaPagina * tablaTamano),
+  );
+  function ordenarEjemplo(clave: string) {
+    if (tablaOrden !== clave) [tablaOrden, tablaDir] = [clave, 'asc'];
+    else if (tablaDir === 'asc') tablaDir = 'desc';
+    else [tablaOrden, tablaDir] = [undefined, undefined];
+    tablaPagina = 1;
   }
 </script>
 
@@ -139,6 +187,29 @@
         {/snippet}
       </FormField>
       <p class="text-xs text-muted">Elegido: <code>{proyectoElegido ? proyectoElegido.valor : '(texto nuevo)'}</code></p>
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-lg border border-line bg-white p-6">
+      <h2 class="text-sm font-semibold">Tabla de listados (HU-16.2)</h2>
+      <p class="text-xs text-muted">
+        40 VLAN de ejemplo: ordena con el encabezado, cambia de página y de tamaño. Con 12 filas caben sin desplazarse;
+        con más, solo las filas se mueven y el encabezado y el pie se quedan.
+      </p>
+      <div class="flex h-120 flex-col">
+        <DataTable
+          etiqueta="VLAN de ejemplo"
+          columnas={columnasEjemplo}
+          filas={tablaFilas}
+          total={todasLasVlan.length}
+          pagina={tablaPagina}
+          tamano={tablaTamano}
+          orden={tablaOrden}
+          dir={tablaDir}
+          onpagina={(n) => (tablaPagina = n)}
+          ontamano={(t) => [tablaTamano, tablaPagina] = [t, 1]}
+          onorden={ordenarEjemplo}
+        />
+      </div>
     </section>
   </div>
 </AppShell>

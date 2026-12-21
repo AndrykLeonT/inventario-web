@@ -1,0 +1,213 @@
+<script lang="ts">
+  import Alert from '#lib/components/ui/Alert.svelte';
+  import Button from '#lib/components/ui/Button.svelte';
+  import {
+    ETIQUETA_PESTANA,
+    PESTANAS,
+    type CampoMostrado,
+    type GrupoMostrado,
+    type Pestana,
+  } from '#lib/detalle.ts';
+
+  // The detail of a record of the inventory (HU-17, D-118), the same for every kind: a header with the name and the
+  // state, the actions, and three tabs (Datos, Relaciones, Historial de cambios). It only draws what it is given: the
+  // screen asks the API and writes the labels. The actions are in their place but off until the editing of the
+  // inventory arrives (H5); the history is HU-19.
+  interface Props {
+    /** The listing the record belongs to, for the way back. */
+    listadoHref: string;
+    listadoTitulo: string;
+    /** The kind of record («IP», «Servidor virtual»). */
+    tipo: string;
+    titulo: string;
+    /** The state as the person reads it («Activo», «Inactivo», «Eliminado»). */
+    estado: string;
+    eliminado: boolean;
+    inactivo: boolean;
+    /** The mark before the state, as in the listings (HU-18). */
+    marca: 'lleno' | 'hueco' | 'ninguna';
+    /** The grey notice of a record that is eliminated. */
+    avisoEliminado?: string;
+    /** The labels of the expected fields that are empty; none, no notice (HU-18). */
+    pendientes: string[];
+    campos: CampoMostrado[];
+    notas: string | null;
+    grupos: GrupoMostrado[];
+    pestana: Pestana;
+    /** The address of a tab, to write its link. */
+    hrefPestana: (pestana: Pestana) => string;
+  }
+
+  let {
+    listadoHref,
+    listadoTitulo,
+    tipo,
+    titulo,
+    estado,
+    eliminado,
+    inactivo,
+    marca,
+    avisoEliminado,
+    pendientes,
+    campos,
+    notas,
+    grupos,
+    pestana,
+    hrefPestana,
+  }: Props = $props();
+
+  const PRONTO = 'Todavía no disponible';
+</script>
+
+<div class="mx-auto box-border flex max-w-400 flex-col gap-5 p-8">
+  <nav aria-label="Ruta" class="text-xs text-muted">
+    <a href={listadoHref} class="text-primary no-underline hover:underline">{listadoTitulo}</a>
+    <span aria-hidden="true"> · </span>
+    <span>{titulo}</span>
+  </nav>
+
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-baseline gap-3">
+      <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] break-all text-ink">{titulo}</h1>
+      <span
+        class="inline-flex items-center gap-2 text-[13px] font-medium text-muted"
+        data-testid="estado"
+      >
+        {#if marca !== 'ninguna'}
+          <span
+            aria-hidden="true"
+            data-marca={marca}
+            class="box-border size-2.5 rounded-full border-2 {marca === 'lleno'
+              ? 'border-accent bg-accent'
+              : 'border-muted bg-transparent'}"
+          ></span>
+        {/if}
+        {estado}
+      </span>
+    </div>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Acciones">
+      {#if eliminado}
+        <Button variant="secondary" size="sm" disabled title={PRONTO}>Restaurar</Button>
+      {:else}
+        <Button variant="secondary" size="sm" disabled title={PRONTO}>Editar</Button>
+        <Button variant="secondary" size="sm" disabled title={PRONTO}>
+          {inactivo ? 'Activar' : 'Inactivar'}
+        </Button>
+        <Button variant="secondary" size="sm" disabled title={PRONTO}>Eliminar</Button>
+      {/if}
+    </div>
+  </header>
+
+  {#if eliminado}
+    <Alert tone="warning">
+      <strong class="block">Este registro está eliminado</strong>
+      {avisoEliminado}
+    </Alert>
+  {/if}
+
+  {#if pendientes.length > 0}
+    <Alert tone="warning">
+      <strong class="block">Este registro tiene campos pendientes</strong>
+      <ul class="m-0 mt-1 pl-4">
+        {#each pendientes as etiqueta (etiqueta)}
+          <li>{etiqueta}</li>
+        {/each}
+      </ul>
+    </Alert>
+  {/if}
+
+  <div role="tablist" aria-label="Secciones" class="flex gap-1 border-b border-line">
+    {#each PESTANAS as p (p)}
+      <a
+        href={hrefPestana(p)}
+        role="tab"
+        id="pestana-{p}"
+        aria-selected={p === pestana}
+        aria-controls="panel"
+        class="-mb-px border-b-2 px-4 py-2.5 text-[13px] no-underline {p === pestana
+          ? 'border-primary font-semibold text-primary'
+          : 'border-transparent text-muted hover:text-ink'}"
+      >
+        {ETIQUETA_PESTANA[p]}
+      </a>
+    {/each}
+  </div>
+
+  <div id="panel" role="tabpanel" aria-labelledby="pestana-{pestana}" class="flex flex-col gap-5">
+    {#if pestana === 'datos'}
+      <section class="rounded-lg border border-line bg-sidebar p-6" aria-label="Datos de {tipo}">
+        <dl class="m-0 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-8 gap-y-5">
+          {#each campos as campo (campo.etiqueta)}
+            <div class="min-w-0">
+              <dt class="mb-1 text-xs text-muted">{campo.etiqueta}</dt>
+              <dd
+                class="m-0 text-[13px] break-words {campo.mono ? 'font-mono' : ''} {campo.vacio
+                  ? 'text-muted'
+                  : 'text-ink'}"
+              >
+                {campo.valor}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+      </section>
+      <section class="rounded-lg border border-line bg-sidebar p-6" aria-labelledby="titulo-notas">
+        <h2 id="titulo-notas" class="m-0 mb-2 text-sm font-semibold text-ink">Notas</h2>
+        <p class="m-0 text-[13px] break-words whitespace-pre-line {notas ? 'text-ink' : 'text-muted'}">
+          {notas || 'No aplica'}
+        </p>
+      </section>
+    {:else if pestana === 'relaciones'}
+      <section class="flex flex-col gap-6 rounded-lg border border-line bg-sidebar p-6">
+        {#each grupos as grupo (grupo.titulo)}
+          <div class="flex flex-col gap-3">
+            <h2 class="m-0 text-sm font-semibold text-ink">{grupo.titulo}</h2>
+            {#each grupo.relaciones as relacion (relacion.etiqueta)}
+              <div class="flex flex-col gap-1.5">
+                {#if grupo.relaciones.length > 1 || relacion.etiqueta !== grupo.titulo}
+                  <p class="m-0 text-xs text-muted">
+                    {relacion.etiqueta}{relacion.total > 1 ? ` (${relacion.total})` : ''}
+                  </p>
+                {/if}
+                {#if relacion.enlaces.length === 0}
+                  <p class="m-0 text-[13px] text-muted">{relacion.vacio}</p>
+                {:else}
+                  <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+                    {#each relacion.enlaces as enlace (enlace.href)}
+                      <li>
+                        <a
+                          href={enlace.href}
+                          class="flex items-center gap-3 rounded-md border border-line bg-white px-3.5 py-2.5 text-[13px] text-ink no-underline hover:border-primary"
+                        >
+                          <span class="w-36 shrink-0 text-xs text-muted">{enlace.tipo}</span>
+                          <span class="min-w-0 flex-1 truncate font-medium text-primary">
+                            {enlace.nombre}
+                          </span>
+                          {#if enlace.eliminado}
+                            <span class="shrink-0 text-xs text-muted">Eliminado</span>
+                          {/if}
+                        </a>
+                      </li>
+                    {/each}
+                  </ul>
+                  {#if relacion.verTodos}
+                    <a
+                      href={relacion.verTodos.href}
+                      class="text-xs font-medium text-primary no-underline hover:underline"
+                    >
+                      {relacion.verTodos.texto}
+                    </a>
+                  {/if}
+                {/if}
+              </div>
+            {/each}
+          </div>
+        {/each}
+      </section>
+    {:else}
+      <section class="rounded-lg border border-line bg-sidebar p-6">
+        <p class="m-0 text-[13px] text-muted">El historial de cambios todavía no está disponible.</p>
+      </section>
+    {/if}
+  </div>
+</div>

@@ -1,0 +1,359 @@
+// The detail of a record of the inventory in the browser (HU-17, D-118): the call to /api/inventario and what the
+// screen writes with the answer. The API says what the record has; the labels, the order, the formats and the links
+// belong here. It is written for the five kinds of infrastructure; Proyectos and Servicios (H5) add their entry.
+import {
+  TIME_ZONE,
+  type DetalleRespuesta,
+  type EntidadListado,
+  type RelacionRegistro,
+  type ValorDato,
+} from '@inventario/shared';
+import { api, type ApiClient } from '#lib/api/client.ts';
+import { rutaDetalle, seccionDe } from '#lib/listado-columnas.ts';
+
+export type { DetalleRespuesta } from '@inventario/shared';
+
+export const pedirDetalle = (entidad: EntidadListado, id: number, client: ApiClient = api) =>
+  client.get<DetalleRespuesta>(`/inventario/${entidad}/${id}`);
+
+// ---- The tabs: part of the address (`?pestana=relaciones`), so «atrás» and the links work ----
+
+export const PESTANAS = ['datos', 'relaciones', 'historial'] as const;
+export type Pestana = (typeof PESTANAS)[number];
+
+export const ETIQUETA_PESTANA: Record<Pestana, string> = {
+  datos: 'Datos',
+  relaciones: 'Relaciones',
+  historial: 'Historial de cambios',
+};
+
+/** The tab of the address; anything else is the first one, so an old link still opens. */
+export function pestanaDesde(valor: string | null): Pestana {
+  return (PESTANAS as readonly string[]).includes(valor ?? '') ? (valor as Pestana) : 'datos';
+}
+
+/** The query of the address for a tab: the first one is the default and is not written. */
+export const consultaPestana = (pestana: Pestana): string =>
+  pestana === 'datos' ? '' : `?pestana=${pestana}`;
+
+// ---- Formats ----
+
+const NO_APLICA = 'No aplica';
+
+/** `2026-10-12` → `12/10/2026`. A date without a time has no time zone to move it. */
+export function formatearFecha(fecha: string): string {
+  const [anio, mes, dia] = fecha.split('-');
+  return anio && mes && dia ? `${dia}/${mes}/${anio}` : fecha;
+}
+
+const INSTANTE = new Intl.DateTimeFormat('es-MX', {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** An ISO instant as `12/10/2026 09:14`, in the time zone of the department (America/Mazatlan). */
+export function formatearInstante(iso: string): string {
+  const partes = Object.fromEntries(
+    INSTANTE.formatToParts(new Date(iso)).map((p) => [p.type, p.value]),
+  ) as Record<string, string>;
+  return `${partes['day']}/${partes['month']}/${partes['year']} ${partes['hour']}:${partes['minute']}`;
+}
+
+const NUMERO = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
+
+export type Formato = 'texto' | 'mono' | 'numero' | 'gb' | 'si_no' | 'vencimiento';
+
+/** What the screen writes for a value; a field that was left empty says «No aplica» (HU-18). */
+export function formatearValor(valor: ValorDato | undefined, formato: Formato = 'texto'): string {
+  if (formato === 'si_no') return valor === true ? 'Sí' : 'No';
+  // D-92: an expiry that is empty is indefinite, not «not applicable»
+  if (formato === 'vencimiento')
+    return typeof valor === 'string' ? formatearFecha(valor) : 'Indefinido';
+  if (valor === null || valor === undefined || valor === '') return NO_APLICA;
+  if (formato === 'numero' && typeof valor === 'number') return NUMERO.format(valor);
+  if (formato === 'gb' && typeof valor === 'number') return `${NUMERO.format(valor)} GB`;
+  return String(valor);
+}
+
+// ---- What each kind shows ----
+
+interface CampoConfig {
+  clave: string;
+  etiqueta: string;
+  formato?: Formato;
+}
+
+interface RelacionConfig {
+  clave: string;
+  etiqueta: string;
+  /** What it says when there is nothing ("Esta IP no está asignada a ningún equipo"). */
+  vacio: string;
+  /** A relation that lists many (not one): where to see all of them in their listing, already filtered. */
+  verTodos?: (id: number) => string;
+}
+
+interface DetalleConfig {
+  /** The name of the kind, singular: «IP», «Servidor virtual». */
+  tipo: string;
+  campos: CampoConfig[];
+  /** The relations in blocks, as the design groups them. */
+  grupos: { titulo: string; relaciones: RelacionConfig[] }[];
+}
+
+export const DETALLES: Record<EntidadListado, DetalleConfig> = {
+  red: {
+    tipo: 'Red',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'forti', etiqueta: 'Forti' },
+      { clave: 'descripcion', etiqueta: 'Descripción' },
+      { clave: 'segmento_cidr', etiqueta: 'Segmento (CIDR)', formato: 'mono' },
+    ],
+    grupos: [
+      {
+        titulo: 'VLANs',
+        relaciones: [
+          {
+            clave: 'vlans',
+            etiqueta: 'VLAN de esta red',
+            vacio: 'Esta red todavía no tiene VLANs.',
+            verTodos: (id) => `/inventario/vlans?red_id=${id}`,
+          },
+        ],
+      },
+    ],
+  },
+  vlan: {
+    tipo: 'VLAN',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'red', etiqueta: 'Red' },
+      { clave: 'forti', etiqueta: 'Forti' },
+      { clave: 'descripcion', etiqueta: 'Descripción' },
+      { clave: 'segmento_cidr', etiqueta: 'Segmento (CIDR)', formato: 'mono' },
+      { clave: 'puerta_enlace', etiqueta: 'Puerta de enlace', formato: 'mono' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: [
+      {
+        titulo: 'Red',
+        relaciones: [{ clave: 'red', etiqueta: 'Red', vacio: 'Sin red.' }],
+      },
+      {
+        titulo: 'Direcciones',
+        relaciones: [
+          {
+            clave: 'ips',
+            etiqueta: 'IP de esta VLAN',
+            vacio: 'Esta VLAN todavía no tiene direcciones IP.',
+            verTodos: (id) => `/inventario/ip?vlan_id=${id}`,
+          },
+        ],
+      },
+    ],
+  },
+  ip: {
+    tipo: 'IP',
+    campos: [
+      { clave: 'direccion', etiqueta: 'Dirección IP', formato: 'mono' },
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'vlan', etiqueta: 'VLAN' },
+      { clave: 'tipo_asignacion', etiqueta: 'Tipo de asignación' },
+      { clave: 'asignada_a', etiqueta: 'Asignada a' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: [
+      {
+        titulo: 'Red',
+        relaciones: [{ clave: 'vlan', etiqueta: 'VLAN', vacio: 'Sin VLAN.' }],
+      },
+      {
+        titulo: 'Asignada a',
+        relaciones: [
+          {
+            clave: 'equipo',
+            etiqueta: 'Equipo',
+            vacio: 'Esta dirección no está asignada a ningún equipo.',
+          },
+        ],
+      },
+    ],
+  },
+  host_fisico: {
+    tipo: 'Host físico',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre o dominio' },
+      { clave: 'descripcion', etiqueta: 'Descripción' },
+      { clave: 'ubicacion', etiqueta: 'Ubicación' },
+      { clave: 'ip', etiqueta: 'IP', formato: 'mono' },
+    ],
+    grupos: [
+      {
+        titulo: 'Dirección',
+        relaciones: [{ clave: 'ip', etiqueta: 'IP', vacio: 'Este host no tiene dirección IP.' }],
+      },
+      {
+        titulo: 'Servidores virtuales',
+        relaciones: [
+          {
+            clave: 'servidores_virtuales',
+            etiqueta: 'Servidores virtuales de este host',
+            vacio: 'Este host todavía no tiene servidores virtuales.',
+            verTodos: (id) => `/inventario/servidores-virtuales?host_fisico_id=${id}`,
+          },
+        ],
+      },
+    ],
+  },
+  servidor_virtual: {
+    tipo: 'Servidor virtual',
+    campos: [
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'ip', etiqueta: 'IP', formato: 'mono' },
+      { clave: 'host_fisico', etiqueta: 'Host físico' },
+      { clave: 'sistema_operativo', etiqueta: 'Sistema operativo' },
+      { clave: 'cpu', etiqueta: 'CPU', formato: 'numero' },
+      { clave: 'memoria_gb', etiqueta: 'Memoria', formato: 'gb' },
+      { clave: 'num_discos', etiqueta: 'Número de discos', formato: 'numero' },
+      { clave: 'espacio_disco_gb', etiqueta: 'Espacio en disco', formato: 'gb' },
+      { clave: 'version_docker', etiqueta: 'Versión de Docker' },
+      { clave: 'version_compose', etiqueta: 'Versión de Docker Compose' },
+      { clave: 'migrar_nube', etiqueta: 'Migrar a la nube', formato: 'si_no' },
+      { clave: 'convertir_contenedor', etiqueta: 'Convertir a contenedor', formato: 'si_no' },
+      { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
+    ],
+    grupos: [
+      {
+        titulo: 'Equipo',
+        relaciones: [
+          { clave: 'host_fisico', etiqueta: 'Host físico', vacio: 'Sin host físico.' },
+          { clave: 'ip', etiqueta: 'IP', vacio: 'Este servidor no tiene dirección IP.' },
+        ],
+      },
+    ],
+  },
+};
+
+// ---- What the screen draws ----
+
+export interface CampoMostrado {
+  etiqueta: string;
+  valor: string;
+  mono: boolean;
+  /** The field was left empty: it is written in a softer color. */
+  vacio: boolean;
+}
+
+export const ETIQUETA_ESTADO = {
+  activo: 'Activo',
+  inactivo: 'Inactivo',
+  eliminado: 'Eliminado',
+} as const;
+
+/** The state of the record as the person reads it: Eliminado wins over Activo and Inactivo (D-57). */
+export const estadoMostrado = (detalle: Pick<DetalleRespuesta, 'estado' | 'eliminado'>): string =>
+  detalle.eliminado ? ETIQUETA_ESTADO.eliminado : ETIQUETA_ESTADO[detalle.estado];
+
+/** The mark of the state, as in the listings (HU-18): full for Activo, hollow for Inactivo, none for Eliminado. */
+export const marcaDeEstado = (
+  detalle: Pick<DetalleRespuesta, 'estado' | 'eliminado'>,
+): 'lleno' | 'hueco' | 'ninguna' =>
+  detalle.eliminado ? 'ninguna' : detalle.estado === 'activo' ? 'lleno' : 'hueco';
+
+/**
+ * What the record is missing, with the labels of the fields (the same ones as in «Datos»): the list of the yellow
+ * notice «Este registro tiene campos pendientes» (HU-18).
+ */
+export function etiquetasPendientes(
+  detalle: Pick<DetalleRespuesta, 'entidad' | 'pendientes'>,
+): string[] {
+  const campos = DETALLES[detalle.entidad].campos;
+  return detalle.pendientes.map(
+    (clave) => campos.find((c) => c.clave === clave)?.etiqueta ?? clave,
+  );
+}
+
+const porQuien = (nombre: string | null, instante: string): string =>
+  `${nombre ?? 'Sin dato'} · ${formatearInstante(instante)}`;
+
+/** The fields of the tab «Datos», in the order of the design: the record's own, its state and its last updates. */
+export function camposDe(detalle: DetalleRespuesta): CampoMostrado[] {
+  const campo = (etiqueta: string, valor: string, mono = false): CampoMostrado => ({
+    etiqueta,
+    valor,
+    mono,
+    vacio: valor === NO_APLICA,
+  });
+  const propios = DETALLES[detalle.entidad].campos.map((c) =>
+    campo(
+      c.etiqueta,
+      formatearValor(detalle.datos[c.clave], c.formato),
+      c.formato === 'mono' && detalle.datos[c.clave] != null,
+    ),
+  );
+  return [
+    ...propios,
+    campo('Estado de registro', estadoMostrado(detalle)),
+    campo('Creado por', porQuien(detalle.creadoPor, detalle.creadoEn)),
+    // Only the last update: the rest is in the history (HU-17, HU-19)
+    campo('Actualizado por', porQuien(detalle.actualizadoPor, detalle.actualizadoEn)),
+  ];
+}
+
+export interface EnlaceMostrado {
+  href: string;
+  nombre: string;
+  /** The kind of the record the link leads to («VLAN», «Servidor virtual»). */
+  tipo: string;
+  eliminado: boolean;
+}
+
+export interface RelacionMostrada {
+  etiqueta: string;
+  vacio: string;
+  total: number;
+  enlaces: EnlaceMostrado[];
+  /** If the list is cut: where to see all of them. */
+  verTodos?: { href: string; texto: string };
+}
+
+export interface GrupoMostrado {
+  titulo: string;
+  relaciones: RelacionMostrada[];
+}
+
+export const enlaceA = (registro: RelacionRegistro): EnlaceMostrado => ({
+  href: rutaDetalle(seccionDe(registro.entidad), registro.id),
+  nombre: registro.nombre,
+  tipo: DETALLES[registro.entidad].tipo,
+  eliminado: registro.eliminado,
+});
+
+/** The tab «Relaciones»: the blocks of the design with their links; a relation that is cut offers its listing. */
+export function gruposDe(detalle: DetalleRespuesta): GrupoMostrado[] {
+  return DETALLES[detalle.entidad].grupos.map((grupo) => ({
+    titulo: grupo.titulo,
+    relaciones: grupo.relaciones.map((relacion) => {
+      const datos = detalle.relaciones[relacion.clave] ?? { total: 0, registros: [] };
+      const cortada = datos.total > datos.registros.length;
+      return {
+        etiqueta: relacion.etiqueta,
+        vacio: relacion.vacio,
+        total: datos.total,
+        enlaces: datos.registros.map(enlaceA),
+        verTodos:
+          cortada && relacion.verTodos
+            ? {
+                href: relacion.verTodos(detalle.id),
+                texto: `Ver las ${datos.total} en el listado`,
+              }
+            : undefined,
+      };
+    }),
+  }));
+}

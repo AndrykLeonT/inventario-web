@@ -113,7 +113,7 @@ Resumen de D-82, D-91 a D-98:
 
 ## 7. Pruebas
 
-- **Todas se corren con `pnpm verify`** (lint, formato, tipos y pruebas), que hay que pasar en limpio. Vitest no revisa tipos: por eso `pnpm typecheck` (`tsc --noEmit` en la API, incluidas las pruebas, y en el paquete compartido; `svelte-check` en la web) es un paso aparte de `verify` (HT-29). Solo las pruebas: `pnpm test`. Necesitan PostgreSQL encendido y el `.env`; con Compose basta `docker compose up -d db`.
+- **Todas se corren con `pnpm verify`** (lint, formato, tipos, pruebas y construcción de la web), que hay que pasar en limpio. Vitest no revisa tipos: por eso `pnpm typecheck` (`tsc --noEmit` en la API, incluidas las pruebas, y en el paquete compartido; `svelte-check` en la web) es un paso aparte de `verify` (HT-29). Solo las pruebas: `pnpm test`. Necesitan PostgreSQL encendido y el `.env`; con Compose basta `docker compose up -d db`.
 - **Base aislada:** antes de cualquier prueba se recrea `inventario_pruebas` con `db/00` a `db/04` y se corre `db/05_pruebas.sql`. La base de desarrollo no se toca y las utilidades se niegan a usar otra.
 - **Semilla de desarrollo (HT-15):** `apps/api/scripts/seed-dev.sql` se edita como cualquier archivo SQL del repositorio y su prueba (`seed-dev.spec.ts`, en una base temporal) falla si una regla de `db/` la vuelve inválida. Todo dato nuevo debe ser evidentemente ficticio: nombres con «Demo», IP de 192.0.2.0/24, 198.51.100.0/24 o 203.0.113.0/24 y dominios `.invalid`. Nunca se carga en las pruebas de la base ni en producción.
 - **Pruebas de reglas de la base:** se agregan en `db/05_pruebas.sql`, una sección `T<n>` por tema, con los ayudantes `afirmar` y `debe_fallar` que ya tiene. Si una falla, no corre ninguna otra.

@@ -1,0 +1,266 @@
+// The detail of a record of the inventory (HU-17): what the screen asks of the API for each address, what it shows
+// while it waits and when something goes wrong, and that changing tab does not ask again. The API is a fake.
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DetalleRespuesta } from '@inventario/shared';
+import { ApiError } from '#lib/api/client.ts';
+import { pedirDetalle } from '#lib/detalle.ts';
+import { route } from '#lib/testing/route.svelte.ts';
+import { params } from '../../../../../params.ts';
+import Page from './+page.svelte';
+
+vi.mock('$app/state', async () => ({
+  page: (await import('#lib/testing/route.svelte.ts')).route,
+}));
+vi.mock('#lib/detalle.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('#lib/detalle.ts')>()),
+  pedirDetalle: vi.fn(),
+}));
+
+const ip = (extra: Partial<DetalleRespuesta> = {}): DetalleRespuesta => ({
+  entidad: 'ip',
+  id: 12,
+  titulo: '10.88.1.9',
+  estado: 'activo',
+  eliminado: false,
+  pendientes: [],
+  datos: {
+    direccion: '10.88.1.9',
+    nombre: 'Base de datos',
+    vlan: 'Servidores',
+    tipo_asignacion: 'Servidor virtual',
+    asignada_a: 'vm-db-01',
+    fecha_vencimiento: null,
+  },
+  relaciones: {
+    vlan: {
+      total: 1,
+      registros: [{ entidad: 'vlan', id: 3, nombre: 'Servidores', eliminado: false }],
+    },
+    equipo: {
+      total: 1,
+      registros: [{ entidad: 'servidor_virtual', id: 8, nombre: 'vm-db-01', eliminado: false }],
+    },
+  },
+  notas: 'Reservada para la base de datos',
+  creadoEn: '2026-10-12T16:14:00.000Z',
+  creadoPor: 'Marta Ríos',
+  actualizadoEn: '2026-10-28T23:42:00.000Z',
+  actualizadoPor: 'Luis Mendoza',
+  eliminadoEn: null,
+  eliminadoPor: null,
+  ...extra,
+});
+
+function open(seccion: string, id: string, search = '') {
+  route.url = new URL(`http://localhost/inventario/${seccion}/${id}${search}`);
+  route.params = { seccion, id };
+  return render(Page);
+}
+
+beforeEach(() => {
+  vi.mocked(pedirDetalle).mockReset().mockResolvedValue(ip());
+});
+
+describe('the address', () => {
+  it.each([
+    ['redes', 'red'],
+    ['vlans', 'vlan'],
+    ['ip', 'ip'],
+    ['hosts-fisicos', 'host_fisico'],
+    ['servidores-virtuales', 'servidor_virtual'],
+  ])('/inventario/%s/7 asks for the %s with the id of the address', async (seccion, entidad) => {
+    open(seccion, '7');
+    await screen.findByRole('tablist');
+    expect(pedirDetalle).toHaveBeenCalledWith(entidad, 7);
+    expect(pedirDetalle).toHaveBeenCalledTimes(1);
+  });
+
+  it('only a whole positive number is an id: the router answers 404 for anything else', () => {
+    const esId = (param: string) =>
+      !('issues' in (params.entero['~standard'].validate(param) as object));
+    for (const bueno of ['1', '12', '2147483647']) expect(esId(bueno), bueno).toBe(true);
+    for (const malo of ['0', '-1', 'abc', '1.5', '01', '1e3', '', '99999999999', ' 1']) {
+      expect(esId(malo), malo).toBe(false);
+    }
+  });
+});
+
+describe('what it shows', () => {
+  it('while it waits, says it is loading', () => {
+    vi.mocked(pedirDetalle).mockReturnValue(new Promise(() => {}));
+    open('ip', '12');
+    expect(screen.getByRole('status').textContent).toContain('Cargando');
+  });
+
+  it('the record: its name, state, fields and notes', async () => {
+    open('ip', '12');
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('10.88.1.9');
+    expect(screen.getByTestId('estado').textContent!.trim()).toBe('Activo');
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('Base de datos')).toBeTruthy();
+    expect(within(panel).getByText('Marta Ríos · 12/10/2026 09:14')).toBeTruthy();
+    expect(within(panel).getByText('Luis Mendoza · 28/10/2026 16:42')).toBeTruthy();
+    expect(within(panel).getByText('Reservada para la base de datos')).toBeTruthy();
+    expect(document.title).toBe('10.88.1.9 · IP · Inventario de servicios y solicitudes');
+  });
+
+  it('the way back leads to its listing', async () => {
+    open('hosts-fisicos', '2');
+    vi.mocked(pedirDetalle).mockResolvedValue(
+      ip({ entidad: 'host_fisico', titulo: 'Host', datos: { nombre: 'Host' }, relaciones: {} }),
+    );
+    await screen.findByRole('tablist');
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('navigation', { name: 'Ruta' }))
+          .getByRole('link', { name: 'Hosts físicos' })
+          .getAttribute('href'),
+      ).toBe('/inventario/hosts-fisicos'),
+    );
+  });
+
+  it('an eliminated record says who eliminated it and when', async () => {
+    vi.mocked(pedirDetalle).mockResolvedValue(
+      ip({ eliminado: true, eliminadoEn: '2026-11-02T17:00:00.000Z', eliminadoPor: 'Marta Ríos' }),
+    );
+    open('ip', '12');
+    await screen.findByRole('tablist');
+    expect(screen.getByTestId('estado').textContent!.trim()).toBe('Eliminado');
+    expect(screen.getByRole('status').textContent).toContain(
+      'Eliminado por Marta Ríos · 02/11/2026 10:00',
+    );
+  });
+});
+
+describe('the tab is in the address', () => {
+  it('opens the one that the address says', async () => {
+    open('ip', '12', '?pestana=relaciones');
+    await screen.findByRole('tablist');
+    expect(screen.getByRole('tab', { name: 'Relaciones' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(
+      within(screen.getByRole('tabpanel'))
+        .getByRole('link', { name: /vm-db-01/ })
+        .getAttribute('href'),
+    ).toBe('/inventario/servidores-virtuales/8');
+  });
+
+  it('the tabs are links to the same record with another tab', async () => {
+    open('ip', '12');
+    await screen.findByRole('tablist');
+    expect(screen.getByRole('tab', { name: 'Relaciones' }).getAttribute('href')).toBe(
+      '/inventario/ip/12?pestana=relaciones',
+    );
+    expect(screen.getByRole('tab', { name: 'Datos' }).getAttribute('href')).toBe(
+      '/inventario/ip/12',
+    );
+  });
+
+  it('changing tab does not ask for the record again', async () => {
+    open('ip', '12');
+    await screen.findByRole('tablist');
+    route.url = new URL('http://localhost/inventario/ip/12?pestana=relaciones');
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Relaciones' }).getAttribute('aria-selected')).toBe(
+        'true',
+      ),
+    );
+    route.url = new URL('http://localhost/inventario/ip/12?pestana=historial');
+    await waitFor(() => screen.getByText('El historial de cambios todavía no está disponible.'));
+    expect(pedirDetalle).toHaveBeenCalledTimes(1);
+  });
+
+  it('going to another record asks for it, and the answer of the old one does not overwrite it', async () => {
+    let soltar!: (d: DetalleRespuesta) => void;
+    vi.mocked(pedirDetalle)
+      .mockReturnValueOnce(new Promise((resolve) => (soltar = resolve)))
+      .mockResolvedValueOnce(ip({ id: 13, titulo: '10.88.1.10' }));
+    open('ip', '12');
+    route.url = new URL('http://localhost/inventario/ip/13');
+    route.params = { seccion: 'ip', id: '13' };
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('10.88.1.10');
+    soltar(ip({ id: 12, titulo: '10.88.1.9' }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('10.88.1.10');
+    expect(pedirDetalle).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('when something goes wrong', () => {
+  it('a record that does not exist is «No encontramos ese registro», with the way back', async () => {
+    vi.mocked(pedirDetalle).mockRejectedValue(
+      new ApiError(404, 'not_found', 'No se encontró ese registro.'),
+    );
+    open('vlans', '999');
+    expect(await screen.findByText('No encontramos ese registro')).toBeTruthy();
+    const volver = screen.getByRole('link', { name: 'Volver a VLANs' });
+    expect(volver.getAttribute('href')).toBe('/inventario/vlans');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(document.title).toBe('VLANs · Inventario de servicios y solicitudes');
+  });
+
+  it('another failure says it and offers to try again', async () => {
+    vi.mocked(pedirDetalle)
+      .mockRejectedValueOnce(new ApiError(503, 'unavailable', 'El servicio no está disponible.'))
+      .mockResolvedValueOnce(ip());
+    open('ip', '12');
+    expect((await screen.findByRole('alert')).textContent).toBe('El servicio no está disponible.');
+    await fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('10.88.1.9');
+    expect(pedirDetalle).toHaveBeenCalledTimes(2);
+  });
+
+  it('a failure that is not from the API says something generic, not the text of the error', async () => {
+    vi.mocked(pedirDetalle).mockRejectedValue(new Error('TypeError: x is undefined'));
+    open('ip', '12');
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cargar el registro.');
+  });
+});
+
+describe('the state and what is missing (HU-18)', () => {
+  it('a record that is complete has no notice, and its mark is a full circle', async () => {
+    open('ip', '12');
+    await screen.findByRole('tablist');
+    expect(screen.queryByText('Este registro tiene campos pendientes')).toBeNull();
+    expect(
+      screen.getByTestId('estado').querySelector('[data-marca]')?.getAttribute('data-marca'),
+    ).toBe('lleno');
+  });
+
+  it('a record that is missing fields lists them with the labels of «Datos»', async () => {
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ pendientes: ['nombre', 'asignada_a'] }));
+    open('ip', '12');
+    const aviso = (await screen.findByText('Este registro tiene campos pendientes')).closest(
+      '[role=status]',
+    )!;
+    expect(
+      within(aviso as HTMLElement)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Nombre', 'Asignada a']);
+  });
+
+  it('the notice stays on the other tabs', async () => {
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ pendientes: ['nombre'] }));
+    open('ip', '12', '?pestana=relaciones');
+    expect(await screen.findByText('Este registro tiene campos pendientes')).toBeTruthy();
+  });
+
+  it('an inactive record has a hollow circle; an eliminated one has none', async () => {
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ estado: 'inactivo' }));
+    const inactivo = open('ip', '12');
+    await screen.findByRole('tablist');
+    expect(
+      screen.getByTestId('estado').querySelector('[data-marca]')?.getAttribute('data-marca'),
+    ).toBe('hueco');
+    inactivo.unmount();
+    vi.mocked(pedirDetalle).mockResolvedValue(
+      ip({ eliminado: true, eliminadoEn: '2026-11-02T17:00:00.000Z', eliminadoPor: 'Marta Ríos' }),
+    );
+    open('ip', '12');
+    await screen.findByRole('tablist');
+    expect(screen.getByTestId('estado').querySelector('[data-marca]')).toBeNull();
+  });
+});

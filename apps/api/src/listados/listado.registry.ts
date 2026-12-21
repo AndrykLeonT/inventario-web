@@ -1,0 +1,174 @@
+import type { Disponibilidad, EntidadListado } from '@inventario/shared';
+import { Prisma } from '../generated/prisma/client.js';
+
+// The listing of the inventory (HU-16.1): what each kind of record shows, searches, sorts by and filters by. It is the
+// only place that knows the columns, like the registry of the catalogs. Everything here is written by us, never built
+// from what the client sends: the client only chooses among the keys of `orden` and `filtros`, and its values go as
+// parameters (`Prisma.sql`), so there is no way to put its text into the query.
+//
+// The table is always `t`. A count of what is related counts only what is not eliminated.
+
+export interface DefinicionListado {
+  /** `FROM` with its joins. */
+  from: Prisma.Sql;
+  /** The columns of the answer; `estado` and `eliminado` are added by the service. */
+  columnas: Prisma.Sql;
+  /** The texts that the search looks in. */
+  buscar: Prisma.Sql[];
+  /** key → expression to sort by (text through `normalizar_texto`, so "á" and "a" sort together). */
+  orden: Record<string, Prisma.Sql>;
+  /** key (`forti_id`) → column that has to be equal to the value. */
+  filtros: Record<string, Prisma.Sql>;
+  /** Only the IP: the condition of «asignada» (an equipment uses it) and of «libre» (none does). */
+  disponibilidad?: Record<Disponibilidad, Prisma.Sql>;
+}
+
+const texto = (expression: Prisma.Sql) => Prisma.sql`normalizar_texto(${expression})`;
+
+export const DEFINICIONES: Record<EntidadListado, DefinicionListado> = {
+  red: {
+    from: Prisma.sql`red t JOIN forti f ON f."id" = t."forti_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."descripcion" AS descripcion, t."segmento_cidr" AS segmento_cidr,
+      t."forti_id" AS forti_id, f."nombre" AS forti,
+      (SELECT count(*)::int FROM vlan v WHERE v."red_id" = t."id" AND v."eliminado_en" IS NULL) AS vlans`,
+    buscar: [Prisma.sql`t."nombre"`, Prisma.sql`t."descripcion"`, Prisma.sql`t."segmento_cidr"`],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      forti: texto(Prisma.sql`f."nombre"`),
+      segmento_cidr: Prisma.sql`t."segmento_cidr"::inet`,
+      vlans: Prisma.sql`(SELECT count(*) FROM vlan v WHERE v."red_id" = t."id" AND v."eliminado_en" IS NULL)`,
+      estado: Prisma.sql`t."estado"::text`,
+    },
+    filtros: { forti_id: Prisma.sql`t."forti_id"` },
+  },
+
+  vlan: {
+    from: Prisma.sql`vlan t JOIN red r ON r."id" = t."red_id" JOIN forti f ON f."id" = t."forti_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."descripcion" AS descripcion, t."segmento_cidr" AS segmento_cidr,
+      t."puerta_enlace" AS puerta_enlace, t."red_id" AS red_id, r."nombre" AS red,
+      t."forti_id" AS forti_id, f."nombre" AS forti,
+      (SELECT count(*)::int FROM ip i WHERE i."vlan_id" = t."id" AND i."eliminado_en" IS NULL) AS ips,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`t."descripcion"`,
+      Prisma.sql`t."segmento_cidr"`,
+      Prisma.sql`t."puerta_enlace"`,
+      Prisma.sql`r."nombre"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      red: texto(Prisma.sql`r."nombre"`),
+      forti: texto(Prisma.sql`f."nombre"`),
+      segmento_cidr: Prisma.sql`t."segmento_cidr"::inet`,
+      ips: Prisma.sql`(SELECT count(*) FROM ip i WHERE i."vlan_id" = t."id" AND i."eliminado_en" IS NULL)`,
+      estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
+    },
+    filtros: { red_id: Prisma.sql`t."red_id"`, forti_id: Prisma.sql`t."forti_id"` },
+  },
+
+  ip: {
+    from: Prisma.sql`ip t
+      JOIN vlan v ON v."id" = t."vlan_id"
+      JOIN tipo_asignacion_ip ta ON ta."id" = t."tipo_asignacion_id"
+      LEFT JOIN servidor_virtual sv ON sv."ip_id" = t."id" AND sv."eliminado_en" IS NULL
+      LEFT JOIN host_fisico h ON h."ip_id" = t."id" AND h."eliminado_en" IS NULL`,
+    columnas: Prisma.sql`
+      t."direccion" AS direccion, t."nombre" AS nombre,
+      t."vlan_id" AS vlan_id, v."nombre" AS vlan,
+      t."tipo_asignacion_id" AS tipo_asignacion_id, ta."nombre" AS tipo_asignacion,
+      CASE WHEN sv."id" IS NOT NULL THEN 'servidor_virtual' WHEN h."id" IS NOT NULL THEN 'host_fisico' END AS equipo_tipo,
+      coalesce(sv."id", h."id") AS equipo_id,
+      coalesce(sv."nombre", h."nombre") AS equipo,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    buscar: [
+      Prisma.sql`t."direccion"`,
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`v."nombre"`,
+      Prisma.sql`ta."nombre"`,
+      Prisma.sql`sv."nombre"`,
+      Prisma.sql`h."nombre"`,
+    ],
+    orden: {
+      // 10.0.0.9 before 10.0.0.10: sorted as an address, not as text
+      direccion: Prisma.sql`t."direccion"::inet`,
+      vlan: texto(Prisma.sql`v."nombre"`),
+      nombre: texto(Prisma.sql`t."nombre"`),
+      tipo_asignacion: texto(Prisma.sql`ta."nombre"`),
+      equipo: texto(Prisma.sql`coalesce(sv."nombre", h."nombre")`),
+      estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
+    },
+    filtros: {
+      vlan_id: Prisma.sql`t."vlan_id"`,
+      tipo_asignacion_id: Prisma.sql`t."tipo_asignacion_id"`,
+    },
+    // `sv` and `h` are the virtual server and the host that have the address, as long as they are not eliminated
+    disponibilidad: {
+      asignada: Prisma.sql`(sv."id" IS NOT NULL OR h."id" IS NOT NULL)`,
+      libre: Prisma.sql`(sv."id" IS NULL AND h."id" IS NULL)`,
+    },
+  },
+
+  host_fisico: {
+    from: Prisma.sql`host_fisico t LEFT JOIN ip i ON i."id" = t."ip_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."descripcion" AS descripcion, t."ubicacion" AS ubicacion,
+      t."ip_id" AS ip_id, i."direccion" AS ip,
+      (SELECT count(*)::int FROM servidor_virtual s WHERE s."host_fisico_id" = t."id" AND s."eliminado_en" IS NULL) AS servidores_virtuales`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`t."descripcion"`,
+      Prisma.sql`t."ubicacion"`,
+      Prisma.sql`i."direccion"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      ip: Prisma.sql`i."direccion"::inet`,
+      ubicacion: texto(Prisma.sql`t."ubicacion"`),
+      servidores_virtuales: Prisma.sql`(SELECT count(*) FROM servidor_virtual s WHERE s."host_fisico_id" = t."id" AND s."eliminado_en" IS NULL)`,
+      estado: Prisma.sql`t."estado"::text`,
+    },
+    filtros: {},
+  },
+
+  servidor_virtual: {
+    from: Prisma.sql`servidor_virtual t
+      JOIN host_fisico h ON h."id" = t."host_fisico_id"
+      LEFT JOIN ip i ON i."id" = t."ip_id"
+      LEFT JOIN sistema_operativo so ON so."id" = t."sistema_operativo_id"`,
+    columnas: Prisma.sql`
+      t."nombre" AS nombre, t."cpu" AS cpu, t."memoria_gb"::float8 AS memoria_gb,
+      t."num_discos" AS num_discos, t."espacio_disco_gb"::float8 AS espacio_disco_gb,
+      t."sistema_operativo_id" AS sistema_operativo_id, so."nombre" AS sistema_operativo,
+      t."host_fisico_id" AS host_fisico_id, h."nombre" AS host_fisico,
+      t."ip_id" AS ip_id, i."direccion" AS ip,
+      t."migrar_nube" AS migrar_nube, t."convertir_contenedor" AS convertir_contenedor,
+      (SELECT count(*)::int FROM servicio s WHERE s."servidor_virtual_id" = t."id" AND s."eliminado_en" IS NULL) AS servicios,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
+    buscar: [
+      Prisma.sql`t."nombre"`,
+      Prisma.sql`i."direccion"`,
+      Prisma.sql`h."nombre"`,
+      Prisma.sql`so."nombre"`,
+    ],
+    orden: {
+      nombre: texto(Prisma.sql`t."nombre"`),
+      ip: Prisma.sql`i."direccion"::inet`,
+      host_fisico: texto(Prisma.sql`h."nombre"`),
+      sistema_operativo: texto(Prisma.sql`so."nombre"`),
+      cpu: Prisma.sql`t."cpu"`,
+      memoria_gb: Prisma.sql`t."memoria_gb"`,
+      servicios: Prisma.sql`(SELECT count(*) FROM servicio s WHERE s."servidor_virtual_id" = t."id" AND s."eliminado_en" IS NULL)`,
+      estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
+    },
+    filtros: {
+      host_fisico_id: Prisma.sql`t."host_fisico_id"`,
+      sistema_operativo_id: Prisma.sql`t."sistema_operativo_id"`,
+    },
+  },
+};

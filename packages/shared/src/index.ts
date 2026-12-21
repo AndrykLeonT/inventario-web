@@ -9,3 +9,6 @@ export * from './usuarios.js';
 export * from './solicitud-acceso.js';
 export * from './sugerencias.js';
 export * from './catalogos.js';
+
+export * from './listados.js';
+export * from './detalle.js';

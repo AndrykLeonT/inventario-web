@@ -20,6 +20,8 @@ import { AuthModule } from '../../src/auth/auth.module.js';
 import { CuentaModule } from '../../src/cuenta/cuenta.module.js';
 import { SugerenciasModule } from '../../src/sugerencias/sugerencias.module.js';
 import { CatalogosModule } from '../../src/catalogos/catalogos.module.js';
+import { ListadosModule } from '../../src/listados/listados.module.js';
+import { DetalleModule } from '../../src/inventario/detalle/detalle.module.js';
 import { UsuariosModule } from '../../src/usuarios/usuarios.module.js';
 import { PasswordService } from '../../src/auth/password.service.js';
 import { contextOf, CurrentUser } from '../../src/auth/current-user.js';
@@ -82,6 +84,8 @@ class TestDatabaseModule {}
     UsuariosModule,
     SugerenciasModule,
     CatalogosModule,
+    ListadosModule,
+    DetalleModule,
   ],
   controllers: [ProbeController],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],

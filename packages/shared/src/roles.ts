@@ -66,11 +66,13 @@ const inventario: MenuSeccion = {
     item('aplicaciones', 'Aplicaciones', '/inventario/aplicaciones'),
     item('apis', 'APIs', '/inventario/apis'),
     item('bases-de-datos', 'Bases de datos', '/inventario/bases-de-datos'),
-    item('servidores-virtuales', 'Servidores virtuales', '/inventario/servidores-virtuales'),
-    item('hosts-fisicos', 'Hosts físicos', '/inventario/hosts-fisicos'),
-    item('ip', 'IP', '/inventario/ip'),
-    item('vlans', 'VLANs', '/inventario/vlans'),
-    item('redes', 'Redes', '/inventario/redes'),
+    item('servidores-virtuales', 'Servidores virtuales', '/inventario/servidores-virtuales', {
+      disponible: true,
+    }),
+    item('hosts-fisicos', 'Hosts físicos', '/inventario/hosts-fisicos', { disponible: true }),
+    item('ip', 'IP', '/inventario/ip', { disponible: true }),
+    item('vlans', 'VLANs', '/inventario/vlans', { disponible: true }),
+    item('redes', 'Redes', '/inventario/redes', { disponible: true }),
   ],
 };
 

@@ -13,6 +13,8 @@ import { InventarioModule } from './inventario/inventario.module.js';
 import { SolicitudesModule } from './solicitudes/solicitudes.module.js';
 import { SugerenciasModule } from './sugerencias/sugerencias.module.js';
 import { CatalogosModule } from './catalogos/catalogos.module.js';
+import { ListadosModule } from './listados/listados.module.js';
+import { DetalleModule } from './inventario/detalle/detalle.module.js';
 import { NoStoreMiddleware } from './security/no-store.middleware.js';
 import { JsonBodyGuard } from './security/json-body.guard.js';
 import { ALLOWED_ORIGIN, OriginGuard } from './security/origin.guard.js';
@@ -28,6 +30,8 @@ import { ALLOWED_ORIGIN, OriginGuard } from './security/origin.guard.js';
     HealthModule,
     SugerenciasModule,
     CatalogosModule,
+    ListadosModule,
+    DetalleModule,
     InventarioModule,
     SolicitudesModule,
   ],

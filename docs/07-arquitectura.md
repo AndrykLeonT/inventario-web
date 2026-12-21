@@ -96,6 +96,7 @@ Existe el armazón (HT-03): encabezado y menú lateral fijos, con el menú de ca
 - **Mi cuenta (HU-04, D-104):** `/mi-cuenta` muestra nombre completo, usuario y rol, y dos formularios (`NombreUsuarioForm`, `CambiarContrasenaForm`, con los requisitos marcados mientras se escribe); la página carga los datos de `GET /api/cuenta` desde el navegador. Los formularios solo recolectan y muestran errores (`ApiError.fields` por campo); la llamada a la API la hace la página. El encabezado enlaza a esta pantalla. Al cambiar la contraseña obligatoria se recarga la sesión (`invalidateAll`) y se va a `inicioPara(rol)`.
 - **Pantallas provisionales:** `/` (Inicio del DBA y del administrador, HU-51 en H8) y `/mis-solicitudes` (HU-22 en H6) son esqueletos sin datos con el título y las secciones del diseño, para que las rutas ya existan y no cambien después.
 - **Campo con sugerencias (HU-06, D-112):** `Datalist.svelte` es el campo de texto que sugiere lo que ya existe mientras se escribe (espera 200 ms, solo vale la última respuesta, teclado con flechas, Enter y Esc, ARIA de combobox) y, al salir del campo sin elegir, pide `GET /api/sugerencias/parecido` y muestra `AvisoParecido.svelte`. Entrega el texto (`value`) y el registro elegido (`seleccion`, `onelegir`); qué hacer con un texto nuevo es de cada formulario. Se usa dentro de `FormField`. «Ver el existente» es un botón que selecciona, o un enlace si el formulario pasa `verExistente`. Un fallo de la API no estorba al campo.
+- **Listados del inventario (HU-16.2, D-116):** `/inventario/redes`, `/vlans`, `/ip`, `/hosts-fisicos` y `/servidores-virtuales` para el DBA y el administrador, sobre `GET /api/listados/:entidad`. La tabla (`lib/components/table/DataTable.svelte`) solo dibuja una página y avisa lo que la persona hizo; la pantalla (`routes/(app)/inventario/[seccion=listado]/`) guarda `buscar`, `orden`, `dir`, `tamano`, `pagina` y los filtros (`estado`, `eliminados`, `disponibilidad` y los `*_id`, HU-16.3, D-117) en la dirección y pide los datos. La barra de filtros (`lib/components/table/BarraFiltros.svelte`) se arma con los `filtros` de cada sección y sus opciones salen de `lib/listado-opciones.ts` (catálogos, otros listados o listas fijas). Las columnas de cada listado están en `lib/listado-columnas.ts`; la conversión dirección ↔ consulta y los botones de página, en `lib/listado.ts`. El validador de la ruta está en `src/params.ts` (SvelteKit 3).
 - **Catálogos (HU-05, D-113):** `/administracion/catalogos` para el DBA y el administrador. Selector lateral con los 4 grupos y el total de cada lista; la lista abierta va en `?lista=`. La tabla muestra Valor, En uso, Estado y las acciones Renombrar, Desactivar o Activar y Eliminar (desactivado si está en uso). Las reglas (qué está en uso, qué se puede eliminar, los nombres repetidos) son de la API; `catalogos-acciones.ts` abre los cuadros y muestra sus respuestas. Agregar y renombrar usan `dialogs.askText` (`TextDialog.svelte`); agregar lleva el campo con sugerencias. Las dependencias muestran cuántas áreas tienen y «Ver áreas» (el filtro `?dependencia=` de las áreas); «Agregar área» pide primero la dependencia, elegida de la lista (HU-48, D-114).
 - **Vista previa:** `/vista-previa?rol=programador|trabajador|administrador` muestra el armazón de cada rol y los componentes. Solo existe con `vite dev`; en la imagen de producción responde 404.
 - **Referencia visual:** `design/` (ver su `LEEME.md` e `INDICE-PANTALLAS.md`). Si una pantalla contradice una decisión, manda `decisiones.md` (lista en `docs/diseno/README.md`).
@@ -243,6 +244,45 @@ Una sola API para los 13 catálogos; solo DBA y administrador (el programador re
 | `CatalogosService` | Cada operación en una transacción con el rol y el usuario de la petición; la base registra crear, editar y eliminar en `historial_cambios`. | `catalogos.service.ts` |
 | `parseCatalogo`, `parseId`, `parseValoresFilter`, `parseCreateValorDto`, `parseRenameValorDto`, `parseSetEstadoDto` | Validan la entrada con el mensaje de cada campo; una lista o un id que no existen son 404. | `catalogos.dto.ts` |
 
+## 6.5 Listado genérico (HU-16.1, D-115)
+
+Una sola ruta para los listados del inventario; solo DBA y administrador (el programador recibe 403).
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/listados/:entidad` | `red`, `vlan`, `ip`, `host_fisico` o `servidor_virtual`. Parámetros: `buscar`, `estado`, `eliminados` (`ocultar`, `incluir`, `solo`), `orden`, `dir`, `pagina`, `tamano` (12, 25, 50, 100, `todos`) y los filtros por id de la entidad. Responde `{ filas, total, pagina, tamano, truncado }`. |
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `ENTIDADES_LISTADO`, `LISTADO_OPCIONES`, `ListadoConsulta`, `ListadoRespuesta` | El contrato: entidades, columnas ordenables, filtros, tamaños y la forma de la respuesta; la tabla de HU-16.2 usará los mismos. | `packages/shared/src/listados.ts` |
+| `DEFINICIONES` | Por entidad: `FROM` con sus uniones, columnas, textos donde busca, expresiones de orden y filtros. Es lo único que conoce las columnas; se agrega una entrada por tipo de registro. | `apps/api/src/listados/listado.registry.ts` |
+| `ListadoService.list()` | Arma el `WHERE`, el orden (siempre con `id` al final) y el `LIMIT` con `Prisma.sql`; cuenta y lee en la misma transacción del rol del usuario. «Todos» tiene tope de 5 000. | `apps/api/src/listados/listado.service.ts` |
+| `parseListadoConsulta()` | Valida los parámetros y rechaza con 400, nombrándolo, el que no es válido, está repetido o no existe en esa entidad. | `apps/api/src/listados/listado.dto.ts` |
+
+## 6.6 Detalle de un registro (HU-17, D-118)
+
+Una sola ruta para el detalle de los cinco tipos de infraestructura; solo DBA y administrador.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/inventario/:entidad/:id` | Devuelve el registro (`datos`, `notas`, quién lo creó, actualizó o eliminó), su estado y sus `relaciones` con `total` y `registros` (hasta 200). 404 si la entidad o el registro no existen, o el id no es un entero positivo. |
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `DetalleRespuesta`, `RelacionRegistro`, `GrupoRelacion`, `TOPE_RELACION` | El contrato entre la API y la pantalla. | `packages/shared/src/detalle.ts` |
+| `DEFINICIONES_DETALLE` | Por entidad: `FROM` con sus uniones, título, columnas y consultas de relaciones, con `Prisma.sql`. Se agrega una entrada por tipo de registro. | `apps/api/src/inventario/detalle/detalle.registry.ts` |
+| `DetalleService.get()` | Lee el registro y cada relación en la transacción del rol del usuario; convierte los instantes a ISO. | `apps/api/src/inventario/detalle/detalle.service.ts` |
+| `DETALLES`, `camposDe()`, `gruposDe()` | Etiquetas, orden, formatos y enlaces de cada tipo en la web. | `apps/web/src/lib/detalle.ts` |
+| `DetalleRegistro` | Cabecera, acciones (desactivadas hasta H5), pestañas y paneles; dibuja lo que recibe. | `apps/web/src/lib/components/detail/DetalleRegistro.svelte` |
+
+## 6.7 Estado de registro y campos pendientes (HU-18, D-119)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `CAMPOS_PENDIENTES`, `pendientesDe()`, `faltaAlguno()` | Por tipo, los campos esperados como condiciones SQL «falta». El listado los pide como columna `pendientes` y como filtro `pendientes=1`; el detalle, como `pendientes`. Se calcula al consultar. | `apps/api/src/inventario/campos-pendientes.ts` |
+| `Columna.marca`, `Columna.aviso`, `atenuada` | `DataTable` dibuja el círculo del estado, el icono de «Con campos pendientes» y atenúa las filas eliminadas. | `apps/web/src/lib/components/table/` |
+| `etiquetasPendientes()`, `marcaDeEstado()` | Las etiquetas de lo que falta (las de «Datos») y la marca del estado en el detalle. | `apps/web/src/lib/detalle.ts` |
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -310,6 +350,11 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-06 | Hecha | Campo con sugerencias (`components/ui/Datalist.svelte`) y aviso ámbar (`AvisoParecido.svelte`) sobre `/api/sugerencias`; llamadas en `lib/sugerencias.ts`, textos del aviso en `avisosParecido` (`packages/shared`); `datalist.spec.ts` (D-112) |
 | HU-05 | Hecha | Pantalla de Catálogos: `/administracion/catalogos` (`?lista=`), `lib/catalogos.ts` y `lib/catalogos-acciones.ts`, cuadro de texto `dialogs.askText` (`TextDialog.svelte`) y menú «Catálogos» disponible para DBA y administrador; `page.spec.ts`, `catalogos.spec.ts`, `catalogos-acciones.spec.ts` (D-113). Las áreas se agregan en HU-48 |
 | HU-48 | Hecha | Dependencias y áreas en la misma pantalla de Catálogos: columnas por lista, «Ver áreas», filtro `?dependencia=`, «Agregar área» con la dependencia elegida de la lista (`dependencia` en `dialogs.askText`) y aviso de áreas activas al desactivar; la API de catálogos devuelve `areasActivas` (D-114). Con ella H3 queda terminado |
+| HU-16.1 | Hecha | Listado genérico en la API: `GET /api/listados/:entidad` para redes, VLANs, IP, hosts y servidores virtuales, con búsqueda sin acentos, filtros, orden, páginas, eliminados y tope de 5 000 en «todos»; probado con 10 000 direcciones en menos de 2 s (D-115). La tabla es HU-16.2 |
+| HU-16.2 | Hecha | Componente de tabla (`DataTable`, `Paginacion`) y listados de lectura de Redes, VLANs, IP, Hosts físicos y Servidores virtuales (`/inventario/[seccion=listado]`), con orden por encabezado, búsqueda en vivo y estado en la dirección (D-116). |
+| HU-16.3 | Hecha | Barra de filtros (`BarraFiltros`): listas desplegables por listado, «Mostrar eliminados», recuadros de filtros activos y «Quitar filtros»; `disponibilidad` de la IP en la API; criticidad como texto sencillo (regla probada); `pnpm verify` ahora construye la web (D-117) |
+| HU-17 | Hecha | Detalle de Red, VLAN, IP, Host físico y Servidor virtual (`/inventario/<seccion>/<id>`) con pestañas Datos y Relaciones (el historial es HU-19), enlaces entre registros y `GET /api/inventario/:entidad/:id`; el primer campo de cada fila de los listados lleva al detalle; las acciones están desactivadas hasta H5 (D-118) |
+| HU-18 | Hecha | Marcas de estado (círculo lleno, hueco o ninguno con la fila atenuada), campos pendientes calculados al consultar (aviso junto al nombre, aviso amarillo en el detalle y casilla «Con campos pendientes») y «No aplica» en las celdas vacías de los listados (D-119) |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

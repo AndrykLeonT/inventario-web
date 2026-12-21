@@ -126,11 +126,11 @@
 
 | Estado | ID | Tarea | Tam. | Prior. | Depende de |
 |:-:|---|---|:-:|:-:|---|
-| [ ] | HU-16.1 | Listado genérico en el API: búsqueda normalizada, filtros, orden, paginación y "mostrar eliminados". | M | M | H3 |
-| [ ] | HU-16.2 | Componente de tabla: 12 filas (12, 25, 50, 100, todas), filas de altura fija, menú y encabezado fijos. | M | M | HU-16.1, HT-03 |
-| [ ] | HU-16.3 | Filtros en la interfaz y criticidad como texto sencillo. | S | M | HU-16.2 |
-| [ ] | HU-17 | Detalle con relaciones navegables (componente genérico). | M | M | HU-16.3 |
-| [ ] | HU-18 | Estado de registro, "No aplica" y campos pendientes. | S | M | HU-16.3 |
+| [x] | HU-16.1 | Listado genérico en el API: búsqueda normalizada, filtros, orden, paginación y "mostrar eliminados". | M | M | H3 |
+| [x] | HU-16.2 | Componente de tabla: 12 filas (12, 25, 50, 100, todas), filas de altura fija, menú y encabezado fijos. | M | M | HU-16.1, HT-03 |
+| [x] | HU-16.3 | Filtros en la interfaz y criticidad como texto sencillo. | S | M | HU-16.2 |
+| [x] | HU-17 | Detalle con relaciones navegables (componente genérico). | M | M | HU-16.3 |
+| [x] | HU-18 | Estado de registro, "No aplica" y campos pendientes. | S | M | HU-16.3 |
 | [ ] | HU-19 | Historial de cambios en el detalle. | M | M | HU-17, HT-05.4 |
 | [ ] | HU-07 | Redes y VLANs (con forti). | M | M | HU-17, HU-18 |
 | [ ] | HU-08 | Direcciones IP. | M | M | HU-07 |

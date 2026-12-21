@@ -12,7 +12,7 @@ Requiere Node 24 o superior y pnpm (la versión exacta está en `packageManager`
 
 ```
 pnpm install      # instala las dependencias de todo el monorepo
-pnpm verify    # lint, formato, tipos y pruebas (necesita PostgreSQL encendido y el .env; ver "Pruebas")
+pnpm verify    # lint, formato, tipos, pruebas y construcción de la web (necesita PostgreSQL encendido y el .env; ver "Pruebas")
 pnpm test         # solo las pruebas
 pnpm format      # da formato al código con Prettier
 ```
@@ -56,7 +56,7 @@ psql -d inventario -v ON_ERROR_STOP=1 -f db/05_pruebas.sql    # debe terminar co
 ```
 
 ## Pruebas
-`pnpm verify` corre lint, formato, revisión de tipos y las pruebas (Vitest). Las pruebas de la API necesitan PostgreSQL 16 encendido y el `.env` de la raíz con `DB_ADMIN_URL` y `DATABASE_URL`.
+`pnpm verify` corre lint, formato, revisión de tipos, las pruebas (Vitest) y la construcción de la web (`pnpm build:web`). Las pruebas de la API necesitan PostgreSQL 16 encendido y el `.env` de la raíz con `DB_ADMIN_URL` y `DATABASE_URL`.
 
 - Antes de cualquier prueba se recrea la base aislada `inventario_pruebas` con `db/00` a `db/04` (la de desarrollo, `inventario`, nunca se toca) y se corre `db/05_pruebas.sql`: si una regla de la base falla, no corre ninguna prueba y se muestra cuál fue. Las utilidades se niegan a usar otra base.
 - Para crear una base con otro nombre, solo se cambia en memoria el nombre en `CREATE/ALTER DATABASE` de `db/00`; el archivo no se edita.
