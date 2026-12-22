@@ -7,6 +7,8 @@ export const BOTON_DE_ESTADO: Record<AccionDeEstado, string> = {
   iniciar: 'Iniciar solicitud',
   pendiente: 'Dejar pendiente',
   retomar: 'Retomar solicitud',
+  finalizar: 'Finalizar',
+  reabrir: 'Reabrir',
 };
 
 export const DIALOGO_DE_ESTADO: Record<AccionDeEstado, ConfirmOptions & { hecho: string }> = {
@@ -31,6 +33,23 @@ export const DIALOGO_DE_ESTADO: Record<AccionDeEstado, ConfirmOptions & { hecho:
     confirmLabel: 'Retomar',
     cancelLabel: 'Regresar',
     hecho: 'Solicitud retomada.',
+  },
+  finalizar: {
+    title: '¿Finalizar la solicitud?',
+    description: 'La solicitud se archivará. Podrás reabrirla si hace falta, indicando un motivo.',
+    confirmLabel: 'Finalizar',
+    cancelLabel: 'Regresar',
+    hecho: 'Solicitud finalizada.',
+  },
+  reabrir: {
+    title: '¿Reabrir esta solicitud?',
+    description:
+      'Volverá al estado Pendiente para que se pueda atender de nuevo. El programador verá el motivo.',
+    confirmLabel: 'Reabrir',
+    cancelLabel: 'Regresar',
+    reason: 'required',
+    reasonLabel: 'Motivo de la reapertura',
+    hecho: 'Solicitud reabierta.',
   },
 };
 

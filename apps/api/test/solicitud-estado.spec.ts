@@ -33,7 +33,12 @@ describe('state and Notas', () => {
         version: number,
         accion: 'iniciar' | 'pendiente' | 'retomar',
         motivo?: string,
-      ) => service.cambiar(tx, f.d1, id, { version, accion, ...(motivo && { motivo }) });
+      ) =>
+        service.cambiar(tx, { usuarioId: f.d1, rol: 'trabajador' }, id, {
+          version,
+          accion,
+          ...(motivo && { motivo }),
+        });
       await expect(cambiar(2, 'retomar')).rejects.toMatchObject({ kind: 'version_desactualizada' });
       let { version } = await cambiar(2, 'iniciar');
       ({ version } = await cambiar(version, 'pendiente', 'Falta la VLAN'));
@@ -61,7 +66,7 @@ describe('state and Notas', () => {
   });
 
   it('refuses a body that is not valid', () => {
-    expect(() => parseCambioDeEstado({ version: 1, accion: 'finalizar' })).toThrow();
+    expect(() => parseCambioDeEstado({ version: 1, accion: 'cancelar' })).toThrow();
     expect(() => parseCambioDeEstado({ version: 1, accion: 'toString' })).toThrow();
     expect(() => parseCambioDeEstado({ version: 1, accion: 'pendiente', motivo: ' ' })).toThrow();
     expect(() => parseCambioDeNotas({ version: 1, notas: 'x'.repeat(4001) })).toThrow();

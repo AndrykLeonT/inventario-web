@@ -242,7 +242,12 @@ describe('cancelling my solicitud (HU-25)', () => {
   const cancelar = async (p: Awaited<ReturnType<typeof preparar>>, tx: Tx, body: unknown) => {
     const service = new SolicitudCancelacionService(new SolicitudService(transactionOver(tx)));
     await p.como();
-    return service.cancelar(tx, p.usuarioId, p.id, parseCancelacion(body));
+    return service.cancelar(
+      tx,
+      { usuarioId: p.usuarioId, rol: 'programador' },
+      p.id,
+      parseCancelacion(body),
+    );
   };
   const guardada = async (p: Awaited<ReturnType<typeof preparar>>, tx: Tx) => {
     await actAs(tx, 'rol_administrador', 1);

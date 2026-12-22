@@ -20,9 +20,9 @@ const rechazar = (errores: Record<string, string>) => {
   }
 };
 
-/** The body of POST /solicitudes/:id/estado (HU-29): `{ version, accion, motivo? }`. */
+/** The body of POST /solicitudes/:id/estado (HU-29): `{ version, accion, motivo?, encargadoId? }`. */
 export function parseCambioDeEstado(body: unknown): CambioDeEstado {
-  const { version, accion, motivo: escrito } = objeto(body);
+  const { version, accion, motivo: escrito, encargadoId } = objeto(body);
   const errores: Record<string, string> = {};
   if (!esVersion(version)) errores['version'] = 'Vuelve a cargar la página.';
   if (typeof accion !== 'string' || !Object.hasOwn(ACCIONES_DE_ESTADO, accion)) {
@@ -35,13 +35,17 @@ export function parseCambioDeEstado(body: unknown): CambioDeEstado {
   if (motivo.length > COMENTARIOS_MAX) {
     errores['motivo'] = `Escribe como máximo ${COMENTARIOS_MAX} caracteres.`;
   }
-  if (accion === 'pendiente' && motivo === '')
+  if (encargadoId !== undefined && (accion !== 'reabrir' || !esVersion(encargadoId))) {
+    errores['encargadoId'] = 'Elige a una persona.';
+  }
+  if ((accion === 'pendiente' || accion === 'reabrir') && motivo === '')
     errores['motivo'] = 'Escribe el motivo para continuar.';
   rechazar(errores);
   return {
     version: version as number,
     accion: accion as AccionDeEstado,
     ...(motivo !== '' && { motivo }),
+    ...(encargadoId !== undefined && { encargadoId: encargadoId as number }),
   };
 }
 

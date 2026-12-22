@@ -221,10 +221,9 @@ describe('cancelling over HTTP (HU-25)', () => {
     return response.status;
   };
 
-  it('is only for the programador, once', async () => {
+  it('is for its programador, once; the department needs a reason and the DBA to attend it', async () => {
     expect(await cancelar(undefined, 1)).toBe(401);
-    expect(await cancelar(tokens['dba'], 1)).toBe(403);
-    expect(await cancelar(tokens['admin'], 1)).toBe(403);
+    expect(await cancelar(tokens['admin'], 2_000_000)).toBe(404);
     expect(await cancelar(tokens['programador'], 2_000_000)).toBe(404);
 
     const creada = await crear(tokens['programador'], {
@@ -236,6 +235,8 @@ describe('cancelling over HTTP (HU-25)', () => {
       tx.elemento_solicitado.findMany({ where: { solicitud_id: id }, select: { id: true } }),
     );
     trackCommitted({ solicitudIds: [id], tarjetaIds: tarjetas.map((t) => t.id) });
+    expect(await cancelar(tokens['dba'], id)).toBe(403);
+    expect(await cancelar(tokens['admin'], id)).toBe(400);
     expect(await cancelar(tokens['programador'], id)).toBe(200);
     // Already cancelled: the policy does not let it be cancelled again
     expect(await cancelar(tokens['programador'], id)).toBe(403);
@@ -304,6 +305,9 @@ describe('who attends over HTTP (HU-28, HU-54)', () => {
     expect(await pedir(tokens['dba'], 'asignadas')).toBe(200);
     expect(await pedir(tokens['admin'], 'asignadas')).toBe(200);
     expect(await pedir(tokens['dba'], '999999999/atencion')).toBe(404);
+    expect(await pedir(tokens['programador'], 'para-crear?entidad=api')).toBe(403);
+    expect(await pedir(tokens['dba'], 'para-crear?entidad=api')).toBe(200);
+    expect(await pedir(tokens['dba'], 'para-crear?entidad=red')).toBe(400);
   });
 
   it('refuses the DBA a solicitud that is not assigned to them', async () => {

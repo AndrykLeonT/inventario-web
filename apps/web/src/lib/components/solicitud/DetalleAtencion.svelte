@@ -3,6 +3,7 @@
   import {
     accionDeAsignacion,
     accionDeEstado,
+    type AccionDeEstado,
     ESTADOS_CERRADOS,
     NOTAS_MAX,
     ETIQUETA_EVENTO,
@@ -17,6 +18,7 @@
   import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
   import { toast } from '#lib/feedback/toast.svelte.ts';
   import { pedirAtencion } from '#lib/solicitud-atencion.ts';
+  import { cancelarSolicitud } from '#lib/solicitud-cancelacion.ts';
   import {
     BOTON_DE_ESTADO,
     cambiarEstado,
@@ -28,8 +30,8 @@
   import EstadoSolicitud from './EstadoSolicitud.svelte';
 
   // The detail of a solicitud for who attends it (HU-54, D-143; designs Gestion-Detalle*), with its history (HU-34).
-  // Assigning (HU-27), starting, leaving pendiente and resuming (HU-29) and the Notas (HU-31); finishing, cancelling and
-  // reopening come with their tasks. «Modificar» opens the same three steps of the edition (HU-53).
+  // Assigning (HU-27), starting, leaving pendiente and resuming (HU-29), the Notas (HU-31), finishing and reopening
+  // (HU-30.2, HU-42) and cancelling (HU-32). «Modificar» opens the same three steps of the edition (HU-53).
   let { id, rol }: { id: number; rol: Rol } = $props();
 
   const SECCION: Record<TipoTarjeta, string> = {
@@ -42,6 +44,7 @@
   let error = $state<string | undefined>();
   let pestana = $state<'datos' | 'historial'>('datos');
   let asignando = $state(false);
+  let reabriendo = $state(false);
   let pedido = 0;
   let ocupado = $state(false);
   /** What is written in the Notas, and what was saved when it was started. */
@@ -71,10 +74,21 @@
   }
   $effect(() => void untrack(() => cargar(id)));
 
-  async function cambiar() {
+  async function cambiar(accion: AccionDeEstado) {
     const actual = solicitud;
-    const accion = actual && accionDeEstado(actual.estado);
-    if (!actual || !accion || ocupado) return;
+    if (!actual || ocupado) return;
+    if (accion === 'finalizar' && actual.faltantes.length > 0) {
+      await dialogs.showBlocked({
+        title: 'Faltan elementos para finalizar',
+        items: actual.faltantes.map((label) => ({ label })),
+      });
+      return;
+    }
+    // Who attended it cannot work anymore: the administrador says who takes it
+    if (accion === 'reabrir' && actual.encargadoInactivo) {
+      reabriendo = true;
+      return;
+    }
     const { hecho, ...opciones } = DIALOGO_DE_ESTADO[accion];
     const { confirmed, reason } = await dialogs.confirm(opciones);
     if (!confirmed) return;
@@ -91,6 +105,36 @@
         causa instanceof ApiError
           ? (causa.fields?.['motivo'] ?? causa.message)
           : 'No se pudo cambiar el estado.',
+      );
+    } finally {
+      ocupado = false;
+    }
+    await cargar(actual.id);
+  }
+
+  /** Only asks for the reason: it does not show the effect on what was created (HU-32). */
+  async function cancelar() {
+    const actual = solicitud;
+    if (!actual || ocupado) return;
+    const { confirmed, reason } = await dialogs.confirm({
+      title: '¿Cancelar la solicitud?',
+      description: 'El programador verá el motivo. Esta acción no se puede deshacer.',
+      confirmLabel: 'Cancelar solicitud',
+      cancelLabel: 'Regresar',
+      tone: 'danger',
+      reason: 'required',
+      reasonLabel: 'Motivo de la cancelación',
+    });
+    if (!confirmed) return;
+    ocupado = true;
+    try {
+      await cancelarSolicitud(actual.id, actual.version, reason);
+      toast.success('Solicitud cancelada.');
+    } catch (causa) {
+      toast.error(
+        causa instanceof ApiError
+          ? (causa.fields?.['motivo'] ?? causa.message)
+          : 'No se pudo cancelar la solicitud.',
       );
     } finally {
       ocupado = false;
@@ -142,6 +186,8 @@
     rol === 'administrador' && solicitud ? accionDeAsignacion(solicitud.estado) : null,
   );
   const deEstado = $derived(solicitud ? accionDeEstado(solicitud.estado) : null);
+  /** What is asked is created while it is En curso (HU-30.1). */
+  const creando = $derived(solicitud?.estado === 'en_curso');
   const abierta = $derived(solicitud ? !ESTADOS_CERRADOS.includes(solicitud.estado) : false);
 
   const datos = $derived.by<[string, string | null][]>(() => {
@@ -205,6 +251,9 @@
           Modificar
         </a>
       {/if}
+      {#if abierta}
+        <Button variant="secondary" disabled={ocupado} onclick={() => void cancelar()}>Cancelar solicitud</Button>
+      {/if}
       {#if accion}
         <Button
           variant={deEstado ? 'secondary' : 'primary'}
@@ -214,8 +263,16 @@
           {accion === 'asignar' ? 'Asignar' : 'Reasignar'}
         </Button>
       {/if}
+      {#if solicitud.estado === 'finalizado' && (rol === 'administrador' || !solicitud.encargadoInactivo)}
+        <Button disabled={ocupado} onclick={() => void cambiar('reabrir')}>{BOTON_DE_ESTADO.reabrir}</Button>
+      {/if}
+      {#if solicitud.estado === 'en_curso'}
+        <Button variant="secondary" disabled={ocupado} onclick={() => void cambiar('finalizar')}>
+          {BOTON_DE_ESTADO.finalizar}
+        </Button>
+      {/if}
       {#if deEstado}
-        <Button disabled={ocupado} onclick={() => void cambiar()}>{BOTON_DE_ESTADO[deEstado]}</Button>
+        <Button disabled={ocupado} onclick={() => void cambiar(deEstado)}>{BOTON_DE_ESTADO[deEstado]}</Button>
       {/if}
     </div>
 
@@ -277,6 +334,11 @@
                       <a class="text-primary hover:underline" href="/inventario/proyectos/{solicitud.proyecto.id}">Creado</a>
                     {:else}
                       Sin crear
+                      {#if creando}
+                        <a class="ml-2 font-medium text-primary hover:underline" href="/inventario/proyectos/nueva?solicitud={solicitud.id}">
+                          Crear en el inventario
+                        </a>
+                      {/if}
                     {/if}
                   </td>
                 </tr>
@@ -300,6 +362,16 @@
                       </a>
                     {:else}
                       Sin crear
+                      {#if creando && solicitud.proyecto.id}
+                        <a
+                          class="ml-2 font-medium text-primary hover:underline"
+                          href="/inventario/{SECCION[elemento.tipo]}/nueva?solicitud={solicitud.id}&tarjeta={elemento.id}"
+                        >
+                          Crear en el inventario
+                        </a>
+                      {:else if creando}
+                        <span class="ml-2 text-xs text-muted">Primero crea el proyecto</span>
+                      {/if}
                     {/if}
                   </td>
                 </tr>
@@ -359,6 +431,17 @@
     {/if}
   {/if}
 </div>
+
+{#if reabriendo && solicitud}
+  <DialogoAsignar
+    {solicitud}
+    reabrir
+    onSettle={(recargar) => {
+      reabriendo = false;
+      if (recargar) void cargar(id);
+    }}
+  />
+{/if}
 
 {#if asignando && solicitud}
   <DialogoAsignar

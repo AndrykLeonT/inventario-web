@@ -2,6 +2,7 @@ import { Body, Controller, Param, Post } from '@nestjs/common';
 import { CurrentUser } from '../../auth/current-user.js';
 import { Roles } from '../../auth/decorators.js';
 import type { SessionUser } from '../../auth/session.service.js';
+import { parseOrigen } from '../../solicitudes/creacion/origen.dto.js';
 import { parseAltaDto, parseAltaEntidad } from './alta.dto.js';
 import { AltaService } from './alta.service.js';
 
@@ -20,6 +21,6 @@ export class AltaController {
     @Body() body: unknown,
   ) {
     const tipo = parseAltaEntidad(entidad);
-    return this.alta.crear(actor, parseAltaDto(tipo, body));
+    return this.alta.crear(actor, parseAltaDto(tipo, body), parseOrigen(tipo, body));
   }
 }

@@ -35,11 +35,13 @@
     cliente?: ApiClient;
     /** The values of the proyecto that is edited (HU-49): the form starts with them and does not ask «¿activo?». */
     inicial?: ValoresEdicion;
+    /** What a new one starts with, from the solicitud that asks for it (HU-30.1). */
+    prellenado?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial, prellenado }: Props = $props();
 
-  const partida = untrack(() => inicial);
+  const partida = untrack(() => inicial ?? prellenado);
 
   type Campo =
     | 'nombre'

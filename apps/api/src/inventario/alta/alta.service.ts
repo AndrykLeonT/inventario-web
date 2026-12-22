@@ -5,6 +5,7 @@ import type {
   AltaRespuesta,
   EntidadEdicion,
   ValorCatalogoAlta,
+  OrigenAlta,
 } from '@inventario/shared';
 import { esEntidadEdicion } from '@inventario/shared';
 import { contextOf } from '../../auth/current-user.js';
@@ -18,6 +19,8 @@ import {
 } from '../../prisma/database-error.js';
 import { TransactionService, type Tx } from '../../prisma/transaction.service.js';
 import { actualizarServicioEn, crearServicioEn } from '../servicio.js';
+import { prepararVinculo, type Vinculo } from '../../solicitudes/creacion/vinculo.js';
+import { SolicitudService } from '../../solicitudes/solicitud.service.js';
 import type { AltaInput } from './alta.dto.js';
 
 const INVALID = 'Hay datos que no son válidos.';
@@ -166,10 +169,33 @@ const CAMPO_DUPLICADO: Record<string, string> = {
 export class AltaService {
   constructor(private readonly transaction: TransactionService) {}
 
-  async crear(actor: SessionUser, alta: AltaInput): Promise<AltaRespuesta> {
-    const context = contextOf(actor, { cambioId: randomUUID() });
+  async crear(
+    actor: SessionUser,
+    alta: AltaInput,
+    { origen, motivoCreacion }: { origen?: OrigenAlta; motivoCreacion?: string } = {},
+  ): Promise<AltaRespuesta> {
+    const context = contextOf(actor, {
+      cambioId: randomUUID(),
+      // The history of the inventory says which solicitud the change belongs to
+      ...(origen && { solicitudId: origen.solicitudId }),
+    });
     try {
-      return await this.transaction.run(context, (tx) => this.guardar(tx, alta));
+      return await this.transaction.run(context, async (tx) => {
+        if (!origen) {
+          const extra = motivoCreacion ? { motivo_creacion: motivoCreacion } : {};
+          return this.guardar(tx, alta, undefined, extra);
+        }
+        const vinculo = await prepararVinculo(
+          tx,
+          new SolicitudService(this.transaction),
+          actor,
+          origen,
+          'proyectoId' in alta.datos ? alta.datos.proyectoId : undefined,
+        );
+        const creado = await this.guardar(tx, alta, undefined, vinculo.columnas);
+        await vinculo.vincular(creado.id);
+        return creado;
+      });
     } catch (error) {
       throw this.traducir(alta, error);
     }
@@ -258,7 +284,13 @@ export class AltaService {
       : tabla.create({ data, select: { id: true } });
   }
 
-  private async guardar(tx: Tx, alta: AltaInput, edicion?: { id: number }): Promise<AltaRespuesta> {
+  private async guardar(
+    tx: Tx,
+    alta: AltaInput,
+    edicion?: { id: number },
+    /** Of a new one that has an origin (HU-44): its reason and what comes from the solicitud. */
+    extra: Partial<Vinculo['columnas']> = {},
+  ): Promise<AltaRespuesta> {
     const estado = alta.datos.activo ? ('activo' as const) : ('inactivo' as const);
     // The state is chosen when it is created; when it is edited, only Activar o Inactivar changes it
     const estadoData = edicion ? {} : { estado };
@@ -294,6 +326,7 @@ export class AltaService {
           descripcion: d.descripcion ?? null,
           dependencia_id: dependenciaId,
           area_id: areaId,
+          ...extra,
           ...estadoData,
           notas: d.notas ?? null,
         },
@@ -319,6 +352,7 @@ export class AltaService {
         servidor_virtual_id: d.servidorVirtualId ?? null,
         estado,
         notas: d.notas ?? null,
+        ...extra,
       };
       /** What an edit writes of the servicio: not its proyecto and not its state. */
       const delServicio = {
@@ -439,6 +473,7 @@ export class AltaService {
           servidor_virtual_id: d.servidorVirtualId ?? null,
           estado,
           notas: d.notas ?? null,
+          ...extra,
         },
         extension,
       });

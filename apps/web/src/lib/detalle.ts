@@ -267,6 +267,7 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'descripcion', etiqueta: 'Descripción' },
       { clave: 'dependencia', etiqueta: 'Dependencia' },
       { clave: 'area', etiqueta: 'Área' },
+      { clave: 'motivo_creacion', etiqueta: 'Motivo de creación' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
     grupos: [
@@ -292,6 +293,7 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'propietario', etiqueta: 'Propietario o líder técnico' },
       { clave: 'host_fqdn', etiqueta: 'Host o FQDN', formato: 'mono' },
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
+      { clave: 'motivo_creacion', etiqueta: 'Motivo de creación' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
     grupos: [...GRUPOS_DEL_SERVICIO, ...DEPENDENCIAS_DE_APLICACION_O_API],
@@ -310,6 +312,7 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'repositorio', etiqueta: 'Repositorio' },
       { clave: 'propietario', etiqueta: 'Propietario o líder técnico' },
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
+      { clave: 'motivo_creacion', etiqueta: 'Motivo de creación' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
     grupos: [...GRUPOS_DEL_SERVICIO, ...DEPENDENCIAS_DE_APLICACION_O_API],
@@ -328,6 +331,7 @@ export const DETALLES: Record<EntidadListado, DetalleConfig> = {
       { clave: 'estado_respaldo', etiqueta: 'Respaldo' },
       { clave: 'criticidad', etiqueta: 'Criticidad' },
       { clave: 'servidor_virtual', etiqueta: 'Servidor virtual' },
+      { clave: 'motivo_creacion', etiqueta: 'Motivo de creación' },
       { clave: 'fecha_vencimiento', etiqueta: 'Vence el', formato: 'vencimiento' },
     ],
     grupos: [

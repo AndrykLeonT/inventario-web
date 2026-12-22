@@ -541,5 +541,46 @@ SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; UPDATE solic
 SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; UPDATE elemento_solicitado SET retirado_en = now() WHERE solicitud_id = %s; SET CONSTRAINTS ALL IMMEDIATE$$, pg_temp.id('t18_sol')), 'al menos un servicio');
 SELECT set_config('app.usuario_id', '1', true);
 
+-- ---- T19. Cancelar fija el vencimiento de lo creado para la solicitud (HU-47, D-148).
+DO $$
+DECLARE prog integer; dep integer; pro integer; sol integer; srv integer;
+BEGIN
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO usuario (nombre_completo, usuario, contrasena_hash, rol)
+        VALUES ('T19', 't19_prog', 'x', 'programador') RETURNING id INTO prog;
+    INSERT INTO dependencia (nombre) VALUES ('T19 dependencia') RETURNING id INTO dep;
+    PERFORM set_config('app.usuario_id', prog::text, true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_id, responsable)
+        VALUES ('T19', 'T19 proyecto', dep, 'x') RETURNING id INTO sol;
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO proyecto (nombre, dependencia_id, solicitud_origen_id) VALUES ('T19 proyecto', dep, sol)
+        RETURNING id INTO pro;
+    INSERT INTO servicio (tipo, nombre, proyecto_id) VALUES ('aplicacion', 'T19 app', pro) RETURNING id INTO srv;
+    INSERT INTO aplicacion (servicio_id) VALUES (srv);
+    INSERT INTO elemento_solicitado (solicitud_id, tipo, nombre, servicio_id) VALUES (sol, 'aplicacion', 'T19', srv);
+    INSERT INTO ids VALUES ('t19_prog', prog), ('t19_sol', sol), ('t19_pro', pro), ('t19_srv', srv);
+END $$;
+SELECT set_config('app.usuario_id', pg_temp.id('t19_prog')::text, true);
+-- Sin cancelar no hace nada más que negarse.
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; SELECT aplicar_cancelacion(%s)$$, pg_temp.id('t19_sol')), 'Solo quien cancela');
+UPDATE solicitud SET estado = 'cancelado' WHERE id = pg_temp.id('t19_sol');
+-- Dos veces: la segunda no repite la nota. El id se lee antes de cambiar de rol.
+DO $$
+DECLARE sol integer := pg_temp.id('t19_sol');
+BEGIN
+    SET LOCAL ROLE rol_programador;
+    PERFORM aplicar_cancelacion(sol);
+    PERFORM aplicar_cancelacion(sol);
+    RESET ROLE;
+END $$;
+SELECT pg_temp.afirmar(
+    (SELECT fecha_vencimiento = hoy_local() + 1 AND notas = 'La solicitud de creación del programador fue cancelada'
+            AND actualizado_por_id = pg_temp.id('t19_prog') FROM servicio WHERE id = pg_temp.id('t19_srv')),
+    'El servicio debe vencer mañana, con la nota una sola vez y firmado por quien cancela');
+SELECT pg_temp.afirmar(
+    (SELECT fecha_vencimiento = hoy_local() + 1 FROM proyecto WHERE id = pg_temp.id('t19_pro')),
+    'El proyecto nuevo debe vencer mañana');
+SELECT set_config('app.usuario_id', '1', true);
+
 ROLLBACK;
 \echo 'TODAS LAS PRUEBAS PASARON'

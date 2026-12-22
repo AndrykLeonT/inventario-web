@@ -192,13 +192,13 @@
 | [x] | HU-34 | Historial de una solicitud. | S | M | HU-54 |
 | [x] | HU-31 | Notas de la solicitud. | S | M | HU-54 |
 | [x] | HU-53 | Modificar la solicitud (encargado y administrador). | S | M | HU-29, HT-19 |
-| [ ] | HU-44.2 | Paso 2 del alta: pregunta de origen y vínculo con la tarjeta (ruta B) en proyecto y servicio. | M | M | HU-29 |
-| [ ] | HU-30.1 | Ruta A: botón "Crear en el inventario" por tarjeta y por proyecto nuevo, con alta ya ligada; evento `elemento_creado`. | M | M | HU-44.2, HU-54 |
-| [ ] | HU-30.2 | Finalizar: validación de elementos, diálogo bloqueante con la lista de pendientes y confirmación. | M | M | HU-30.1 |
+| [x] | HU-44.2 | Paso 2 del alta: pregunta de origen y vínculo con la tarjeta (ruta B) en proyecto y servicio. | M | M | HU-29 |
+| [x] | HU-30.1 | Ruta A: botón "Crear en el inventario" por tarjeta y por proyecto nuevo, con alta ya ligada; evento `elemento_creado`. | M | M | HU-44.2, HU-54 |
+| [x] | HU-30.2 | Finalizar: validación de elementos, diálogo bloqueante con la lista de pendientes y confirmación. | M | M | HU-30.1 |
 | [ ] | HU-52 | Ver la solicitud de origen desde un servicio o proyecto, en solo lectura. | S | M | HU-30.1 |
-| [ ] | HU-32 | Cancelar una solicitud (administrador o encargado, con motivo). | S | M | HU-29 |
-| [ ] | HU-47 | Efecto de cancelar sobre lo ya creado (regla automática en NestJS: vencimiento al día siguiente, firmado por quien cancela, misma transacción; D-92, D-93). | M | M | HU-32, HU-30.1, HU-25, HT-23 |
-| [ ] | HU-42 | Reabrir una solicitud finalizada. | S | M | HU-30.2 |
+| [x] | HU-32 | Cancelar una solicitud (administrador o encargado, con motivo). | S | M | HU-29 |
+| [x] | HU-47 | Efecto de cancelar sobre lo ya creado (regla automática en NestJS: vencimiento al día siguiente, firmado por quien cancela, misma transacción; D-92, D-93). | M | M | HU-32, HU-30.1, HU-25, HT-23 |
+| [x] | HU-42 | Reabrir una solicitud finalizada. | S | M | HU-30.2 |
 | [ ] | HU-33 | Archivo de solicitudes. | S | M | HU-29 |
 
 *(HU-30 es una sola tarea L entregada en dos partes; el hito tiene 15 tareas.)*

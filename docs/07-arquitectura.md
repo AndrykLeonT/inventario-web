@@ -485,6 +485,21 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API:** `solicitudes/edicion/` admite también al DBA encargado y al administrador; la política de acceso decide.
 - **Web:** «Modificar» en `DetalleAtencion` abre `/solicitudes/[id]/editar`.
 
+## 6.33 Crear en el inventario desde una solicitud (HU-44.2, HU-30.1, D-146)
+
+- **API:** `GET /api/solicitudes/para-crear?entidad=` da lo que falta y con qué empieza el formulario; el alta del inventario acepta `origen` y `motivoCreacion`, y `solicitudes/creacion/vinculo.ts` liga lo creado dentro de su transacción.
+- **Web:** `AltaConOrigen` envuelve los formularios de proyecto y servicios; «Crear en el inventario» en `DetalleAtencion` abre el alta con `?solicitud=&tarjeta=`.
+
+## 6.34 Finalizar y reabrir (HU-30.2, HU-42, D-147)
+
+- **API:** `POST /api/solicitudes/:id/estado` acepta `finalizar` y `reabrir`; `atencion/faltantes.ts` dice qué impide finalizar, para la pantalla y para la API.
+- **Web:** botones en `DetalleAtencion`; `DialogoAsignar` elige al nuevo encargado cuando el actual está inactivo.
+
+## 6.35 Cancelar (HU-32, HU-47, D-148)
+
+- **API:** `POST /api/solicitudes/:id/cancelar` para los tres roles; llama `aplicar_cancelacion()` (`db/02`) en la misma transacción.
+- **Web:** «Cancelar solicitud» en `DetalleAtencion`.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

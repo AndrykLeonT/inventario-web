@@ -12,13 +12,18 @@ const api = vi.hoisted(() => ({
   estado: vi.fn(),
   notas: vi.fn(),
   confirm: vi.fn(),
+  blocked: vi.fn(),
+  cancelar: vi.fn(),
 }));
+vi.mock('#lib/solicitud-cancelacion.ts', () => ({ cancelarSolicitud: api.cancelar }));
 vi.mock('#lib/solicitud-estado.ts', async (original) => ({
   ...(await original<typeof import('#lib/solicitud-estado.ts')>()),
   cambiarEstado: api.estado,
   guardarNotas: api.notas,
 }));
-vi.mock('#lib/feedback/dialogs.svelte.ts', () => ({ dialogs: { confirm: api.confirm } }));
+vi.mock('#lib/feedback/dialogs.svelte.ts', () => ({
+  dialogs: { confirm: api.confirm, showBlocked: api.blocked },
+}));
 vi.mock('#lib/solicitud-atencion.ts', () => ({
   pedirAsignadas: api.asignadas,
   pedirAtencion: api.atencion,
@@ -58,6 +63,8 @@ const detalle: SolicitudAtencion = {
   cerradaEl: null,
   aviso: null,
   editadaDespuesDeAsignar: true,
+  encargadoInactivo: false,
+  faltantes: [],
   elementos: [
     {
       id: 1,
@@ -160,5 +167,57 @@ describe('state and Notas', () => {
     expect((screen.getByRole('textbox', { name: 'Notas' }) as HTMLTextAreaElement).value).toBe(
       'Mi nota',
     );
+  });
+});
+
+describe('finishing and reopening', () => {
+  beforeEach(() => {
+    api.estado.mockReset();
+    api.blocked.mockReset();
+    api.confirm.mockReset();
+    api.estado.mockResolvedValue({ id: 1, version: 3 });
+  });
+
+  it('does not let it be finished while something is missing, and lists it', async () => {
+    api.atencion.mockResolvedValue({
+      ...detalle,
+      estado: 'en_curso',
+      faltantes: ['«bd_becas»: sin crear'],
+    });
+    render(Detalle, { id: 1, rol: 'trabajador' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Finalizar' }));
+    expect(api.blocked).toHaveBeenCalledWith({
+      title: 'Faltan elementos para finalizar',
+      items: [{ label: '«bd_becas»: sin crear' }],
+    });
+    expect(api.estado).not.toHaveBeenCalled();
+  });
+
+  it('reopens a finished one with its reason', async () => {
+    api.atencion.mockResolvedValue({ ...detalle, estado: 'finalizado' });
+    api.confirm.mockResolvedValue({ confirmed: true, reason: 'Faltó algo' });
+    render(Detalle, { id: 1, rol: 'trabajador' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
+    await waitFor(() =>
+      expect(api.estado).toHaveBeenCalledWith(1, {
+        version: 2,
+        accion: 'reabrir',
+        motivo: 'Faltó algo',
+      }),
+    );
+  });
+});
+
+describe('cancelling by the department', () => {
+  it('asks only for the reason', async () => {
+    api.cancelar.mockReset();
+    api.cancelar.mockResolvedValue({ id: 1, version: 3 });
+    api.confirm.mockReset();
+    api.confirm.mockResolvedValue({ confirmed: true, reason: 'Ya no procede' });
+    api.atencion.mockResolvedValue(detalle);
+    render(Detalle, { id: 1, rol: 'trabajador' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Cancelar solicitud' }));
+    await waitFor(() => expect(api.cancelar).toHaveBeenCalledWith(1, 2, 'Ya no procede'));
+    expect(api.confirm.mock.calls[0]![0]).toMatchObject({ reason: 'required' });
   });
 });

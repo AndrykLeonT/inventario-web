@@ -44,11 +44,13 @@
     cliente?: ApiClient;
     /** The values of the base de datos that is edited (HU-49): the form starts with them, with its respaldos; the proyecto does not change. */
     inicial?: ValoresEdicion;
+    /** What a new one starts with, from the solicitud that asks for it (HU-30.1). */
+    prellenado?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial, prellenado }: Props = $props();
 
-  const partida = untrack(() => inicial);
+  const partida = untrack(() => inicial ?? prellenado);
   const elegido = (campo: string) => elegidoInicial(partida, campo);
   const textoDe = (campo: string) => elegido(campo)?.valor ?? '';
   const contenedor = partida?.['enContenedor'];

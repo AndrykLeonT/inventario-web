@@ -10,6 +10,8 @@ import { SolicitudAtencionController } from './atencion/solicitud-atencion.contr
 import { SolicitudAtencionService } from './atencion/solicitud-atencion.service.js';
 import { SolicitudEstadoController } from './estado/solicitud-estado.controller.js';
 import { SolicitudEstadoService } from './estado/solicitud-estado.service.js';
+import { SolicitudParaCrearController } from './creacion/solicitud-para-crear.controller.js';
+import { SolicitudParaCrearService } from './creacion/solicitud-para-crear.service.js';
 import { SolicitudBandejaController } from './bandeja/solicitud-bandeja.controller.js';
 import { SolicitudBandejaService } from './bandeja/solicitud-bandeja.service.js';
 import { SolicitudCancelacionController } from './cancelacion/solicitud-cancelacion.controller.js';
@@ -28,6 +30,7 @@ import { SolicitudService } from './solicitud.service.js';
   controllers: [
     // First: its fixed routes must be matched before the ones with `:id`
     SolicitudBandejaController,
+    SolicitudParaCrearController,
     SolicitudEstadoController,
     SolicitudAtencionController,
     SolicitudAsignacionController,
@@ -48,6 +51,7 @@ import { SolicitudService } from './solicitud.service.js';
     SolicitudEdicionService,
     SolicitudCancelacionService,
     SolicitudBandejaService,
+    SolicitudParaCrearService,
     SolicitudEstadoService,
     SolicitudAsignadasService,
     SolicitudAtencionService,

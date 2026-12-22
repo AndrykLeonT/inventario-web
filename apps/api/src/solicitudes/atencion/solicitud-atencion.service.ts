@@ -6,6 +6,7 @@ import {
   type SolicitudAtencion,
 } from '@inventario/shared';
 import type { Tx } from '../../prisma/transaction.service.js';
+import { faltantes } from './faltantes.js';
 import { hitos } from './fechas.js';
 
 /** `datos_solicitados` of a tarjeta, in the order of the screen: key → label, and its catalog if it is an id. */
@@ -58,7 +59,9 @@ export class SolicitudAtencionService {
         creado_por_id: true,
         asignado_a_id: true,
         proyecto_solicitud_proyecto_idToproyecto: { select: { nombre: true } },
-        usuario_solicitud_asignado_a_idTousuario: { select: { nombre_completo: true } },
+        usuario_solicitud_asignado_a_idTousuario: {
+          select: { nombre_completo: true, activo: true },
+        },
         usuario_solicitud_creado_por_idTousuario: { select: { nombre_completo: true } },
         dependencia: { select: { nombre: true } },
         area: { select: { nombre: true } },
@@ -101,6 +104,8 @@ export class SolicitudAtencionService {
       programador: fila.usuario_solicitud_creado_por_idTousuario.nombre_completo,
       encargado: fila.usuario_solicitud_asignado_a_idTousuario?.nombre_completo ?? null,
       encargadoId: fila.asignado_a_id,
+      encargadoInactivo: fila.usuario_solicitud_asignado_a_idTousuario?.activo === false,
+      faltantes: await faltantes(tx, id),
       numOficio: fila.num_oficio,
       fechaOficio: fila.fecha_oficio && dateToDateOnly(fila.fecha_oficio),
       dependencia: fila.dependencia?.nombre ?? fila.dependencia_texto ?? '',

@@ -85,6 +85,7 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   migrar_nube: 'Migrar a la nube',
   convertir_contenedor: 'Convertir a contenedor',
   fecha_vencimiento: 'Vence el',
+  motivo_creacion: 'Motivo de creación',
   estado: 'Estado de registro',
   notas: 'Notas',
 };

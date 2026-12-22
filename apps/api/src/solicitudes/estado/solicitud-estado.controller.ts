@@ -9,7 +9,7 @@ import { SolicitudEstadoService } from './solicitud-estado.service.js';
 
 const numeroDe = (id: string) => (/^[1-9]\d{0,8}$/.test(id) ? Number(id) : 0);
 
-// The state (HU-29) and the Notas (HU-31): the DBA who attends it or an administrador (access policy).
+// The state (HU-29, HU-30.2, HU-42) and the Notas (HU-31): the DBA who attends it or an administrador (access policy).
 @Controller('solicitudes')
 @Roles('trabajador', 'administrador')
 export class SolicitudEstadoController {
@@ -19,15 +19,16 @@ export class SolicitudEstadoController {
     private readonly transaction: TransactionService,
   ) {}
 
-  /** POST /api/solicitudes/12/estado `{ version, accion, motivo? }` → `{ id, version }` */
+  /** POST /api/solicitudes/12/estado `{ version, accion, motivo?, encargadoId? }` → `{ id, version }` */
   @Post(':id/estado')
   @HttpCode(200)
   cambiar(@CurrentUser() actor: SessionUser, @Param('id') id: string, @Body() body: unknown) {
     const numero = numeroDe(id);
     const datos = parseCambioDeEstado(body);
     return this.transaction.run(contextOf(actor), async (tx) => {
-      await this.access.authorize(tx, actor, 'cambiar_estado', numero);
-      return this.estados.cambiar(tx, actor.usuarioId, numero, datos);
+      const permiso = datos.accion === 'reabrir' ? 'reabrir' : 'cambiar_estado';
+      await this.access.authorize(tx, actor, permiso, numero);
+      return this.estados.cambiar(tx, actor, numero, datos);
     });
   }
 

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { esEntidadAlta } from '@inventario/shared';
+  import { esEntidadAlta, esEntidadConOrigen } from '@inventario/shared';
   import { crearRegistro } from '#lib/alta.ts';
+  import AltaConOrigen, { type Origen } from '#lib/components/inventario/AltaConOrigen.svelte';
   import HostForm from '#lib/components/inventario/HostForm.svelte';
   import IpForm from '#lib/components/inventario/IpForm.svelte';
   import BaseDatosForm from '#lib/components/inventario/BaseDatosForm.svelte';
@@ -23,11 +24,18 @@
 
   const volver = () => goto(`/inventario/${seccionClave}`);
 
-  async function guardar(datos: Parameters<typeof crearRegistro>[1]) {
+  /** From the detail of a solicitud (HU-30.1). */
+  const numero = (nombre: string) => Number(page.url?.searchParams.get(nombre)) || undefined;
+
+  async function guardar(datos: Parameters<typeof crearRegistro>[1], extra: Origen = {}) {
     if (!entidad || !alta) return;
-    const { id } = await crearRegistro(entidad, datos);
+    const { id } = await crearRegistro(entidad, { ...datos, ...extra } as typeof datos);
     toast.success(alta.creado);
-    await goto(rutaDetalle(seccionClave, id));
+    const solicitud = numero('solicitud');
+    // Who came from a solicitud goes back to it, to create the next one
+    await goto(
+      solicitud && extra.origen ? `/solicitudes/${solicitud}` : rutaDetalle(seccionClave, id),
+    );
   }
 </script>
 
@@ -42,12 +50,19 @@
       <span class="text-ink">{alta.titulo}</span>
     </nav>
     <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{alta.titulo}</h1>
-    {#if entidad === 'base_datos'}
-      <BaseDatosForm onSubmit={guardar} onCancel={volver} />
-    {:else if entidad === 'aplicacion' || entidad === 'api'}
-      <ServicioForm tipo={entidad} onSubmit={guardar} onCancel={volver} />
-    {:else if entidad === 'proyecto'}
-      <ProyectoForm onSubmit={guardar} onCancel={volver} />
+    {#if esEntidadConOrigen(entidad)}
+      <AltaConOrigen {entidad} solicitudId={numero('solicitud')} tarjetaId={numero('tarjeta')}>
+        {#snippet children(prellenado, extra)}
+          {@const partida = prellenado ? { prellenado } : {}}
+          {#if entidad === 'base_datos'}
+            <BaseDatosForm {...partida} onSubmit={(d) => guardar(d, extra())} onCancel={volver} />
+          {:else if entidad === 'aplicacion' || entidad === 'api'}
+            <ServicioForm tipo={entidad} {...partida} onSubmit={(d) => guardar(d, extra())} onCancel={volver} />
+          {:else}
+            <ProyectoForm {...partida} onSubmit={(d) => guardar(d, extra())} onCancel={volver} />
+          {/if}
+        {/snippet}
+      </AltaConOrigen>
     {:else if entidad === 'ip'}
       <IpForm onSubmit={guardar} onCancel={volver} />
     {:else if entidad === 'host_fisico'}

@@ -61,6 +61,20 @@ export class SolicitudService {
     });
   }
 
+  /** Reopens it in Pendiente with somebody else, in one change (HU-42): the one that attended it is inactive. */
+  reopenInTransaction(
+    tx: Tx,
+    id: number,
+    expectedVersion: number,
+    encargadoId: number,
+  ): Promise<SolicitudVersion> {
+    return this.apply(tx, {
+      id,
+      expectedVersion,
+      data: { estado: 'pendiente', asignado_a_id: encargadoId },
+    });
+  }
+
   /** The Notas, with the same version control (HU-31): only the department has the grant to write them. */
   notasInTransaction(
     tx: Tx,

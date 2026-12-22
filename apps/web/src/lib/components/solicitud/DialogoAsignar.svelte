@@ -9,18 +9,23 @@
   import Select from '#lib/components/ui/Select.svelte';
   import Textarea from '#lib/components/ui/Textarea.svelte';
   import { toast } from '#lib/feedback/toast.svelte.ts';
+  import { cambiarEstado } from '#lib/solicitud-estado.ts';
   import { asignarSolicitud, pedirEncargados } from '#lib/solicitud-asignacion.ts';
 
   // Assign or reassign a solicitud (HU-27, designs Gestion-Dialogo-Asignar and -Reasignar). `onSettle(true)` asks the
-  // screen to load again: it was saved, or the solicitud had already changed.
+  // screen to load again: it was saved, or the solicitud had already changed. With `reabrir` it reopens a finished one
+  // whose encargado is inactive, choosing who takes it (HU-42).
   interface Props {
     solicitud: Pick<BandejaFila, 'id' | 'folio' | 'version' | 'estado' | 'encargado' | 'encargadoId'>;
     onSettle: (recargar: boolean) => void;
+    reabrir?: boolean;
   }
 
-  let { solicitud, onSettle }: Props = $props();
+  let { solicitud, onSettle, reabrir = false }: Props = $props();
 
   const reasignar = $derived(accionDeAsignacion(solicitud.estado) === 'reasignar');
+  const conMotivo = $derived(reasignar || reabrir);
+  const etiquetaMotivo = $derived(reabrir ? 'Motivo de la reapertura' : 'Motivo de la reasignación');
   let encargados = $state.raw<Encargado[]>([]);
   let elegido = $state('');
   let motivo = $state('');
@@ -43,19 +48,25 @@
     if (enviando) return;
     errores = {
       encargadoId: elegido === '' ? 'Elige al encargado.' : undefined,
-      motivo: reasignar && motivo.trim() === '' ? 'Escribe el motivo de la reasignación.' : undefined,
+      motivo:
+        conMotivo && motivo.trim() === '' ? `Escribe el ${etiquetaMotivo.toLowerCase()}.` : undefined,
     };
     if (errores['encargadoId'] || errores['motivo']) return;
     enviando = true;
     general = undefined;
     const nombre = encargados.find((e) => String(e.id) === elegido)?.nombre;
     try {
-      await asignarSolicitud(solicitud.id, {
-        version: solicitud.version,
-        encargadoId: Number(elegido),
-        ...(reasignar && { motivo: motivo.trim() }),
-      });
-      toast.success(`Solicitud asignada a ${nombre}.`);
+      const datos = { version: solicitud.version, encargadoId: Number(elegido) };
+      if (reabrir) {
+        await cambiarEstado(solicitud.id, { ...datos, accion: 'reabrir', motivo: motivo.trim() });
+        toast.success(`Solicitud reabierta y asignada a ${nombre}.`);
+      } else {
+        await asignarSolicitud(solicitud.id, {
+          ...datos,
+          ...(reasignar && { motivo: motivo.trim() }),
+        });
+        toast.success(`Solicitud asignada a ${nombre}.`);
+      }
       onSettle(true);
     } catch (causa) {
       if (!(causa instanceof ApiError)) general = 'Ocurrió un error inesperado.';
@@ -79,10 +90,13 @@
     >
       <form onsubmit={enviar} novalidate class="flex flex-col gap-3">
         <Dialog.Title class="m-0 text-lg font-semibold">
-          {reasignar ? 'Reasignar solicitud' : 'Asignar solicitud'}
+          {reabrir ? 'Reabrir solicitud' : reasignar ? 'Reasignar solicitud' : 'Asignar solicitud'}
         </Dialog.Title>
         <Dialog.Description class="m-0 text-sm leading-normal text-muted">
-          {#if reasignar}
+          {#if reabrir}
+            El encargado de la solicitud {solicitud.folio} está inactivo. Volverá al estado Pendiente con la persona que
+            elijas. El programador verá el motivo.
+          {:else if reasignar}
             La solicitud {solicitud.folio} volverá al estado Asignado y el nuevo encargado deberá iniciarla. El
             cambio queda en el historial. Encargado actual: {solicitud.encargado}.
           {:else}
@@ -92,7 +106,7 @@
 
         {#if general}<Alert tone="danger">{general}</Alert>{/if}
 
-        <FormField id="asignar-encargado" label={reasignar ? 'Nuevo encargado' : 'Encargado'} required error={errores['encargadoId']}>
+        <FormField id="asignar-encargado" label={conMotivo ? 'Nuevo encargado' : 'Encargado'} required error={errores['encargadoId']}>
           {#snippet control(field)}
             <Select {...field} bind:value={elegido}>
               <option value="">Elige una persona</option>
@@ -103,8 +117,8 @@
           {/snippet}
         </FormField>
 
-        {#if reasignar}
-          <FormField id="asignar-motivo" label="Motivo de la reasignación" required error={errores['motivo']}>
+        {#if conMotivo}
+          <FormField id="asignar-motivo" label={etiquetaMotivo} required error={errores['motivo']}>
             {#snippet control(field)}
               <Textarea {...field} bind:value={motivo} rows={3} maxlength={COMENTARIOS_MAX} />
             {/snippet}
@@ -113,7 +127,7 @@
 
         <div class="flex justify-end gap-2 pt-2">
           <Button variant="secondary" disabled={enviando} onclick={() => onSettle(false)}>Cancelar</Button>
-          <Button type="submit" disabled={enviando}>{reasignar ? 'Reasignar' : 'Asignar'}</Button>
+          <Button type="submit" disabled={enviando}>{reabrir ? 'Reabrir' : reasignar ? 'Reasignar' : 'Asignar'}</Button>
         </div>
       </form>
     </Dialog.Content>

@@ -170,6 +170,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
     columnas: Prisma.sql`
       t."nombre" AS nombre, t."descripcion" AS descripcion,
       d."nombre" AS dependencia, a."nombre" AS area,
+      t."motivo_creacion" AS motivo_creacion,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
     relaciones: {
       servicios: (id) => serviciosDe(Prisma.sql`s."proyecto_id" = ${id}::int`),
@@ -193,6 +194,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."lenguaje_framework" AS lenguaje_framework, e."version_lenguaje" AS version_lenguaje,
       e."repositorio" AS repositorio, e."es_propia" AS es_propia, e."propietario" AS propietario,
       e."host_fqdn" AS host_fqdn, sv."nombre" AS servidor_virtual,
+      t."motivo_creacion" AS motivo_creacion,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
     relaciones: { ...relacionesDelServicio, ...relacionesDeDependencia },
   },
@@ -212,6 +214,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."lenguaje_framework" AS lenguaje_framework, e."version_lenguaje" AS version_lenguaje,
       e."repositorio" AS repositorio, e."propietario" AS propietario,
       sv."nombre" AS servidor_virtual,
+      t."motivo_creacion" AS motivo_creacion,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
     relaciones: { ...relacionesDelServicio, ...relacionesDeDependencia },
   },
@@ -229,6 +232,7 @@ export const DEFINICIONES_DETALLE: Record<EntidadListado, DefinicionDetalle> = {
       e."puerto" AS puerto, e."en_contenedor" AS en_contenedor, e."ruta_servidor" AS ruta_servidor,
       e."usuario_bd" AS usuario_bd, er."nombre" AS estado_respaldo, c."nombre" AS criticidad,
       sv."nombre" AS servidor_virtual,
+      t."motivo_creacion" AS motivo_creacion,
       to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
     relaciones: {
       ...relacionesDelServicio,

@@ -84,6 +84,10 @@ export interface SolicitudAtencion {
   /** The reason and who wrote it, while it is pendiente or once cancelled. */
   aviso: { motivo: string; usuario: string; fecha: string } | null;
   editadaDespuesDeAsignar: boolean;
+  /** Who attends it can no longer work: reopening it needs another one. */
+  encargadoInactivo: boolean;
+  /** What keeps it from being finished (D-59); empty when nothing does. */
+  faltantes: string[];
   elementos: ElementoAtencion[];
   /** The oldest first. */
   historial: FilaHistorial[];

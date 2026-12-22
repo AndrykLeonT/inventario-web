@@ -594,6 +594,41 @@ AS $$
                        WHERE e.solicitud_id = p_solicitud AND e.servicio_id IS NOT NULL AND e.retirado_en IS NULL))
 $$;
 
+-- Efecto de cancelar sobre lo ya creado (HU-47, D-68, D-148): el proyecto nuevo y los servicios creados para la solicitud
+-- vencen mañana y lo dicen en sus Notas. El programador no escribe en el inventario, así que lo hace esta función, con los
+-- permisos de su dueño y firmado por quien cancela (app.usuario_id). No toca VM, IP, eliminados, lo que ya vence mañana o
+-- antes, ni un proyecto que use otra solicitud vigente.
+CREATE OR REPLACE FUNCTION aplicar_cancelacion(p_solicitud integer) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_manana date := hoy_local() + 1;
+    v_nota constant text := 'La solicitud de creación del programador fue cancelada';
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM solicitud s JOIN usuario u ON u.id = usuario_actual()
+        WHERE s.id = p_solicitud AND s.estado = 'cancelado'
+          AND (s.creado_por_id = u.id OR s.asignado_a_id = u.id OR u.rol = 'administrador')
+    ) THEN
+        RAISE EXCEPTION 'Solo quien cancela la solicitud aplica su efecto' USING ERRCODE = '42501';
+    END IF;
+
+    UPDATE servicio sv
+       SET fecha_vencimiento = v_manana, notas = concat_ws(E'\n', nullif(sv.notas, ''), v_nota)
+     WHERE sv.id IN (SELECT e.servicio_id FROM elemento_solicitado e
+                     WHERE e.solicitud_id = p_solicitud AND e.retirado_en IS NULL AND e.servicio_id IS NOT NULL)
+       AND sv.eliminado_en IS NULL
+       AND (sv.fecha_vencimiento IS NULL OR sv.fecha_vencimiento > v_manana);
+
+    UPDATE proyecto p
+       SET fecha_vencimiento = v_manana, notas = concat_ws(E'\n', nullif(p.notas, ''), v_nota)
+     WHERE p.solicitud_origen_id = p_solicitud
+       AND p.eliminado_en IS NULL
+       AND (p.fecha_vencimiento IS NULL OR p.fecha_vencimiento > v_manana)
+       AND NOT EXISTS (SELECT 1 FROM solicitud s WHERE s.proyecto_id = p.id AND s.id <> p_solicitud
+                       AND s.estado NOT IN ('finalizado', 'cancelado'));
+END $$;
+
 CREATE FUNCTION proteger_proyecto_creado() RETURNS trigger
     LANGUAGE plpgsql
 AS $$
