@@ -14,3 +14,4 @@ export * from './listados.js';
 export * from './detalle.js';
 export * from './historial.js';
 export * from './altas.js';
+export * from './edicion.js';

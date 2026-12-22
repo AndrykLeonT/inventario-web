@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     NOMBRE_REGISTRO_MAX,
     NOTAS_MAX,
@@ -14,9 +15,11 @@
     validarValorCatalogo,
     type AltaServidorInput,
     type Sugerencia,
+    type ValoresEdicion,
     type ValorCatalogoAlta,
   } from '@inventario/shared';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
+  import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
   import Checkbox from '../ui/Checkbox.svelte';
@@ -36,9 +39,13 @@
     onSubmit: (datos: AltaServidorInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** Editing (HU-49): what the form starts with; without it, it is the alta. «¿…activo?» is not asked: Activar o Inactivar changes it. */
+    inicial?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+  /** What the form starts with, read once: the form is not reset if the record changes under it. */
+  const partida = untrack(() => inicial);
 
   type Campo =
     | 'nombre'
@@ -57,25 +64,30 @@
     | 'notas'
     | 'general';
 
-  let nombre = $state('');
-  let cpu = $state('');
-  let memoria = $state('');
-  let discos = $state('');
-  let espacio = $state('');
-  let soTexto = $state('');
-  let soElegido = $state<Sugerencia | null>(null);
-  let dockerTexto = $state(VERSION_DOCKER_PREDETERMINADA);
-  let dockerElegido = $state<Sugerencia | null>(null);
-  let composeTexto = $state(VERSION_COMPOSE_PREDETERMINADA);
-  let composeElegido = $state<Sugerencia | null>(null);
-  let hostTexto = $state('');
-  let hostElegido = $state<Sugerencia | null>(null);
-  let ipTexto = $state('');
-  let ipElegida = $state<Sugerencia | null>(null);
-  let migrarNube = $state(false);
-  let convertirContenedor = $state(false);
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let cpu = $state(textoInicial(partida, 'cpu'));
+  let memoria = $state(textoInicial(partida, 'memoriaGb'));
+  let discos = $state(textoInicial(partida, 'numDiscos'));
+  let espacio = $state(textoInicial(partida, 'espacioDiscoGb'));
+  let soTexto = $state(elegidoInicial(partida, 'sistemaOperativo')?.valor ?? '');
+  let soElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'sistemaOperativo'));
+  // Editing, what the record has (even nothing); in the alta, the default version
+  let dockerTexto = $state(
+    partida ? (elegidoInicial(partida, 'versionDocker')?.valor ?? '') : VERSION_DOCKER_PREDETERMINADA,
+  );
+  let dockerElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'versionDocker'));
+  let composeTexto = $state(
+    partida ? (elegidoInicial(partida, 'versionCompose')?.valor ?? '') : VERSION_COMPOSE_PREDETERMINADA,
+  );
+  let composeElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'versionCompose'));
+  let hostTexto = $state(elegidoInicial(partida, 'hostFisicoId')?.valor ?? '');
+  let hostElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'hostFisicoId'));
+  let ipTexto = $state(elegidoInicial(partida, 'ipId')?.valor ?? '');
+  let ipElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'ipId'));
+  let migrarNube = $state(sinoInicial(partida, 'migrarNube', false));
+  let convertirContenedor = $state(sinoInicial(partida, 'convertirContenedor', false));
   let activo = $state('si');
-  let notas = $state('');
+  let notas = $state(textoInicial(partida, 'notas'));
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -316,6 +328,7 @@
       {/snippet}
     </FormField>
 
+    {#if !inicial}
     <FormField
       id="activo"
       label="¿El servidor está activo?"
@@ -330,6 +343,7 @@
         </Select>
       {/snippet}
     </FormField>
+    {/if}
   </div>
 
   <div class="flex flex-wrap gap-x-8 gap-y-2">
@@ -345,6 +359,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear servidor virtual</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : 'Crear servidor virtual'}</Button>
   </div>
 </form>

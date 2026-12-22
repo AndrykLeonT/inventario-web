@@ -2,6 +2,8 @@
   /** A row of the block as the form holds it: all texts, and a key that does not change while the row exists. */
   export interface FilaRespaldo {
     clave: number;
+    /** The number of the respaldo when the base de datos is edited: a row without it is a new respaldo. */
+    id?: number;
     nombre: string;
     ubicacion: string;
     ruta: string;

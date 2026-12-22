@@ -391,6 +391,29 @@ Con esta tarea el detalle del proyecto y el de la VM incluyen sus bases de datos
 
 Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, que reutiliza `ServicioService.reemplazarRelaciones()`.
 
+## 6.17 Activar o inactivar un registro (HU-45, D-130)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `PATCH /api/inventario/:entidad/:id/estado` | Cambia el estado de uno de los nueve tipos; solo DBA y administrador. Una entidad o un id que no pueden existir son 404; un cuerpo sin `activo` booleano es 400. | `apps/api/src/inventario/estado/` |
+| `EstadoService.cambiar()` | Un `UPDATE` que solo toca un registro vigente y en el estado contrario; si no cambió, lee el registro para decir por qué (404, `registro_eliminado` o `estado_sin_cambio`). El trigger del historial escribe `activar` o `inactivar`. | `estado.service.ts` |
+| `cambiarEstado()` y `confirmacionDeEstado()` | La llamada a la API y las palabras del diálogo. | `apps/web/src/lib/estado.ts` |
+| `DetalleRegistro` y la pantalla del detalle | El botón se enciende cuando recibe `onCambiarEstado`; la pantalla confirma, cambia, avisa y vuelve a leer el registro y su historial. | `DetalleRegistro.svelte`, `[id=entero]/+page.svelte` |
+
+
+## 6.18 Editar con el mismo formulario del alta (HU-49, D-131)
+
+| Pieza | Qué hace | Dónde |
+|---|---|---|
+| `GET /api/inventario/:entidad/:id/edicion` | Da los valores del formulario con los nombres del alta (lo elegido como `{ id, valor }`) y `actualizadoEn` en milisegundos. Un registro eliminado es 409; uno que no existe o un tipo que todavía no se edita, 404. | `apps/api/src/inventario/edicion/` (`edicion.registry.ts` tiene una consulta por tipo) |
+| `PUT /api/inventario/:entidad/:id` | Recibe el cuerpo del alta más `actualizadoEn`; `parseEdicionDto` lo valida con `parseAltaDto` (sin preguntar «activo»). | `edicion.controller.ts`, `edicion.dto.ts` |
+| `AltaService.editar()` | Una transacción con un `cambio_id`: bloquea la fila, la compara con `actualizadoEn` y guarda con la misma lógica del alta (`guardar()` crea o actualiza). Nunca escribe el estado. | `alta.service.ts` |
+| Servicios y relaciones | `actualizarServicioEn()` actualiza el servicio y su extensión; `guardarRelaciones(..., reemplazar)` deja exactamente las listas «Consume» y «Consulta» (sin tocar las que siguen). El proyecto de un servicio no se cambia. | `servicio.ts`, `alta.service.ts` |
+| Respaldos | `conciliarRespaldos()`: la lista que llega es la que queda; actualiza el que cambió, crea el nuevo (sin número) y elimina de forma lógica el que ya no viene. El historial de la base incluye los respaldos como campos suyos. | `alta.service.ts`, `historial.service.ts` |
+| `ENTIDADES_EDICION` | Los tipos que se editan (los nueve). | `packages/shared/src/edicion.ts` |
+| Formularios con `inicial` | Empiezan con los valores del registro, dicen «Guardar cambios» y no preguntan «¿…activo?». | `apps/web/src/lib/components/inventario/`, `apps/web/src/lib/edicion.ts` |
+| Pantalla `/editar` y botón «Editar» | Lee el formulario, guarda con el momento recibido y vuelve al detalle con «Cambios guardados». | `[id=entero]/editar/+page.svelte`, `DetalleRegistro.svelte` |
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -473,6 +496,8 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-13 | Hecha | Bases de datos con respaldos: `base_datos` en el listado, el detalle, el historial y `POST /api/inventario/:entidad`; pantallas `/inventario/bases-de-datos` y `/nueva` con `BaseDatosForm.svelte` y `RespaldosCampos.svelte`; servicio, extensión y respaldos en una transacción con un solo `cambio_id`, estado del respaldo que se elige o se agrega, y los respaldos en el detalle (D-127). |
 | HU-14 | Hecha | Dependencias entre servicios: `consume` y `consulta` en el alta de aplicaciones y APIs, destinos validados por tipo, las dos direcciones en el detalle y las sugerencias `servicio_consumible` y `base_datos` («Nombre · Proyecto»). Editar y ver el historial de las relaciones llega con HU-49 (D-128). |
 | HU-44.1 | Hecha | «¿Activo?» y Notas en el alta de los nueve tipos: ya estaban en cada formulario; se corrigió el texto de ayuda (un inactivo se sigue ofreciendo) y se agregaron `altaComun.spec.ts` y `alta-estado.spec.ts` (D-129). La pregunta de origen es HU-44.2. |
+| HU-45 | Hecha | Activar o inactivar los nueve tipos: `PATCH /api/inventario/:entidad/:id/estado` (`EstadoService`, un solo `UPDATE`), confirmación y aviso en el detalle (D-130). |
+| HU-49 | Hecha | Editar con el mismo formulario del alta, los nueve tipos (`EdicionController`, `AltaService.editar()`, formularios con `inicial`, pantalla `/editar`; D-131). |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

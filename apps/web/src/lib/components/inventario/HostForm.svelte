@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     DESCRIPCION_MAX,
     NOMBRE_HOST_MAX,
@@ -10,8 +11,10 @@
     validarUbicacion,
     type AltaHostInput,
     type Sugerencia,
+    type ValoresEdicion,
   } from '@inventario/shared';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
+  import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
@@ -29,19 +32,23 @@
     onSubmit: (datos: AltaHostInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** Editing (HU-49): what the form starts with; without it, it is the alta. «¿…activo?» is not asked: Activar o Inactivar changes it. */
+    inicial?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+  /** What the form starts with, read once: the form is not reset if the record changes under it. */
+  const partida = untrack(() => inicial);
 
   type Campo = 'nombre' | 'descripcion' | 'ipId' | 'ubicacion' | 'activo' | 'notas' | 'general';
 
-  let nombre = $state('');
-  let descripcion = $state('');
-  let ipTexto = $state('');
-  let ipElegida = $state<Sugerencia | null>(null);
-  let ubicacion = $state('');
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let descripcion = $state(textoInicial(partida, 'descripcion'));
+  let ipTexto = $state(elegidoInicial(partida, 'ipId')?.valor ?? '');
+  let ipElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'ipId'));
+  let ubicacion = $state(textoInicial(partida, 'ubicacion'));
   let activo = $state('si');
-  let notas = $state('');
+  let notas = $state(textoInicial(partida, 'notas'));
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -166,6 +173,7 @@
       {/snippet}
     </FormField>
 
+    {#if !inicial}
     <FormField
       id="activo"
       label="¿El host está activo?"
@@ -180,6 +188,7 @@
         </Select>
       {/snippet}
     </FormField>
+    {/if}
   </div>
 
   <FormField id="notas" label="Notas" error={errores.notas}>
@@ -190,6 +199,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear host físico</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : 'Crear host físico'}</Button>
   </div>
 </form>

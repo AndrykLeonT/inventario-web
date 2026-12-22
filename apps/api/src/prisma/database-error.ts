@@ -62,7 +62,11 @@ export type RegistroConflictKind =
   /** Editing a solicitud with a version that is no longer the current one: someone saved first (HT-19). */
   | 'version_desactualizada'
   /** Deleting a value of a catalog that records still use (HT-11, D-90): it can only be deactivated. */
-  | 'en_uso';
+  | 'en_uso'
+  /** Activating or inactivating a record that already has that state (HU-45, D-130). */
+  | 'estado_sin_cambio'
+  /** Changing the state of a record that is deleted (HU-45, D-130). */
+  | 'registro_eliminado';
 
 export class RegistroConflictError extends Error {
   constructor(

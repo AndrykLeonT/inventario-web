@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     HOST_FQDN_MAX,
     RELACIONES_MAX,
@@ -16,8 +17,10 @@
     type AltaAplicacionInput,
     type Sugerencia,
     type ValorCatalogoAlta,
+    type ValoresEdicion,
   } from '@inventario/shared';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
+  import { elegidoInicial, listaInicial, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
@@ -38,9 +41,13 @@
     onSubmit: (datos: AltaAplicacionInput | AltaApiInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** The values of the servicio that is edited (HU-49): the form starts with them; its proyecto does not change. */
+    inicial?: ValoresEdicion;
   }
 
-  let { tipo, onSubmit, onCancel, cliente = api }: Props = $props();
+  let { tipo, onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+
+  const partida = untrack(() => inicial);
 
   type Campo =
     | 'nombre'
@@ -70,32 +77,37 @@
   const esApi = $derived(tipo === 'api');
   const etiquetaTipo = $derived(esApi ? 'API' : 'aplicación');
 
-  let nombre = $state('');
-  let proyectoTexto = $state('');
-  let proyectoElegido = $state<Sugerencia | null>(null);
-  let tipoComponenteTexto = $state('');
-  let tipoComponenteElegido = $state<Sugerencia | null>(null);
-  let arquitecturaTexto = $state('');
-  let arquitecturaElegida = $state<Sugerencia | null>(null);
-  let estiloTexto = $state('');
-  let estiloElegido = $state<Sugerencia | null>(null);
-  let versionApi = $state('');
-  let despliegueTexto = $state('');
-  let despliegueElegido = $state<Sugerencia | null>(null);
-  let criticidadTexto = $state('');
-  let criticidadElegida = $state<Sugerencia | null>(null);
-  let lenguajeFramework = $state('');
-  let versionLenguaje = $state('');
-  let repositorio = $state('');
-  let esPropia = $state('');
-  let propietario = $state('');
-  let hostFqdn = $state('');
-  let servidorTexto = $state('');
-  let servidorElegido = $state<Sugerencia | null>(null);
-  let consume = $state<Sugerencia[]>([]);
-  let consulta = $state<Sugerencia[]>([]);
+  /** The text that a list field shows and what it has chosen, from the record that is edited. */
+  const elegido = (campo: string) => elegidoInicial(partida, campo);
+  const textoDe = (campo: string) => elegido(campo)?.valor ?? '';
+  const propia = partida?.['esPropia'];
+
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let proyectoTexto = $state(textoDe('proyectoId'));
+  let proyectoElegido = $state<Sugerencia | null>(elegido('proyectoId'));
+  let tipoComponenteTexto = $state(textoDe('tipoComponente'));
+  let tipoComponenteElegido = $state<Sugerencia | null>(elegido('tipoComponente'));
+  let arquitecturaTexto = $state(textoDe('arquitectura'));
+  let arquitecturaElegida = $state<Sugerencia | null>(elegido('arquitectura'));
+  let estiloTexto = $state(textoDe('estilo'));
+  let estiloElegido = $state<Sugerencia | null>(elegido('estilo'));
+  let versionApi = $state(textoInicial(partida, 'versionApi'));
+  let despliegueTexto = $state(textoDe('despliegue'));
+  let despliegueElegido = $state<Sugerencia | null>(elegido('despliegue'));
+  let criticidadTexto = $state(textoDe('criticidad'));
+  let criticidadElegida = $state<Sugerencia | null>(elegido('criticidad'));
+  let lenguajeFramework = $state(textoInicial(partida, 'lenguajeFramework'));
+  let versionLenguaje = $state(textoInicial(partida, 'versionLenguaje'));
+  let repositorio = $state(textoInicial(partida, 'repositorio'));
+  let esPropia = $state(typeof propia === 'boolean' ? (propia ? 'si' : 'no') : '');
+  let propietario = $state(textoInicial(partida, 'propietario'));
+  let hostFqdn = $state(textoInicial(partida, 'hostFqdn'));
+  let servidorTexto = $state(textoDe('servidorVirtualId'));
+  let servidorElegido = $state<Sugerencia | null>(elegido('servidorVirtualId'));
+  let consume = $state<Sugerencia[]>(listaInicial(partida, 'consume'));
+  let consulta = $state<Sugerencia[]>(listaInicial(partida, 'consulta'));
   let activo = $state('si');
-  let notas = $state('');
+  let notas = $state(textoInicial(partida, 'notas'));
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -232,11 +244,14 @@
       label="Proyecto"
       required
       error={errores.proyectoId}
-      hint="El proyecto tiene que existir: se crea en Proyectos."
+      hint={inicial
+        ? 'El proyecto de un servicio no se puede cambiar.'
+        : 'El proyecto tiene que existir: se crea en Proyectos.'}
     >
       {#snippet control(field)}
         <Datalist
           {...field}
+          disabled={!!inicial}
           entidad="proyecto"
           bind:value={proyectoTexto}
           bind:seleccion={proyectoElegido}
@@ -442,20 +457,22 @@
       {/snippet}
     </FormField>
 
-    <FormField
-      id="activo"
-      label={esApi ? '¿La API está activa?' : '¿La aplicación está activa?'}
-      required
-      error={errores.activo}
-      hint="Una inactiva se conserva y se sigue ofreciendo al capturar otros registros."
-    >
-      {#snippet control(field)}
-        <Select {...field} bind:value={activo}>
-          <option value="si">Sí</option>
-          <option value="no">No</option>
-        </Select>
-      {/snippet}
-    </FormField>
+    {#if !inicial}
+      <FormField
+        id="activo"
+        label={esApi ? '¿La API está activa?' : '¿La aplicación está activa?'}
+        required
+        error={errores.activo}
+        hint="Una inactiva se conserva y se sigue ofreciendo al capturar otros registros."
+      >
+        {#snippet control(field)}
+          <Select {...field} bind:value={activo}>
+            <option value="si">Sí</option>
+            <option value="no">No</option>
+          </Select>
+        {/snippet}
+      </FormField>
+    {/if}
   </div>
 
   <section class="flex flex-col gap-5" aria-labelledby="titulo-relaciones">
@@ -506,6 +523,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear {etiquetaTipo}</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : `Crear ${etiquetaTipo}`}</Button>
   </div>
 </form>

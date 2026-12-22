@@ -446,6 +446,12 @@ function parseRespaldos(valor: unknown, campos: Campos): AltaRespaldoInput[] {
       }
       return valorTexto;
     };
+    // Editing, the row says which respaldo it is; in an alta the service refuses it
+    let id: number | undefined;
+    if (dato['id'] !== undefined && dato['id'] !== null) {
+      if (idValido(dato['id'])) id = dato['id'];
+      else campos[`respaldos.${i}`] = 'El respaldo no es válido.';
+    }
     const nombre = texto('nombre', RESPALDO_NOMBRE_MAX, 'El nombre del respaldo');
     const ubicacion = texto('ubicacion', RESPALDO_UBICACION_MAX, 'La ubicación');
     const ruta = texto('ruta', RESPALDO_RUTA_MAX, 'La ruta');
@@ -460,6 +466,7 @@ function parseRespaldos(valor: unknown, campos: Campos): AltaRespaldoInput[] {
       campos[`respaldos.${i}`] = 'Escribe al menos un dato del respaldo o quita la fila.';
     }
     respaldos.push({
+      ...(id !== undefined && { id }),
       ...(nombre !== undefined && { nombre }),
       ...(ubicacion !== undefined && { ubicacion }),
       ...(ruta !== undefined && { ruta }),

@@ -154,8 +154,8 @@
 | [ ] | HU-50 | API: alta, detalle, edición y eliminación. | M | M | HU-12 |
 | [x] | HU-14 | Dependencias entre servicios (consume y consulta). Al editar, las filas de `servicio_relacion` se reemplazan y el cambio queda en el historial. | S | M | HU-12, HU-13 |
 | [x] | HU-44.1 | Paso 1 del alta: "¿activo?" y Notas, sin la pregunta de origen todavía. | S | M | HU-12 |
-| [ ] | HU-45 | Activar o inactivar un registro (los nueve tipos). | S | M | HU-44.1 |
-| [ ] | HU-49 | Editar un registro con el mismo formulario del alta (los nueve tipos). | M | M | HU-12, HU-44.1 |
+| [x] | HU-45 | Activar o inactivar un registro (los nueve tipos). | S | M | HU-44.1 |
+| [x] | HU-49 | Editar un registro con el mismo formulario del alta (los nueve tipos). En tres cortes: Hecha en tres cortes: A (red, VLAN, IP, host y servidor virtual), B (proyecto, aplicación y API) y C (base de datos con sus respaldos). | M | M | HU-12, HU-44.1 |
 | [ ] | HU-15 | Eliminación lógica y restauración con motivo (los nueve tipos). | M | M | HT-06, HU-17, HU-49 |
 
 **Terminado cuando:** se da de alta un proyecto con una aplicación, una API y una BD relacionadas entre sí y con su VM; los **nueve** tipos del inventario se editan, activan o inactivan, eliminan y restauran con motivo; el historial muestra cada cambio; y un DBA no puede eliminar con dependientes vigentes.

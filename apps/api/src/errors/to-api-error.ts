@@ -36,6 +36,8 @@ const CONFLICT_STATUS: Record<RegistroConflictKind, 409 | 422> = {
   nombre_duplicado: 409,
   version_desactualizada: 409,
   en_uso: 409,
+  estado_sin_cambio: 409,
+  registro_eliminado: 409,
   motivo_requerido: 422,
   extension_faltante: 422,
   tipo_extension_invalido: 422,

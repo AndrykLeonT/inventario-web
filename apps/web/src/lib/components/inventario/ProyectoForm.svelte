@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { elegidoInicial, textoInicial } from '#lib/edicion.ts';
   import {
     DESCRIPCION_PROYECTO_MAX,
     NOMBRE_REGISTRO_MAX,
@@ -12,6 +13,7 @@
     type AltaProyectoInput,
     type Sugerencia,
     type ValorCatalogoAlta,
+    type ValoresEdicion,
   } from '@inventario/shared';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
   import Alert from '../ui/Alert.svelte';
@@ -31,9 +33,13 @@
     onSubmit: (datos: AltaProyectoInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** The values of the proyecto that is edited (HU-49): the form starts with them and does not ask «¿activo?». */
+    inicial?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+
+  const partida = untrack(() => inicial);
 
   type Campo =
     | 'nombre'
@@ -44,14 +50,14 @@
     | 'notas'
     | 'general';
 
-  let nombre = $state('');
-  let descripcion = $state('');
-  let dependenciaTexto = $state('');
-  let dependenciaElegida = $state<Sugerencia | null>(null);
-  let areaTexto = $state('');
-  let areaElegida = $state<Sugerencia | null>(null);
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let descripcion = $state(textoInicial(partida, 'descripcion'));
+  let dependenciaTexto = $state(elegidoInicial(partida, 'dependencia')?.valor ?? '');
+  let dependenciaElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'dependencia'));
+  let areaTexto = $state(elegidoInicial(partida, 'area')?.valor ?? '');
+  let areaElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'area'));
   let activo = $state('si');
-  let notas = $state('');
+  let notas = $state(textoInicial(partida, 'notas'));
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -193,20 +199,22 @@
       {/snippet}
     </FormField>
 
-    <FormField
-      id="activo"
-      label="¿El proyecto está activo?"
-      required
-      error={errores.activo}
-      hint="Uno inactivo se conserva y se sigue ofreciendo al capturar otros registros."
-    >
-      {#snippet control(field)}
-        <Select {...field} bind:value={activo}>
-          <option value="si">Sí</option>
-          <option value="no">No</option>
-        </Select>
-      {/snippet}
-    </FormField>
+    {#if !inicial}
+      <FormField
+        id="activo"
+        label="¿El proyecto está activo?"
+        required
+        error={errores.activo}
+        hint="Uno inactivo se conserva y se sigue ofreciendo al capturar otros registros."
+      >
+        {#snippet control(field)}
+          <Select {...field} bind:value={activo}>
+            <option value="si">Sí</option>
+            <option value="no">No</option>
+          </Select>
+        {/snippet}
+      </FormField>
+    {/if}
   </div>
 
   <FormField id="descripcion" label="Descripción" error={errores.descripcion}>
@@ -229,6 +237,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear proyecto</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : 'Crear proyecto'}</Button>
   </div>
 </form>

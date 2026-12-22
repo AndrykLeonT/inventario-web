@@ -76,6 +76,39 @@ export async function crearServicioEn(
   return { id: servicio_id, tipo: input.tipo };
 }
 
+/**
+ * Edits the servicio and its extension inside the transaction that the caller already has (HU-49): the same two rows as
+ * `crearServicioEn`, each one updated. The type, the proyecto and the state are not written: a servicio does not change
+ * type or proyecto, and the state changes with Activar o Inactivar. `tipo` has to be the one of the servicio: the
+ * extension of another type does not exist, and the update fails.
+ */
+export async function actualizarServicioEn(
+  tx: Tx,
+  id: number,
+  input: {
+    servicio: Pick<DatosServicio, 'nombre' | 'criticidad_id' | 'servidor_virtual_id' | 'notas'>;
+    extension:
+      | { tipo: 'aplicacion'; datos: DatosAplicacion }
+      | { tipo: 'api'; datos: DatosApi }
+      | { tipo: 'base_datos'; datos: DatosBaseDatos };
+  },
+): Promise<void> {
+  await tx.servicio.update({ where: { id }, data: input.servicio, select: { id: true } });
+  const where = { servicio_id: id };
+  const select = { servicio_id: true } as const;
+  switch (input.extension.tipo) {
+    case 'aplicacion':
+      await tx.aplicacion.update({ where, data: input.extension.datos, select });
+      break;
+    case 'api':
+      await tx.api.update({ where, data: input.extension.datos, select });
+      break;
+    case 'base_datos':
+      await tx.base_datos.update({ where, data: input.extension.datos, select });
+      break;
+  }
+}
+
 /** Who consumes or queries whom (D-80): an id of a servicio and the ids it points to. */
 export function validateRelaciones(origenId: unknown, destinoIds: unknown): number[] {
   const isId = (n: unknown): n is number =>

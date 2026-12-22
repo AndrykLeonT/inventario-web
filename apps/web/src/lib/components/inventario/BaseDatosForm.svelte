@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     MOTOR_MAX,
     NOMBRE_REGISTRO_MAX,
@@ -19,8 +20,10 @@
     type AltaRespaldoInput,
     type Sugerencia,
     type ValorCatalogoAlta,
+    type ValoresEdicion,
   } from '@inventario/shared';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
+  import { elegidoInicial, respaldosIniciales, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
@@ -28,7 +31,7 @@
   import Input from '../ui/Input.svelte';
   import Select from '../ui/Select.svelte';
   import Textarea from '../ui/Textarea.svelte';
-  import RespaldosCampos, { type FilaRespaldo } from './RespaldosCampos.svelte';
+  import RespaldosCampos, { filaVacia, type FilaRespaldo } from './RespaldosCampos.svelte';
 
   // The form of a base de datos (design Inv-Form-Bd, HU-13, D-127): the new one, with its respaldos. It only collects
   // and shows; calling the API is the business of the screen. The proyecto and the virtual server are chosen among the
@@ -39,9 +42,16 @@
     onSubmit: (datos: AltaBaseDatosInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** The values of the base de datos that is edited (HU-49): the form starts with them, with its respaldos; the proyecto does not change. */
+    inicial?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+
+  const partida = untrack(() => inicial);
+  const elegido = (campo: string) => elegidoInicial(partida, campo);
+  const textoDe = (campo: string) => elegido(campo)?.valor ?? '';
+  const contenedor = partida?.['enContenedor'];
 
   type Campo =
     | 'nombre'
@@ -59,24 +69,34 @@
     | 'notas'
     | 'general';
 
-  let nombre = $state('');
-  let proyectoTexto = $state('');
-  let proyectoElegido = $state<Sugerencia | null>(null);
-  let motor = $state('');
-  let version = $state('');
-  let puerto = $state('');
-  let enContenedor = $state('');
-  let rutaServidor = $state('');
-  let usuarioBd = $state('');
-  let estadoTexto = $state('');
-  let estadoElegido = $state<Sugerencia | null>(null);
-  let criticidadTexto = $state('');
-  let criticidadElegida = $state<Sugerencia | null>(null);
-  let servidorTexto = $state('');
-  let servidorElegido = $state<Sugerencia | null>(null);
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let proyectoTexto = $state(textoDe('proyectoId'));
+  let proyectoElegido = $state<Sugerencia | null>(elegido('proyectoId'));
+  let motor = $state(textoInicial(partida, 'motor'));
+  let version = $state(textoInicial(partida, 'version'));
+  let puerto = $state(textoInicial(partida, 'puerto'));
+  let enContenedor = $state(typeof contenedor === 'boolean' ? (contenedor ? 'si' : 'no') : '');
+  let rutaServidor = $state(textoInicial(partida, 'rutaServidor'));
+  let usuarioBd = $state(textoInicial(partida, 'usuarioBd'));
+  let estadoTexto = $state(textoDe('estadoRespaldo'));
+  let estadoElegido = $state<Sugerencia | null>(elegido('estadoRespaldo'));
+  let criticidadTexto = $state(textoDe('criticidad'));
+  let criticidadElegida = $state<Sugerencia | null>(elegido('criticidad'));
+  let servidorTexto = $state(textoDe('servidorVirtualId'));
+  let servidorElegido = $state<Sugerencia | null>(elegido('servidorVirtualId'));
   let activo = $state('si');
-  let notas = $state('');
-  let filas = $state<FilaRespaldo[]>([]);
+  let notas = $state(textoInicial(partida, 'notas'));
+  let filas = $state<FilaRespaldo[]>(
+    respaldosIniciales(partida).map((r) => ({
+      ...filaVacia(),
+      id: r.id,
+      nombre: r.nombre ?? '',
+      ubicacion: r.ubicacion ?? '',
+      ruta: r.ruta ?? '',
+      frecuencia: r.frecuencia ?? '',
+      notas: r.notas ?? '',
+    })),
+  );
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
   /** The errors of the respaldos by row of the screen and field (`1.ubicacion`, or `1` for the whole row). */
@@ -129,6 +149,10 @@
 
     const respaldos: Record<string, string> = {};
     filas.forEach((f, i) => {
+      // A respaldo that exists is not emptied: to take it away, it is removed
+      if (f.id !== undefined && !tieneAlgo(f)) {
+        respaldos[`${i}`] = 'Escribe al menos un dato del respaldo o quítalo.';
+      }
       for (const [campo, valor, max, etiqueta] of [
         ['nombre', f.nombre, RESPALDO_NOMBRE_MAX, 'El nombre del respaldo'],
         ['ubicacion', f.ubicacion, RESPALDO_UBICACION_MAX, 'La ubicación'],
@@ -152,6 +176,7 @@
       if (!tieneAlgo(f)) return;
       origen.push(i);
       respaldos.push({
+        ...(f.id !== undefined && { id: f.id }),
         ...(texto(f.nombre) !== undefined && { nombre: texto(f.nombre)! }),
         ...(texto(f.ubicacion) !== undefined && { ubicacion: texto(f.ubicacion)! }),
         ...(texto(f.ruta) !== undefined && { ruta: texto(f.ruta)! }),
@@ -256,11 +281,14 @@
       label="Proyecto"
       required
       error={errores.proyectoId}
-      hint="El proyecto tiene que existir: se crea en Proyectos."
+      hint={inicial
+        ? 'El proyecto de un servicio no se puede cambiar.'
+        : 'El proyecto tiene que existir: se crea en Proyectos.'}
     >
       {#snippet control(field)}
         <Datalist
           {...field}
+          disabled={!!inicial}
           entidad="proyecto"
           bind:value={proyectoTexto}
           bind:seleccion={proyectoElegido}
@@ -400,20 +428,22 @@
       {/snippet}
     </FormField>
 
-    <FormField
-      id="activo"
-      label="¿La base de datos está activa?"
-      required
-      error={errores.activo}
-      hint="Una inactiva se conserva y se sigue ofreciendo al capturar otros registros."
-    >
-      {#snippet control(field)}
-        <Select {...field} bind:value={activo}>
-          <option value="si">Sí</option>
-          <option value="no">No</option>
-        </Select>
-      {/snippet}
-    </FormField>
+    {#if !inicial}
+      <FormField
+        id="activo"
+        label="¿La base de datos está activa?"
+        required
+        error={errores.activo}
+        hint="Una inactiva se conserva y se sigue ofreciendo al capturar otros registros."
+      >
+        {#snippet control(field)}
+          <Select {...field} bind:value={activo}>
+            <option value="si">Sí</option>
+            <option value="no">No</option>
+          </Select>
+        {/snippet}
+      </FormField>
+    {/if}
   </div>
 
   <RespaldosCampos bind:filas errores={erroresRespaldos} />
@@ -426,6 +456,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear base de datos</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : 'Crear base de datos'}</Button>
   </div>
 </form>

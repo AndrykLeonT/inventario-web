@@ -1,7 +1,7 @@
 // The detail of a record (HU-17): the header, the three tabs and what each one draws. It only draws what it is given.
-import { render, screen, within } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CampoMostrado, GrupoMostrado, Pestana } from '#lib/detalle.ts';
 import DetalleRegistro from './DetalleRegistro.svelte';
 
@@ -72,6 +72,37 @@ describe('the header', () => {
     expect(botones.map((b) => b.textContent!.trim())).toEqual(['Editar', 'Inactivar', 'Eliminar']);
     expect(botones.every((b) => b.disabled)).toBe(true);
     expect(botones.every((b) => b.title === 'Todavía no disponible')).toBe(true);
+  });
+
+  it('«Inactivar» is on when the screen gives what it does, and the others stay off (HU-45)', async () => {
+    const onCambiarEstado = vi.fn();
+    render(DetalleRegistro, props({ onCambiarEstado }));
+    const acciones = within(screen.getByRole('group', { name: 'Acciones' }));
+    const inactivar = acciones.getByRole('button', { name: 'Inactivar' }) as HTMLButtonElement;
+    expect(inactivar.disabled).toBe(false);
+    expect(inactivar.title).toBe('');
+    await fireEvent.click(inactivar);
+    expect(onCambiarEstado).toHaveBeenCalledTimes(1);
+    for (const name of ['Editar', 'Eliminar']) {
+      expect((acciones.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+
+  it('«Editar» is on when the screen gives what it does (HU-49)', async () => {
+    const onEditar = vi.fn();
+    render(DetalleRegistro, props({ onEditar }));
+    const editar = within(screen.getByRole('group', { name: 'Acciones' })).getByRole('button', {
+      name: 'Editar',
+    }) as HTMLButtonElement;
+    expect(editar.disabled).toBe(false);
+    await fireEvent.click(editar);
+    expect(onEditar).toHaveBeenCalledTimes(1);
+  });
+
+  it('while the change is on its way the button waits', () => {
+    render(DetalleRegistro, props({ onCambiarEstado: vi.fn(), cambiandoEstado: true }));
+    const boton = screen.getByRole('button', { name: 'Inactivar' }) as HTMLButtonElement;
+    expect(boton.disabled).toBe(true);
   });
 
   it('an inactive record offers «Activar» instead of «Inactivar»', () => {

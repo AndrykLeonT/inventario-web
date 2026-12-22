@@ -17,9 +17,11 @@
     type EntidadAlta,
     type ValorCatalogoAlta,
     type Sugerencia,
+    type ValoresEdicion,
   } from '@inventario/shared';
   import { untrack } from 'svelte';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
+  import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import { pedirDetalle } from '#lib/detalle.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
@@ -39,9 +41,13 @@
     onSubmit: (datos: AltaRedInput | AltaVlanInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** Editing (HU-49): what the form starts with; without it, it is the alta. «¿…activo?» is not asked: Activar o Inactivar changes it. */
+    inicial?: ValoresEdicion;
   }
 
-  let { entidad, onSubmit, onCancel, cliente = api }: Props = $props();
+  let { entidad, onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+  /** What the form starts with, read once: the form is not reset if the record changes under it. */
+  const partida = untrack(() => inicial);
 
   type Campo =
     | 'nombre'
@@ -54,16 +60,16 @@
     | 'notas'
     | 'general';
 
-  let nombre = $state('');
-  let fortiTexto = $state('');
-  let fortiElegido = $state<Sugerencia | null>(null);
-  let redTexto = $state('');
-  let redElegida = $state<Sugerencia | null>(null);
-  let descripcion = $state('');
-  let segmentoCidr = $state('');
-  let puertaEnlace = $state('');
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let fortiTexto = $state(elegidoInicial(partida, 'forti')?.valor ?? '');
+  let fortiElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'forti'));
+  let redTexto = $state(elegidoInicial(partida, 'redId')?.valor ?? '');
+  let redElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'redId'));
+  let descripcion = $state(textoInicial(partida, 'descripcion'));
+  let segmentoCidr = $state(textoInicial(partida, 'segmentoCidr'));
+  let puertaEnlace = $state(textoInicial(partida, 'puertaEnlace'));
   let activa = $state('si');
-  let notas = $state('');
+  let notas = $state(textoInicial(partida, 'notas'));
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -270,6 +276,7 @@
       {/snippet}
     </FormField>
 
+    {#if !inicial}
     <FormField
       id="activa"
       label={`¿La ${tipo} está activa?`}
@@ -284,6 +291,7 @@
         </Select>
       {/snippet}
     </FormField>
+    {/if}
   </div>
 
   {#if fortiDistinto}
@@ -301,6 +309,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear {tipo}</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : `Crear ${tipo}`}</Button>
   </div>
 </form>

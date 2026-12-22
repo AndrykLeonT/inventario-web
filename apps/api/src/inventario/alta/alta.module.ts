@@ -6,5 +6,6 @@ import { AltaService } from './alta.service.js';
 @Module({
   controllers: [AltaController],
   providers: [AltaService],
+  exports: [AltaService],
 })
 export class AltaModule {}

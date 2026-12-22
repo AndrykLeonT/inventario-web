@@ -12,10 +12,12 @@
     validarNotas,
     type AltaIpInput,
     type Sugerencia,
+    type ValoresEdicion,
     type ValorCatalogoAlta,
   } from '@inventario/shared';
   import { untrack } from 'svelte';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
+  import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import { pedirDetalle } from '#lib/detalle.ts';
   import Alert from '../ui/Alert.svelte';
   import Button from '../ui/Button.svelte';
@@ -35,9 +37,13 @@
     onSubmit: (datos: AltaIpInput) => Promise<void>;
     onCancel: () => void;
     cliente?: ApiClient;
+    /** Editing (HU-49): what the form starts with; without it, it is the alta. «¿…activo?» is not asked: Activar o Inactivar changes it. */
+    inicial?: ValoresEdicion;
   }
 
-  let { onSubmit, onCancel, cliente = api }: Props = $props();
+  let { onSubmit, onCancel, cliente = api, inicial }: Props = $props();
+  /** What the form starts with, read once: the form is not reset if the record changes under it. */
+  const partida = untrack(() => inicial);
 
   type Campo =
     | 'direccion'
@@ -48,14 +54,14 @@
     | 'notas'
     | 'general';
 
-  let direccion = $state('');
-  let vlanTexto = $state('');
-  let vlanElegida = $state<Sugerencia | null>(null);
-  let nombre = $state('');
-  let tipoTexto = $state('');
-  let tipoElegido = $state<Sugerencia | null>(null);
+  let direccion = $state(textoInicial(partida, 'direccion'));
+  let vlanTexto = $state(elegidoInicial(partida, 'vlanId')?.valor ?? '');
+  let vlanElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'vlanId'));
+  let nombre = $state(textoInicial(partida, 'nombre'));
+  let tipoTexto = $state(elegidoInicial(partida, 'tipoAsignacion')?.valor ?? '');
+  let tipoElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'tipoAsignacion'));
   let activa = $state('si');
-  let notas = $state('');
+  let notas = $state(textoInicial(partida, 'notas'));
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -215,6 +221,7 @@
       {/snippet}
     </FormField>
 
+    {#if !inicial}
     <FormField
       id="activa"
       label="¿La IP está activa?"
@@ -229,6 +236,7 @@
         </Select>
       {/snippet}
     </FormField>
+    {/if}
   </div>
 
   {#if fueraDelSegmento}
@@ -246,6 +254,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>Crear IP</Button>
+    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : 'Crear IP'}</Button>
   </div>
 </form>

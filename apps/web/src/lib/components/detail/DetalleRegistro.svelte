@@ -13,8 +13,8 @@
 
   // The detail of a record of the inventory (HU-17, D-118), the same for every kind: a header with the name and the
   // state, the actions, and three tabs (Datos, Relaciones, Historial de cambios). It only draws what it is given: the
-  // screen asks the API and writes the labels. The actions are in their place but off until the editing of the
-  // inventory arrives (H5). The history (HU-19) is what the screen gives as `historial`: only the screen asks for it.
+  // screen asks the API and writes the labels. The actions are in their place; each one is on only when the screen
+  // gives what it does: for now Editar (HU-49) and Activar o Inactivar (HU-45); Eliminar and Restaurar come with the rest of H5. The history (HU-19) is what the screen gives as `historial`: only the screen asks for it.
   interface Props {
     /** The listing the record belongs to, for the way back. */
     listadoHref: string;
@@ -42,6 +42,12 @@
     hrefPestana: (pestana: Pestana) => string;
     /** What the tab «Historial de cambios» shows. */
     historial?: Snippet;
+    /** Editar (HU-49): given, the button is on. */
+    onEditar?: () => void;
+    /** Activar or Inactivar (HU-45): given, the button is on. */
+    onCambiarEstado?: () => void;
+    /** The change of state is on its way: the button waits. */
+    cambiandoEstado?: boolean;
   }
 
   let {
@@ -62,6 +68,9 @@
     pestana,
     hrefPestana,
     historial,
+    onEditar,
+    onCambiarEstado,
+    cambiandoEstado = false,
   }: Props = $props();
 
   const PRONTO = 'Todavía no disponible';
@@ -97,8 +106,22 @@
       {#if eliminado}
         <Button variant="secondary" size="sm" disabled title={PRONTO}>Restaurar</Button>
       {:else}
-        <Button variant="secondary" size="sm" disabled title={PRONTO}>Editar</Button>
-        <Button variant="secondary" size="sm" disabled title={PRONTO}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!onEditar}
+          title={onEditar ? undefined : PRONTO}
+          onclick={onEditar}
+        >
+          Editar
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!onCambiarEstado || cambiandoEstado}
+          title={onCambiarEstado ? undefined : PRONTO}
+          onclick={onCambiarEstado}
+        >
           {inactivo ? 'Activar' : 'Inactivar'}
         </Button>
         <Button variant="secondary" size="sm" disabled title={PRONTO}>Eliminar</Button>

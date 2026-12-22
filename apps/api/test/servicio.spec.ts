@@ -291,7 +291,8 @@ describe('reemplazarRelaciones', () => {
       await s.service.reemplazarRelaciones(ADMIN, s.app, [s.bd]); // the API leaves
       const final = await relaciones(tx, s.app);
       const rows = await tx.$queryRaw<{ accion: string }[]>`
-        SELECT accion::text FROM historial_cambios WHERE tabla = 'servicio_relacion' ORDER BY id`;
+        SELECT accion::text FROM historial_cambios
+         WHERE tabla = 'servicio_relacion' AND usuario_id = ${ADMIN.usuarioId} ORDER BY id`;
       return { s, final, rows };
     });
     expect(final.map((r) => r.destino_id)).toEqual([s.bd]);

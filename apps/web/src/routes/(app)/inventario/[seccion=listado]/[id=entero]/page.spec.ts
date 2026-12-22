@@ -1,21 +1,31 @@
 // The detail of a record of the inventory (HU-17): what the screen asks of the API for each address, what it shows
 // while it waits and when something goes wrong, and that changing tab does not ask again. The API is a fake.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DetalleRespuesta } from '@inventario/shared';
 import { ApiError } from '#lib/api/client.ts';
+import DialogHost from '#lib/components/feedback/DialogHost.svelte';
+import { cambiarEstado } from '#lib/estado.ts';
+import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
+import { toast } from '#lib/feedback/toast.svelte.ts';
 import { pedirDetalle } from '#lib/detalle.ts';
 import { pedirHistorial, type HistorialRespuesta } from '#lib/historial.ts';
 import { route } from '#lib/testing/route.svelte.ts';
 import { params } from '../../../../../params.ts';
 import Page from './+page.svelte';
 
+const navegar = vi.hoisted(() => vi.fn());
+vi.mock('$app/navigation', () => ({ goto: navegar }));
 vi.mock('$app/state', async () => ({
   page: (await import('#lib/testing/route.svelte.ts')).route,
 }));
 vi.mock('#lib/historial.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/historial.ts')>()),
   pedirHistorial: vi.fn(),
+}));
+vi.mock('#lib/estado.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('#lib/estado.ts')>()),
+  cambiarEstado: vi.fn(),
 }));
 vi.mock('#lib/detalle.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/detalle.ts')>()),
@@ -88,6 +98,121 @@ beforeEach(() => {
   vi.mocked(pedirHistorial)
     .mockReset()
     .mockResolvedValue(pagina(1, 1, 2, 2));
+});
+
+afterEach(() => {
+  while (dialogs.current) dialogs.settle();
+  toast.clear();
+});
+
+describe('activate and inactivate (HU-45)', () => {
+  const dialog = (name: RegExp) => screen.findByRole('dialog', { name });
+  /** The button of the screen (in «Acciones»), not the one of the dialog. */
+  const accion = async (name: string) =>
+    fireEvent.click(
+      within(await screen.findByRole('group', { name: 'Acciones' })).getByRole('button', { name }),
+    );
+  /** The button of the dialog that is open. */
+  const confirmar = async (name: string) =>
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name }));
+  const abrir = async (search = '') => {
+    render(DialogHost);
+    open('ip', '12', search);
+    await screen.findByRole('tablist');
+  };
+
+  beforeEach(() => {
+    vi.mocked(cambiarEstado).mockReset().mockResolvedValue({ id: 12, estado: 'inactivo' });
+  });
+
+  it('asks for confirmation, inactivates, says so and shows the new state without asking again', async () => {
+    await abrir();
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ estado: 'inactivo' }));
+    await accion('Inactivar');
+    await dialog(/¿Inactivar ip «10\.88\.1\.9»\?/);
+    await confirmar('Inactivar');
+    await waitFor(() => expect(cambiarEstado).toHaveBeenCalledWith('ip', 12, false));
+    await waitFor(() => expect(screen.getByTestId('estado').textContent!.trim()).toBe('Inactivo'));
+    expect(toast.items.map((t) => t.message)).toContain('Registro inactivado');
+    expect(screen.getByRole('button', { name: 'Activar' })).toBeTruthy();
+    // The record is read again, but the screen is not cleared in the meantime
+    expect(pedirDetalle).toHaveBeenCalledTimes(2);
+  });
+
+  it('an inactive record is activated', async () => {
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ estado: 'inactivo' }));
+    vi.mocked(cambiarEstado).mockResolvedValue({ id: 12, estado: 'activo' });
+    await abrir();
+    vi.mocked(pedirDetalle).mockResolvedValue(ip());
+    await accion('Activar');
+    await dialog(/¿Activar ip/);
+    await confirmar('Activar');
+    await waitFor(() => expect(cambiarEstado).toHaveBeenCalledWith('ip', 12, true));
+    await waitFor(() => expect(screen.getByTestId('estado').textContent!.trim()).toBe('Activo'));
+    expect(toast.items.map((t) => t.message)).toContain('Registro activado');
+  });
+
+  it('«Cancelar» changes nothing', async () => {
+    await abrir();
+    await accion('Inactivar');
+    await dialog(/¿Inactivar/);
+    await confirmar('Cancelar');
+    await waitFor(() => expect(dialogs.current).toBeUndefined());
+    expect(cambiarEstado).not.toHaveBeenCalled();
+    expect(pedirDetalle).toHaveBeenCalledTimes(1);
+  });
+
+  it('if the API refuses, it shows its message and reads the record again so the screen tells the truth', async () => {
+    vi.mocked(cambiarEstado).mockRejectedValue(
+      new ApiError(409, 'estado_sin_cambio', 'El registro ya está inactivo.'),
+    );
+    await abrir();
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ estado: 'inactivo' }));
+    await accion('Inactivar');
+    await dialog(/¿Inactivar/);
+    await confirmar('Inactivar');
+    await waitFor(() =>
+      expect(toast.items.map((t) => t.message)).toContain('El registro ya está inactivo.'),
+    );
+    await waitFor(() => expect(screen.getByTestId('estado').textContent!.trim()).toBe('Inactivo'));
+  });
+
+  it('the history that was on screen is asked again, so it shows the change', async () => {
+    await abrir('?pestana=historial');
+    await waitFor(() => expect(pedirHistorial).toHaveBeenCalledTimes(1));
+    await accion('Inactivar');
+    await dialog(/¿Inactivar/);
+    await confirmar('Inactivar');
+    await waitFor(() => expect(pedirHistorial).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('Editar (HU-49)', () => {
+  it('is on for the types that can be edited and takes to the form of the record', async () => {
+    open('ip', '12');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    expect(navegar).toHaveBeenCalledWith('/inventario/ip/12/editar');
+  });
+
+  it.each([
+    ['redes', 'red'],
+    ['vlans', 'vlan'],
+    ['hosts-fisicos', 'host_fisico'],
+    ['servidores-virtuales', 'servidor_virtual'],
+    ['proyectos', 'proyecto'],
+    ['aplicaciones', 'aplicacion'],
+    ['apis', 'api'],
+    ['bases-de-datos', 'base_datos'],
+  ])('/%s: the button of the %s is on and goes to its form', async (seccion, entidad) => {
+    vi.mocked(pedirDetalle).mockResolvedValue(
+      ip({ entidad, titulo: 'X', datos: { nombre: 'X' }, relaciones: {} } as never),
+    );
+    open(seccion, '4');
+    const boton = (await screen.findByRole('button', { name: 'Editar' })) as HTMLButtonElement;
+    expect(boton.disabled).toBe(false);
+    await fireEvent.click(boton);
+    expect(navegar).toHaveBeenCalledWith(`/inventario/${seccion}/4/editar`);
+  });
 });
 
 describe('the address', () => {

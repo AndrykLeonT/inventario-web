@@ -1,9 +1,14 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
   import { page } from '$app/state';
+  import { esEntidadEdicion } from '@inventario/shared';
   import DetalleRegistro from '#lib/components/detail/DetalleRegistro.svelte';
   import HistorialCambios from '#lib/components/detail/HistorialCambios.svelte';
   import PantallaError from '#lib/components/layout/PantallaError.svelte';
   import { ApiError } from '#lib/api/client.ts';
+  import { AVISO_ESTADO, cambiarEstado, confirmacionDeEstado } from '#lib/estado.ts';
+  import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
+  import { toast } from '#lib/feedback/toast.svelte.ts';
   import {
     camposDe,
     consultaPestana,
@@ -112,6 +117,45 @@
     void cargarHistorial(seccion.entidad, id, 1);
   });
 
+  let cambiandoEstado = $state(false);
+
+  /**
+   * Activar or Inactivar (HU-45): asks, changes, says so and reads the record again (without clearing the screen).
+   * If the record was already in that state (another person did it first), the answer is shown and the record is read
+   * again so that the screen tells the truth.
+   */
+  async function alternarEstado() {
+    if (!detalle || cambiandoEstado) return;
+    const { entidad, id: registro, titulo } = detalle;
+    const activar = detalle.estado === 'inactivo';
+    const { confirmed } = await dialogs.confirm(
+      confirmacionDeEstado(DETALLES[entidad].tipo, titulo, activar),
+    );
+    if (!confirmed) return;
+    cambiandoEstado = true;
+    try {
+      const cambio = await cambiarEstado(entidad, registro, activar);
+      toast.success(AVISO_ESTADO[cambio.estado]);
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'No se pudo cambiar el estado.');
+    }
+    try {
+      const respuesta = await pedirDetalle(entidad, registro);
+      if (cargado === `${seccionClave}/${registro}`) detalle = respuesta;
+      // What the history showed is old now: it is asked again when it is on screen or when it is opened
+      historialDe = undefined;
+      datosHistorial = undefined;
+      if (pestana === 'historial') {
+        historialDe = `${seccionClave}/${registro}`;
+        void cargarHistorial(entidad, registro, 1);
+      }
+    } catch {
+      // The notice above already told what happened; the screen keeps what it had
+    } finally {
+      cambiandoEstado = false;
+    }
+  }
+
   const campos = $derived(detalle ? camposDe(detalle) : []);
   const grupos = $derived(detalle ? gruposDe(detalle) : []);
   const avisoEliminado = $derived(
@@ -144,6 +188,9 @@
     {grupos}
     {pestana}
     hrefPestana={(p) => `${base}${consultaPestana(p)}`}
+    onEditar={esEntidadEdicion(detalle.entidad) ? () => void goto(`${base}/editar`) : undefined}
+    onCambiarEstado={() => void alternarEstado()}
+    {cambiandoEstado}
   >
     {#snippet historial()}
       <HistorialCambios

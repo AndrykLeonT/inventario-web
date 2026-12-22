@@ -174,6 +174,8 @@ export const RESPALDOS_MAX = 10;
 
 /** A respaldo of a base de datos (HU-13, D-127): all of its fields are optional, but a row without any is not saved. */
 export interface AltaRespaldoInput {
+  /** Only when editing: the respaldo that the row is (a row without it is a new one; one that is not sent is removed). */
+  id?: number;
   nombre?: string;
   ubicacion?: string;
   ruta?: string;
