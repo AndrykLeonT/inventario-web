@@ -26,6 +26,8 @@ export interface BandejaFila {
   numOficio: string;
   /** The day it was sent. */
   fecha: string;
+  /** The time it was sent, `HH:mm`. */
+  hora: string;
   estado: SolicitudEstado;
   encargado: string | null;
   encargadoId: number | null;

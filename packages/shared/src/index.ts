@@ -23,5 +23,6 @@ export * from './solicitud-edicion.js';
 export * from './solicitud-asignacion.js';
 export * from './solicitud-atencion.js';
 export * from './solicitud-bandeja.js';
+export * from './vencimiento.js';
 export * from './solicitud-creacion.js';
 export * from './solicitud-estado.js';

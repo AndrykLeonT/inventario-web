@@ -46,6 +46,7 @@ const respuesta: BandejaRespuesta = {
       fecha: '2026-12-22',
       estado: 'solicitado',
       encargado: null,
+      hora: '08:30',
       encargadoId: null,
       version: 1,
       cerradaEl: null,

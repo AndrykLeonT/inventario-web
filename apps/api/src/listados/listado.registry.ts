@@ -144,7 +144,8 @@ export const DEFINICIONES: Record<EntidadListado, DefinicionListado> = {
       t."dependencia_id" AS dependencia_id, d."nombre" AS dependencia,
       t."area_id" AS area_id, a."nombre" AS area,
       (SELECT count(*)::int FROM servicio s WHERE s."proyecto_id" = t."id" AND s."eliminado_en" IS NULL) AS servicios,
-      (SELECT count(*)::int FROM solicitud so WHERE so."proyecto_id" = t."id") AS solicitudes`,
+      (SELECT count(*)::int FROM solicitud so WHERE so."proyecto_id" = t."id") AS solicitudes,
+      to_char(t."fecha_vencimiento", 'YYYY-MM-DD') AS fecha_vencimiento`,
     buscar: [
       Prisma.sql`t."nombre"`,
       Prisma.sql`t."descripcion"`,
@@ -158,6 +159,7 @@ export const DEFINICIONES: Record<EntidadListado, DefinicionListado> = {
       servicios: Prisma.sql`(SELECT count(*) FROM servicio s WHERE s."proyecto_id" = t."id" AND s."eliminado_en" IS NULL)`,
       solicitudes: Prisma.sql`(SELECT count(*) FROM solicitud so WHERE so."proyecto_id" = t."id")`,
       estado: Prisma.sql`t."estado"::text`,
+      fecha_vencimiento: Prisma.sql`t."fecha_vencimiento"`,
     },
     filtros: { dependencia_id: Prisma.sql`t."dependencia_id"`, area_id: Prisma.sql`t."area_id"` },
   },

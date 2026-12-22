@@ -86,7 +86,10 @@ export async function actualizarServicioEn(
   tx: Tx,
   id: number,
   input: {
-    servicio: Pick<DatosServicio, 'nombre' | 'criticidad_id' | 'servidor_virtual_id' | 'notas'>;
+    servicio: Pick<
+      DatosServicio,
+      'nombre' | 'criticidad_id' | 'servidor_virtual_id' | 'notas' | 'fecha_vencimiento'
+    >;
     extension:
       | { tipo: 'aplicacion'; datos: DatosAplicacion }
       | { tipo: 'api'; datos: DatosApi }

@@ -9,6 +9,7 @@
     validarNombreObligatorio,
     validarNombreRegistro,
     validarNotas,
+    validarVencimiento,
     validarValorCatalogo,
     type AltaProyectoInput,
     type Sugerencia,
@@ -17,6 +18,7 @@
   } from '@inventario/shared';
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
   import Alert from '../ui/Alert.svelte';
+  import FechaVencimiento from './FechaVencimiento.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
   import FormField from '../ui/FormField.svelte';
@@ -49,6 +51,7 @@
     | 'dependencia'
     | 'area'
     | 'activo'
+    | 'fechaVencimiento'
     | 'notas'
     | 'general';
 
@@ -60,6 +63,8 @@
   let areaElegida = $state<Sugerencia | null>(elegidoInicial(partida, 'area'));
   let activo = $state('si');
   let notas = $state(textoInicial(partida, 'notas'));
+  const vencia = textoInicial(partida, 'fechaVencimiento');
+  let fechaVencimiento = $state(vencia);
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -97,6 +102,8 @@
       const problema = validarValorCatalogo(areaTexto.trim(), 'el área');
       if (problema) found.area = problema;
     }
+    const problemaFecha = validarVencimiento(fechaVencimiento, vencia);
+    if (problemaFecha) found.fechaVencimiento = problemaFecha;
     const problemaNotas = validarNotas(notas.trim());
     if (problemaNotas) found.notas = problemaNotas;
     return found;
@@ -117,6 +124,7 @@
         ...(areaElegida?.id != null || areaTexto.trim() !== '' ? { area: areaAlta() } : {}),
         ...(descripcion.trim() !== '' && { descripcion: descripcion.trim() }),
         ...(notas.trim() !== '' && { notas: notas.trim() }),
+        ...(fechaVencimiento !== '' && { fechaVencimiento }),
       });
     } catch (failure) {
       if (failure instanceof ApiError && failure.fields) {
@@ -230,6 +238,10 @@
       />
     {/snippet}
   </FormField>
+
+  <div class="max-w-90">
+    <FechaVencimiento bind:fecha={fechaVencimiento} error={errores.fechaVencimiento} />
+  </div>
 
   <FormField id="notas" label="Notas" error={errores.notas}>
     {#snippet control(field)}

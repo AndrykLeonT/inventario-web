@@ -45,6 +45,16 @@ export function todayLocal(now: Date = new Date()): string {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+const localTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'America/Mazatlan',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** The time of day in America/Mazatlan, `HH:mm`. */
+export const timeLocal = (instant: Date): string => localTime.format(instant);
+
 /** `dateOnly` plus `days` calendar days (negative to go back). */
 export function addDays(dateOnly: string, days: number): string {
   if (!Number.isInteger(days)) throw new Error(`days must be an integer: ${String(days)}`);
@@ -58,15 +68,24 @@ export function tomorrowLocal(now: Date = new Date()): string {
   return addDays(todayLocal(now), 1);
 }
 
+/** `dateOnly` plus `months` calendar months; if that month is shorter, its last day. */
+export function addMonths(dateOnly: string, months: number): string {
+  const [year, month, day] = requireDateOnly(dateOnly).split('-').map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  // Day 0 of the month after the one that is wanted is the last day of the wanted one
+  const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return dateToDateOnly(new Date(Date.UTC(year, month - 1 + months, Math.min(day, last))));
+}
+
 /**
  * The first day that the calendar of the web lets a person choose for a vencimiento: one month after today (the first
  * month is blocked, D-92). If that month is shorter, its last day. The API and the database only ask for tomorrow.
  */
 export function minVencimientoCalendario(now: Date = new Date()): string {
-  const [year, month, day] = todayLocal(now).split('-').map(Number) as [number, number, number];
-  // Day 0 of the month after the next one is the last day of the next one
-  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  return dateToDateOnly(new Date(Date.UTC(year, month, Math.min(day, last))));
+  return addMonths(todayLocal(now), 1);
 }
 
 /** Whether two instants fall on the same day of America/Mazatlan. */

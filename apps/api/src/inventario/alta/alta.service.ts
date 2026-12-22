@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { dateOnlyToDate, dateToDateOnly, isValidVencimiento } from '@inventario/shared';
 import type {
   AltaRespaldoInput,
   AltaRespuesta,
@@ -165,6 +166,13 @@ const CAMPO_DUPLICADO: Record<string, string> = {
 // alta fails (HU-06). The database is the barrier (unique names and addresses, formats, who writes, D-96, D-97); this
 // service gives the errors a clear message and asks for what the database allows but the rules do not: a red or a VLAN
 // that is not eliminated and a catalog value that is active.
+type ConVencimiento = {
+  findUnique(args: {
+    where: { id: number };
+    select: { fecha_vencimiento: true };
+  }): Promise<{ fecha_vencimiento: Date | null } | null>;
+};
+
 @Injectable()
 export class AltaService {
   constructor(private readonly transaction: TransactionService) {}
@@ -293,7 +301,8 @@ export class AltaService {
   ): Promise<AltaRespuesta> {
     const estado = alta.datos.activo ? ('activo' as const) : ('inactivo' as const);
     // The state is chosen when it is created; when it is edited, only Activar o Inactivar changes it
-    const estadoData = edicion ? {} : { estado };
+    const vence = await this.vencimiento(tx, alta, edicion);
+    const estadoData = { ...(edicion ? {} : { estado }), ...vence };
 
     if (alta.entidad === 'host_fisico') {
       if (alta.datos.ipId !== undefined) {
@@ -352,6 +361,7 @@ export class AltaService {
         servidor_virtual_id: d.servidorVirtualId ?? null,
         estado,
         notas: d.notas ?? null,
+        ...vence,
         ...extra,
       };
       /** What an edit writes of the servicio: not its proyecto and not its state. */
@@ -360,6 +370,7 @@ export class AltaService {
         criticidad_id: servicio.criticidad_id,
         servidor_virtual_id: servicio.servidor_virtual_id,
         notas: servicio.notas,
+        ...vence,
       };
       const despliegueId = await catalogo('despliegue', d.despliegue);
       const lenguaje = {
@@ -455,6 +466,7 @@ export class AltaService {
             criticidad_id: await catalogo('criticidad', d.criticidad),
             servidor_virtual_id: d.servidorVirtualId ?? null,
             notas: d.notas ?? null,
+            ...vence,
           },
           extension: { tipo: 'base_datos', datos: extension },
         });
@@ -473,6 +485,7 @@ export class AltaService {
           servidor_virtual_id: d.servidorVirtualId ?? null,
           estado,
           notas: d.notas ?? null,
+          ...vence,
           ...extra,
         },
         extension,
@@ -865,6 +878,37 @@ export class AltaService {
       select: { id: true },
     });
     if (host === null) throw invalid('hostFisicoId', 'Elige un host físico que exista.');
+  }
+
+  /**
+   * The column of the fecha de vencimiento of what has it (HU-46). A new or a changed one has to be after today, like
+   * the database asks; one that stays as it was is kept, even expired.
+   */
+  private async vencimiento(
+    tx: Tx,
+    alta: AltaInput,
+    edicion?: { id: number },
+  ): Promise<{ fecha_vencimiento?: Date | null }> {
+    if (alta.entidad === 'red' || alta.entidad === 'host_fisico') return {};
+    const fecha = alta.datos.fechaVencimiento;
+    if (fecha === undefined) return { fecha_vencimiento: null };
+    if (!isValidVencimiento(fecha)) {
+      const tabla =
+        alta.entidad === 'aplicacion' || alta.entidad === 'api' || alta.entidad === 'base_datos'
+          ? 'servicio'
+          : alta.entidad;
+      const actual = edicion
+        ? await (tx[tabla as 'servicio'] as unknown as ConVencimiento).findUnique({
+            where: { id: edicion.id },
+            select: { fecha_vencimiento: true },
+          })
+        : null;
+      const anterior = actual?.fecha_vencimiento;
+      if (!anterior || dateToDateOnly(anterior) !== fecha) {
+        throw invalid('fechaVencimiento', 'La fecha tiene que ser posterior a hoy.');
+      }
+    }
+    return { fecha_vencimiento: dateOnlyToDate(fecha) };
   }
 
   private async exigirVlanVigente(tx: Tx, vlanId: number): Promise<void> {

@@ -505,6 +505,16 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API:** el detalle del inventario da `solicitudOrigen`; `GET /api/solicitudes/:id/atencion` responde `soloLectura` a un DBA ajeno; `GET /api/solicitudes/archivo` reutiliza el servicio de la bandeja.
 - **Web:** `/solicitudes/archivo` es la bandeja con `archivo`.
 
+## 6.37 Fecha de vencimiento y por vencer (HT-10, HU-46, D-150)
+
+- **API:** el alta y la edición aceptan `fechaVencimiento`; una nueva o cambiada tiene que ser posterior a hoy. `GET /api/inventario/por-vencer` da la lista con su color.
+- **Web:** `FechaVencimiento` en los formularios; los rangos y la regla del primer mes están en `shared/src/vencimiento.ts`.
+
+## 6.38 Inicio del departamento (HU-43, HU-51, D-151)
+
+- **Web:** `components/inicio/` tiene las solicitudes, los accesos al inventario y «Servicios por vencer»; `lib/inicio.ts` reúne las consultas. El DBA usa `/solicitudes/asignadas` y el administrador la bandeja.
+- **API:** `por-vencer` agrega el proyecto y quién lo solicitó; la bandeja y las asignadas dan además la hora.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

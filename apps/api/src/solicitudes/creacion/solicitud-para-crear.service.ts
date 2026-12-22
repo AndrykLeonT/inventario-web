@@ -131,6 +131,7 @@ export class SolicitudParaCrearService {
                 valor: fila.proyecto_solicitud_proyecto_idToproyecto?.nombre ?? '',
               },
               propietario: fila.responsable,
+              ...(vigente && { fechaVencimiento: fecha }),
             },
             fechaVencimiento: vigente ? fecha : null,
             vencimientoPasado: fecha !== null && !vigente,

@@ -58,6 +58,18 @@ const ESTADO: Columna<ListadoFila> = {
   marca: marcaDe,
 };
 
+/** The vencimiento of the ones that have it (HU-46): without a date it is indefinido. */
+const VENCIMIENTO: Columna<ListadoFila> = {
+  clave: 'fecha_vencimiento',
+  titulo: 'Vence el',
+  ancho: '8rem',
+  ordenable: true,
+  valor: (fila) => {
+    const fecha = fila['fecha_vencimiento'];
+    return typeof fecha === 'string' ? fecha.split('-').reverse().join('/') : 'Indefinido';
+  },
+};
+
 /** The rows of a record that is eliminated are dimmed (HU-18). */
 export const filaAtenuada = (fila: ListadoFila): boolean => fila.eliminado;
 
@@ -151,6 +163,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       { clave: 'despliegue', titulo: 'Despliegue', ordenable: true },
       { clave: 'criticidad', titulo: 'Criticidad', ordenable: true },
       { clave: 'servidor_virtual', titulo: 'Servidor virtual', ordenable: true },
+      VENCIMIENTO,
       ESTADO,
     ],
   },
@@ -179,6 +192,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       { clave: 'despliegue', titulo: 'Despliegue', ordenable: true },
       { clave: 'criticidad', titulo: 'Criticidad', ordenable: true },
       { clave: 'servidor_virtual', titulo: 'Servidor virtual', ordenable: true },
+      VENCIMIENTO,
       ESTADO,
     ],
   },
@@ -211,6 +225,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       { clave: 'version', titulo: 'Versión', ordenable: true },
       { clave: 'servidor_virtual', titulo: 'Servidor virtual', ordenable: true },
       { clave: 'estado_respaldo', titulo: 'Respaldo', ordenable: true },
+      VENCIMIENTO,
       ESTADO,
     ],
   },
@@ -236,6 +251,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       { clave: 'area', titulo: 'Área', ordenable: true },
       conteo('servicios', 'Servicios'),
       conteo('solicitudes', 'Solicitudes'),
+      VENCIMIENTO,
       ESTADO,
     ],
   },
@@ -275,6 +291,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       enlazada('vlans', { clave: 'nombre', titulo: 'Nombre', ordenable: true }),
       { clave: 'red', titulo: 'Red', ordenable: true },
       conteo('ips', 'IP'),
+      VENCIMIENTO,
       ESTADO,
     ],
   },
@@ -323,6 +340,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       { clave: 'nombre', titulo: 'Nombre', ordenable: true },
       { clave: 'tipo_asignacion', titulo: 'Tipo de asignación', ordenable: true },
       { clave: 'equipo', titulo: 'Equipo', ordenable: true },
+      VENCIMIENTO,
       ESTADO,
     ],
   },
@@ -372,6 +390,7 @@ export const SECCIONES_LISTADO: Record<string, SeccionListado> = {
       { clave: 'host_fisico', titulo: 'Host físico', ordenable: true },
       { clave: 'sistema_operativo', titulo: 'Sistema operativo', ordenable: true },
       conteo('servicios', 'Servicios'),
+      VENCIMIENTO,
       ESTADO,
     ],
   },

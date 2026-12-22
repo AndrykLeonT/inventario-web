@@ -11,6 +11,7 @@
     VERSION_TEXTO_MAX,
     validarNombreRegistro,
     validarNotas,
+    validarVencimiento,
     validarTextoMax,
     validarValorCatalogo,
     type AltaApiInput,
@@ -22,6 +23,7 @@
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
   import { elegidoInicial, listaInicial, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
+  import FechaVencimiento from './FechaVencimiento.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
   import FormField from '../ui/FormField.svelte';
@@ -70,6 +72,7 @@
     | 'consume'
     | 'consulta'
     | 'activo'
+    | 'fechaVencimiento'
     | 'notas'
     | 'general';
 
@@ -110,6 +113,8 @@
   let consulta = $state<Sugerencia[]>(listaInicial(partida, 'consulta'));
   let activo = $state('si');
   let notas = $state(textoInicial(partida, 'notas'));
+  const vencia = textoInicial(partida, 'fechaVencimiento');
+  let fechaVencimiento = $state(vencia);
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -159,6 +164,8 @@
       const problema = validarTextoMax(texto.trim(), max, etiqueta);
       if (problema) found[campo] = problema;
     }
+    const problemaFecha = validarVencimiento(fechaVencimiento, vencia);
+    if (problemaFecha) found.fechaVencimiento = problemaFecha;
     const problemaNotas = validarNotas(notas.trim());
     if (problemaNotas) found.notas = problemaNotas;
     return found;
@@ -182,6 +189,7 @@
       ...opcional('repositorio', texto(repositorio)),
       ...opcional('propietario', texto(propietario)),
       ...opcional('notas', texto(notas)),
+      ...(fechaVencimiento !== '' && { fechaVencimiento }),
     };
     if (esApi) {
       return {
@@ -516,6 +524,10 @@
       </FormField>
     </div>
   </section>
+
+  <div class="max-w-90">
+    <FechaVencimiento bind:fecha={fechaVencimiento} error={errores.fechaVencimiento} />
+  </div>
 
   <FormField id="notas" label="Notas" error={errores.notas}>
     {#snippet control(field)}

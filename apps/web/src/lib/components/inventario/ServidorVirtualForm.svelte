@@ -11,6 +11,7 @@
     validarMemoriaGb,
     validarNombreRegistro,
     validarNotas,
+    validarVencimiento,
     validarNumDiscos,
     validarValorCatalogo,
     type AltaServidorInput,
@@ -21,6 +22,7 @@
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
   import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
+  import FechaVencimiento from './FechaVencimiento.svelte';
   import Button from '../ui/Button.svelte';
   import Checkbox from '../ui/Checkbox.svelte';
   import Datalist from '../ui/Datalist.svelte';
@@ -61,6 +63,7 @@
     | 'migrarNube'
     | 'convertirContenedor'
     | 'activo'
+    | 'fechaVencimiento'
     | 'notas'
     | 'general';
 
@@ -88,6 +91,8 @@
   let convertirContenedor = $state(sinoInicial(partida, 'convertirContenedor', false));
   let activo = $state('si');
   let notas = $state(textoInicial(partida, 'notas'));
+  const vencia = textoInicial(partida, 'fechaVencimiento');
+  let fechaVencimiento = $state(vencia);
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -129,6 +134,8 @@
     if (hostElegido?.id == null) found.hostFisicoId = 'Elige un host físico de la lista.';
     // An IP that was written and is not one of the list cannot be saved: the list only holds what can be chosen
     if (ipTexto.trim() !== '' && ipElegida?.id == null) found.ipId = 'Elige una IP de la lista.';
+    const problemaFecha = validarVencimiento(fechaVencimiento, vencia);
+    if (problemaFecha) found.fechaVencimiento = problemaFecha;
     const problemaNotas = validarNotas(notas.trim());
     if (problemaNotas) found.notas = problemaNotas;
     return found;
@@ -160,6 +167,7 @@
         ...(compose && { versionCompose: compose }),
         ...(ipElegida?.id != null && { ipId: ipElegida.id }),
         ...(notas.trim() !== '' && { notas: notas.trim() }),
+        ...(fechaVencimiento !== '' && { fechaVencimiento }),
       });
     } catch (failure) {
       if (failure instanceof ApiError && failure.fields) {
@@ -349,6 +357,10 @@
   <div class="flex flex-wrap gap-x-8 gap-y-2">
     <Checkbox bind:checked={migrarNube}>Migrar a nube</Checkbox>
     <Checkbox bind:checked={convertirContenedor}>Convertir a contenedor</Checkbox>
+  </div>
+
+  <div class="max-w-90">
+    <FechaVencimiento bind:fecha={fechaVencimiento} error={errores.fechaVencimiento} />
   </div>
 
   <FormField id="notas" label="Notas" error={errores.notas}>

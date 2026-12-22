@@ -42,6 +42,7 @@ const servicio = (id: number, tipo: 'aplicacion' | 'api') => Prisma.sql`
              'repositorio', e."repositorio",
              'propietario', e."propietario",
              'servidorVirtualId', ${opcional(Prisma.sql`sv."id"`, Prisma.sql`sv."nombre"`)},
+             'fechaVencimiento', to_char(t."fecha_vencimiento", 'YYYY-MM-DD'),
              'consume', ${destinos(['aplicacion', 'api'])},
              'consulta', ${destinos(['base_datos'])},
              'notas', t."notas") ||
@@ -78,6 +79,7 @@ const baseDatos = (id: number) => Prisma.sql`
              'proyectoId', ${elegido(Prisma.sql`p."id"`, Prisma.sql`p."nombre"`)},
              'criticidad', ${opcional(Prisma.sql`cr."id"`, Prisma.sql`cr."nombre"`)},
              'servidorVirtualId', ${opcional(Prisma.sql`sv."id"`, Prisma.sql`sv."nombre"`)},
+             'fechaVencimiento', to_char(t."fecha_vencimiento", 'YYYY-MM-DD'),
              'motor', e."motor",
              'version', e."version",
              'puerto', e."puerto",
@@ -111,6 +113,7 @@ export const LECTURAS_EDICION: Record<EntidadEdicion, (id: number) => Prisma.Sql
              'descripcion', t."descripcion",
              'dependencia', ${elegido(Prisma.sql`d."id"`, Prisma.sql`d."nombre"`)},
              'area', ${opcional(Prisma.sql`a."id"`, Prisma.sql`a."nombre"`)},
+             'fechaVencimiento', to_char(t."fecha_vencimiento", 'YYYY-MM-DD'),
              'notas', t."notas") AS valores
       FROM proyecto t JOIN dependencia d ON d."id" = t."dependencia_id"
            LEFT JOIN area a ON a."id" = t."area_id"
@@ -134,6 +137,7 @@ export const LECTURAS_EDICION: Record<EntidadEdicion, (id: number) => Prisma.Sql
              'descripcion', t."descripcion",
              'segmentoCidr', t."segmento_cidr",
              'puertaEnlace', t."puerta_enlace",
+             'fechaVencimiento', to_char(t."fecha_vencimiento", 'YYYY-MM-DD'),
              'notas', t."notas") AS valores
       FROM vlan t JOIN forti f ON f."id" = t."forti_id" JOIN red r ON r."id" = t."red_id"
      WHERE t."id" = ${id}::int`,
@@ -144,6 +148,7 @@ export const LECTURAS_EDICION: Record<EntidadEdicion, (id: number) => Prisma.Sql
              'vlanId', ${elegido(Prisma.sql`v."id"`, Prisma.sql`v."nombre"`)},
              'nombre', t."nombre",
              'tipoAsignacion', ${elegido(Prisma.sql`ta."id"`, Prisma.sql`ta."nombre"`)},
+             'fechaVencimiento', to_char(t."fecha_vencimiento", 'YYYY-MM-DD'),
              'notas', t."notas") AS valores
       FROM ip t JOIN vlan v ON v."id" = t."vlan_id"
            JOIN tipo_asignacion_ip ta ON ta."id" = t."tipo_asignacion_id"
@@ -173,6 +178,7 @@ export const LECTURAS_EDICION: Record<EntidadEdicion, (id: number) => Prisma.Sql
              'ipId', ${opcional(Prisma.sql`i."id"`, Prisma.sql`i."direccion"`)},
              'migrarNube', t."migrar_nube",
              'convertirContenedor', t."convertir_contenedor",
+             'fechaVencimiento', to_char(t."fecha_vencimiento", 'YYYY-MM-DD'),
              'notas', t."notas") AS valores
       FROM servidor_virtual t JOIN host_fisico h ON h."id" = t."host_fisico_id"
            LEFT JOIN sistema_operativo so ON so."id" = t."sistema_operativo_id"

@@ -11,6 +11,8 @@ export interface SolicitudAsignada {
   estado: SolicitudEstado;
   /** Days `YYYY-MM-DD`; null when it has not happened. */
   fechaAsignacion: string | null;
+  /** `HH:mm` of that day. */
+  horaAsignacion: string | null;
   fechaInicio: string | null;
   /** Why it is pendiente; null in any other state. */
   motivo: string | null;

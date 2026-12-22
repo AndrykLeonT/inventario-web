@@ -64,11 +64,15 @@ export interface AltaRedInput {
 }
 
 export interface AltaVlanInput extends AltaRedInput {
+  /** `YYYY-MM-DD`; without it, indefinido (HU-46). */
+  fechaVencimiento?: string;
   redId: number;
   puertaEnlace?: string;
 }
 
 export interface AltaIpInput {
+  /** `YYYY-MM-DD`; without it, indefinido (HU-46). */
+  fechaVencimiento?: string;
   direccion: string;
   vlanId: number;
   nombre?: string;
@@ -89,6 +93,8 @@ export interface AltaHostInput {
 }
 
 export interface AltaServidorInput {
+  /** `YYYY-MM-DD`; without it, indefinido (HU-46). */
+  fechaVencimiento?: string;
   nombre: string;
   cpu?: number;
   memoriaGb?: number;
@@ -107,6 +113,8 @@ export interface AltaServidorInput {
 }
 
 export interface AltaProyectoInput {
+  /** `YYYY-MM-DD`; without it, indefinido (HU-46). */
+  fechaVencimiento?: string;
   nombre: string;
   descripcion?: string;
   /** One that exists or a name that is added to the catalog in the same save. */
@@ -129,6 +137,8 @@ export const RELACIONES_MAX = 50;
 
 /** What an aplicacion and an API ask in common (HU-12, D-126). A catalog value is one chosen or a name to add. */
 export interface AltaServicioInput {
+  /** `YYYY-MM-DD`; without it, indefinido (HU-46). */
+  fechaVencimiento?: string;
   nombre: string;
   proyectoId: number;
   criticidad?: ValorCatalogoAlta;
@@ -185,6 +195,8 @@ export interface AltaRespaldoInput {
 
 /** The alta of a base de datos (HU-13, D-127): a servicio with its extension and its respaldos. */
 export interface AltaBaseDatosInput {
+  /** `YYYY-MM-DD`; without it, indefinido (HU-46). */
+  fechaVencimiento?: string;
   nombre: string;
   proyectoId: number;
   criticidad?: ValorCatalogoAlta;

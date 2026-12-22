@@ -89,7 +89,15 @@ export const LISTADO_OPCIONES = {
     filtros: ['host_fisico_id', 'sistema_operativo_id'],
   },
   proyecto: {
-    orden: ['nombre', 'dependencia', 'area', 'servicios', 'solicitudes', 'estado'],
+    orden: [
+      'nombre',
+      'dependencia',
+      'area',
+      'servicios',
+      'solicitudes',
+      'estado',
+      'fecha_vencimiento',
+    ],
     filtros: ['dependencia_id', 'area_id'],
   },
   aplicacion: {

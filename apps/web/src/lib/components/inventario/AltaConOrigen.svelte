@@ -132,7 +132,7 @@
       <Alert tone="warning">{solicitud.aviso}</Alert>
     {:else if opcion?.fechaVencimiento}
       <p class="m-0 text-[13px] text-muted">
-        Se le pondrá el vencimiento que pidió la solicitud: {dia(opcion.fechaVencimiento)}.
+        El formulario trae el vencimiento que pidió la solicitud: {dia(opcion.fechaVencimiento)}.
       </p>
     {:else if opcion?.vencimientoPasado}
       <Alert tone="warning">La fecha de vencimiento que se pidió ya pasó: quedará indefinido.</Alert>

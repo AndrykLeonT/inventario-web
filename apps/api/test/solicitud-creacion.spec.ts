@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { SessionUser } from '../src/auth/session.service.js';
 import { parseAltaDto } from '../src/inventario/alta/alta.dto.js';
 import { AltaService } from '../src/inventario/alta/alta.service.js';
+import { PorVencerService } from '../src/inventario/por-vencer/por-vencer.service.js';
 import { parseOrigen } from '../src/solicitudes/creacion/origen.dto.js';
 import { SolicitudParaCrearService } from '../src/solicitudes/creacion/solicitud-para-crear.service.js';
 import { createSolicitudFixture } from './utils/solicitud-fixture.ts';
@@ -69,7 +70,12 @@ describe('creating what a solicitud asks', () => {
       expect(conTarjeta!.opciones[0]).toMatchObject({
         tarjetaId: tarjeta.id,
         fechaVencimiento: '2099-01-01',
-        prellenado: { motor: 'PostgreSQL', puerto: '5432', nombre: 'bd_hu30' },
+        prellenado: {
+          motor: 'PostgreSQL',
+          puerto: '5432',
+          nombre: 'bd_hu30',
+          fechaVencimiento: '2099-01-01',
+        },
       });
 
       const crear = (nombre: string) =>
@@ -80,6 +86,7 @@ describe('creating what a solicitud asks', () => {
             proyectoId: proyecto.id,
             activo: true,
             respaldos: [],
+            fechaVencimiento: '2099-01-01',
           }),
           parseOrigen('base_datos', { origen: { solicitudId: id, tarjetaId: tarjeta.id } }),
         );
@@ -103,6 +110,19 @@ describe('creating what a solicitud asks', () => {
       expect(solicitud.proyecto_id).toBe(proyecto.id);
       expect(solicitud.elemento_solicitado[0]!.servicio_id).toBe(servicio.id);
       expect(solicitud.historial_solicitud).toHaveLength(2);
+
+      // «Servicios por vencer» says its proyecto and who asked for it (HU-43)
+      const porVencer = await new PorVencerService(transactionOver(tx)).list(
+        actor,
+        new Date('2098-12-31T19:00:00Z'),
+      );
+      expect(
+        porVencer.find((r) => r.id === servicio.id && r.entidad === 'base_datos'),
+      ).toMatchObject({
+        proyecto: 'Proyecto HU-30',
+        solicito: expect.any(String),
+        solicitudCancelada: false,
+      });
     });
   });
 

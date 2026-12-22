@@ -10,6 +10,7 @@
     validarNombreForti,
     validarNombreRegistro,
     validarNotas,
+    validarVencimiento,
     validarPuertaEnlace,
     validarSegmentoCidr,
     type AltaRedInput,
@@ -24,6 +25,7 @@
   import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import { pedirDetalle } from '#lib/detalle.ts';
   import Alert from '../ui/Alert.svelte';
+  import FechaVencimiento from './FechaVencimiento.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
   import FormField from '../ui/FormField.svelte';
@@ -57,6 +59,7 @@
     | 'segmentoCidr'
     | 'puertaEnlace'
     | 'activo'
+    | 'fechaVencimiento'
     | 'notas'
     | 'general';
 
@@ -70,6 +73,8 @@
   let puertaEnlace = $state(textoInicial(partida, 'puertaEnlace'));
   let activa = $state('si');
   let notas = $state(textoInicial(partida, 'notas'));
+  const vencia = textoInicial(partida, 'fechaVencimiento');
+  let fechaVencimiento = $state(vencia);
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -131,6 +136,8 @@
     if (esVlan) {
       const problema = validarPuertaEnlace(puertaEnlace.trim());
       if (problema) found.puertaEnlace = problema;
+      const problemaFecha = validarVencimiento(fechaVencimiento, vencia);
+      if (problemaFecha) found.fechaVencimiento = problemaFecha;
     }
     const problemaNotas = validarNotas(notas.trim());
     if (problemaNotas) found.notas = problemaNotas;
@@ -156,7 +163,7 @@
       };
       await onSubmit(
         esVlan
-          ? { ...comun, redId: redElegida!.id!, ...sinVacios({ puertaEnlace }) }
+          ? { ...comun, redId: redElegida!.id!, ...sinVacios({ puertaEnlace, fechaVencimiento }) }
           : comun,
       );
     } catch (failure) {
@@ -299,6 +306,12 @@
       <strong class="block">El forti no coincide con el de la red</strong>
       Esta VLAN tiene «{fortiTexto.trim()}» y su red tiene «{fortiDeLaRed}». Puedes guardarla así.
     </Alert>
+  {/if}
+
+  {#if esVlan}
+    <div class="max-w-90">
+      <FechaVencimiento bind:fecha={fechaVencimiento} error={errores.fechaVencimiento} />
+    </div>
   {/if}
 
   <FormField id="notas" label="Notas" error={errores.notas}>

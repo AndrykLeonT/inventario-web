@@ -1,4 +1,3 @@
-import { isValidVencimiento, dateToDateOnly } from '@inventario/shared';
 import type { SessionUser } from '../../auth/session.service.js';
 import { FieldsException } from '../../errors/fields.exception.js';
 import { RegistroConflictError } from '../../prisma/database-error.js';
@@ -12,7 +11,7 @@ import type { SolicitudService } from '../solicitud.service.js';
 
 export interface Vinculo {
   /** Columns that go in the record that is created. */
-  columnas: { motivo_creacion: string; fecha_vencimiento?: Date; solicitud_origen_id?: number };
+  columnas: { motivo_creacion: string; solicitud_origen_id?: number };
   /** After creating it. */
   vincular: (creadoId: number) => Promise<void>;
 }
@@ -71,7 +70,7 @@ export async function prepararVinculo(
 
   const tarjeta = await tx.elemento_solicitado.findFirst({
     where: { id: tarjetaId, solicitud_id: solicitudId, retirado_en: null, servicio_id: null },
-    select: { nombre: true, fecha_vencimiento: true },
+    select: { nombre: true },
   });
   if (!tarjeta) throw noDisponible();
   if (solicitud.proyecto_id === null) {
@@ -84,11 +83,9 @@ export async function prepararVinculo(
     const mensaje = 'Elige el proyecto de la solicitud.';
     throw new FieldsException(400, 'invalid_request', mensaje, { proyectoId: mensaje });
   }
-  const fecha = tarjeta.fecha_vencimiento;
   return {
     columnas: {
       motivo_creacion: `Creada ${motivo}`,
-      ...(fecha && isValidVencimiento(dateToDateOnly(fecha)) && { fecha_vencimiento: fecha }),
     },
     vincular: async (id) => {
       const { count } = await tx.elemento_solicitado.updateMany({

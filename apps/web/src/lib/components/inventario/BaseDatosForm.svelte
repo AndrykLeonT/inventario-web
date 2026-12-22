@@ -14,6 +14,7 @@
     VERSION_TEXTO_MAX,
     validarNombreRegistro,
     validarNotas,
+    validarVencimiento,
     validarTextoMax,
     validarValorCatalogo,
     type AltaBaseDatosInput,
@@ -25,6 +26,7 @@
   import { ApiError, api, type ApiClient } from '#lib/api/client.ts';
   import { elegidoInicial, respaldosIniciales, textoInicial } from '#lib/edicion.ts';
   import Alert from '../ui/Alert.svelte';
+  import FechaVencimiento from './FechaVencimiento.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
   import FormField from '../ui/FormField.svelte';
@@ -68,6 +70,7 @@
     | 'criticidad'
     | 'servidorVirtualId'
     | 'activo'
+    | 'fechaVencimiento'
     | 'notas'
     | 'general';
 
@@ -88,6 +91,8 @@
   let servidorElegido = $state<Sugerencia | null>(elegido('servidorVirtualId'));
   let activo = $state('si');
   let notas = $state(textoInicial(partida, 'notas'));
+  const vencia = textoInicial(partida, 'fechaVencimiento');
+  let fechaVencimiento = $state(vencia);
   let filas = $state<FilaRespaldo[]>(
     respaldosIniciales(partida).map((r) => ({
       ...filaVacia(),
@@ -146,6 +151,8 @@
       const problema = validarTextoMax(valor.trim(), max, etiqueta);
       if (problema) campos[campo] = problema;
     }
+    const problemaFecha = validarVencimiento(fechaVencimiento, vencia);
+    if (problemaFecha) campos.fechaVencimiento = problemaFecha;
     const problemaNotas = validarNotas(notas.trim());
     if (problemaNotas) campos.notas = problemaNotas;
 
@@ -205,6 +212,7 @@
         ...(texto(rutaServidor) !== undefined && { rutaServidor: texto(rutaServidor)! }),
         ...(texto(usuarioBd) !== undefined && { usuarioBd: texto(usuarioBd)! }),
         ...(texto(notas) !== undefined && { notas: texto(notas)! }),
+        ...(fechaVencimiento !== '' && { fechaVencimiento }),
       },
     };
   }
@@ -449,6 +457,10 @@
   </div>
 
   <RespaldosCampos bind:filas errores={erroresRespaldos} />
+
+  <div class="max-w-90">
+    <FechaVencimiento bind:fecha={fechaVencimiento} error={errores.fechaVencimiento} />
+  </div>
 
   <FormField id="notas" label="Notas" error={errores.notas}>
     {#snippet control(field)}

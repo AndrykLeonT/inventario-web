@@ -48,6 +48,7 @@ import {
   type AltaServicioInput,
   type EntidadAlta,
   type ValorCatalogoAlta,
+  isDateOnly,
 } from '@inventario/shared';
 import { FieldsException } from '../../errors/fields.exception.js';
 
@@ -647,6 +648,16 @@ const fallar = (campos: Campos): void => {
  * under it); the optional texts that come empty are left out.
  */
 export function parseAltaDto(entidad: EntidadAlta, body: unknown): AltaInput {
+  const alta = parseDatos(entidad, body);
+  // The fecha de vencimiento is the same for the ones that have it (HU-46): the red and the host do not
+  const escrita = record(body)['fechaVencimiento'];
+  if (entidad === 'red' || entidad === 'host_fisico') return alta;
+  if (escrita === undefined || escrita === null || escrita === '') return alta;
+  if (!isDateOnly(escrita)) fallar({ fechaVencimiento: 'Escribe una fecha válida.' });
+  return { ...alta, datos: { ...alta.datos, fechaVencimiento: escrita as string } } as AltaInput;
+}
+
+function parseDatos(entidad: EntidadAlta, body: unknown): AltaInput {
   if (entidad === 'ip') return parseIp(body);
   if (entidad === 'host_fisico') return parseHost(body);
   if (entidad === 'servidor_virtual') return parseServidor(body);

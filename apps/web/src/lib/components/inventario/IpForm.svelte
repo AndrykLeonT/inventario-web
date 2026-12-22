@@ -10,6 +10,7 @@
     validarNombreIp,
     validarNombreTipoAsignacion,
     validarNotas,
+    validarVencimiento,
     type AltaIpInput,
     type Sugerencia,
     type ValoresEdicion,
@@ -20,6 +21,7 @@
   import { elegidoInicial, sinoInicial, textoInicial } from '#lib/edicion.ts';
   import { pedirDetalle } from '#lib/detalle.ts';
   import Alert from '../ui/Alert.svelte';
+  import FechaVencimiento from './FechaVencimiento.svelte';
   import Button from '../ui/Button.svelte';
   import Datalist from '../ui/Datalist.svelte';
   import FormField from '../ui/FormField.svelte';
@@ -51,6 +53,7 @@
     | 'nombre'
     | 'tipoAsignacion'
     | 'activo'
+    | 'fechaVencimiento'
     | 'notas'
     | 'general';
 
@@ -62,6 +65,8 @@
   let tipoElegido = $state<Sugerencia | null>(elegidoInicial(partida, 'tipoAsignacion'));
   let activa = $state('si');
   let notas = $state(textoInicial(partida, 'notas'));
+  const vencia = textoInicial(partida, 'fechaVencimiento');
+  let fechaVencimiento = $state(vencia);
   let enviando = $state(false);
   let errores = $state<Partial<Record<Campo, string>>>({});
 
@@ -108,6 +113,8 @@
       const problema = validarNombreTipoAsignacion(tipoTexto.trim());
       if (problema) found.tipoAsignacion = problema;
     }
+    const problemaFecha = validarVencimiento(fechaVencimiento, vencia);
+    if (problemaFecha) found.fechaVencimiento = problemaFecha;
     const problemaNotas = validarNotas(notas.trim());
     if (problemaNotas) found.notas = problemaNotas;
     return found;
@@ -128,6 +135,7 @@
         // The optional text that was left empty is not sent
         ...(nombre.trim() !== '' && { nombre: nombre.trim() }),
         ...(notas.trim() !== '' && { notas: notas.trim() }),
+        ...(fechaVencimiento !== '' && { fechaVencimiento }),
       });
     } catch (failure) {
       if (failure instanceof ApiError && failure.fields) {
@@ -245,6 +253,10 @@
       {direccion.trim()} queda fuera de {segmentoDeLaVlan}. Puedes guardarla así.
     </Alert>
   {/if}
+
+  <div class="max-w-90">
+    <FechaVencimiento bind:fecha={fechaVencimiento} error={errores.fechaVencimiento} />
+  </div>
 
   <FormField id="notas" label="Notas" error={errores.notas}>
     {#snippet control(field)}

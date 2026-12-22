@@ -37,6 +37,7 @@ const fila: SolicitudAsignada = {
   numOficio: 'OF-1',
   estado: 'asignado',
   fechaAsignacion: '2026-12-22',
+  horaAsignacion: '09:20',
   fechaInicio: null,
   motivo: null,
 };

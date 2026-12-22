@@ -1,4 +1,4 @@
-import { todayLocal, type SolicitudEstado } from '@inventario/shared';
+import { timeLocal, todayLocal, type SolicitudEstado } from '@inventario/shared';
 
 interface Evento {
   evento: string;
@@ -26,6 +26,7 @@ export function hitos<T extends Evento>(estado: SolicitudEstado, historial: read
   );
   return {
     fechaAsignacion: asignacion ? todayLocal(asignacion.fecha) : null,
+    horaAsignacion: asignacion ? timeLocal(asignacion.fecha) : null,
     fechaInicio: inicio ? todayLocal(inicio.fecha) : null,
     pausa,
   };

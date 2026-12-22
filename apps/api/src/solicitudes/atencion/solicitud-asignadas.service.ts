@@ -39,7 +39,7 @@ export class SolicitudAsignadasService {
         },
       });
       return filas.map((fila) => {
-        const { fechaAsignacion, fechaInicio, pausa } = hitos(
+        const { fechaAsignacion, horaAsignacion, fechaInicio, pausa } = hitos(
           fila.estado,
           fila.historial_solicitud,
         );
@@ -54,6 +54,7 @@ export class SolicitudAsignadasService {
           numOficio: fila.num_oficio,
           estado: fila.estado,
           fechaAsignacion,
+          horaAsignacion,
           fechaInicio,
           motivo: fila.estado === 'pendiente' ? (pausa?.motivo ?? null) : null,
         };
