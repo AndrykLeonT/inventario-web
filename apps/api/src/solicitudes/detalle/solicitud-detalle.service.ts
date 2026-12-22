@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   dateToDateOnly,
   todayLocal,
+  DETALLE_NOTAS,
   type EventoSolicitud,
   type SolicitudDetalle,
 } from '@inventario/shared';
@@ -95,6 +96,7 @@ export class SolicitudDetalleService {
         estado_anterior: true,
         estado_nuevo: true,
         motivo: true,
+        detalle: true,
         fecha: true,
       },
     });
@@ -103,7 +105,10 @@ export class SolicitudDetalleService {
         fila,
         estado: fila.estado_nuevo !== fila.estado_anterior ? fila.estado_nuevo : null,
       }))
-      .filter(({ fila, estado }) => estado !== null || fila.evento === 'editada')
+      .filter(
+        ({ fila, estado }) =>
+          estado !== null || (fila.evento === 'editada' && fila.detalle !== DETALLE_NOTAS),
+      )
       .map(({ fila, estado }) => ({
         id: fila.id,
         estado,

@@ -77,8 +77,8 @@ const inventario: MenuSeccion = {
 };
 
 const solicitudesDba: MenuItem[] = [
-  item('asignadas', 'Asignadas a mí', '/solicitudes/asignadas'),
-  item('en-curso', 'En curso y pendientes', '/solicitudes/en-curso'),
+  item('asignadas', 'Asignadas a mí', '/solicitudes/asignadas', { disponible: true }),
+  item('en-curso', 'En curso y pendientes', '/solicitudes/en-curso', { disponible: true }),
   item('archivo', 'Archivo', '/solicitudes/archivo'),
 ];
 

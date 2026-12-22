@@ -58,7 +58,7 @@ const COLUMNAS = {
   version: true,
 } as const;
 
-// Reads and saves the edition of a solicitud (HU-24, D-139). `tx` is the transaction of the programador, after
+// Reads and saves the edition of a solicitud (HU-24, HU-53; D-139, D-145). `tx` is the transaction of who edits, after
 // `SolicitudAccessService.authorize(..., 'editar')`. What was not changed is not touched: a deactivated value, a date
 // that already passed or a written text that today matches a record stay as they were. The database repeats the
 // locks: a created tarjeta (RLS), the created proyecto and at least one tarjeta (triggers), and the version is
@@ -225,9 +225,21 @@ export class SolicitudEdicionService {
     return { id, version };
   }
 
+  /**
+   * Whether the proyecto was already created: then nobody changes it here. For the programador the database answers
+   * (they cannot read the link); the department reads it (D-145).
+   */
   private async bloqueado(tx: Tx, id: number): Promise<boolean> {
-    const rows = await tx.$queryRaw<{ bloqueado: boolean }[]>`
-      SELECT proyecto_bloqueado(${id}::int) AS bloqueado`;
+    const [rol] = await tx.$queryRaw<{ programador: boolean }[]>`
+      SELECT current_user = 'rol_programador' AS programador`;
+    const rows = rol!.programador
+      ? await tx.$queryRaw<{ bloqueado: boolean }[]>`
+          SELECT proyecto_bloqueado(${id}::int) AS bloqueado`
+      : await tx.$queryRaw<{ bloqueado: boolean }[]>`
+          SELECT EXISTS (SELECT 1 FROM proyecto WHERE "solicitud_origen_id" = ${id}::int)
+              OR EXISTS (SELECT 1 FROM elemento_solicitado
+                          WHERE "solicitud_id" = ${id}::int AND "servicio_id" IS NOT NULL
+                            AND "retirado_en" IS NULL) AS bloqueado`;
     return rows[0]!.bloqueado;
   }
 

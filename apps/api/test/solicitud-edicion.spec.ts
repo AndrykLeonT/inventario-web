@@ -174,6 +174,16 @@ describe('editing my solicitud', () => {
       otroProyecto.datosGenerales.proyecto = { texto: 'Otro' };
       await expect(p.guardar(otroProyecto)).rejects.toThrow();
 
+      // Neither does the department change what was created (HU-53)
+      await actAs(tx, 'rol_administrador', 1);
+      const delDepartamento = new SolicitudEdicionService(
+        new SolicitudService(transactionOver(tx)),
+      );
+      expect((await delDepartamento.leer(tx, p.id)).proyectoBloqueado).toBe(true);
+      await expect(
+        delDepartamento.guardar(tx, 1, p.id, parseCambiosSolicitud(otroProyecto)),
+      ).rejects.toThrow();
+
       // The database says the same without the API (D-97): the last one, because the rejection ends the transaction
       await p.como();
       await expect(
@@ -197,6 +207,33 @@ describe('editing my solicitud', () => {
       await expect(tx.$executeRawUnsafe('SET CONSTRAINTS ALL IMMEDIATE')).rejects.toThrow(
         'al menos un servicio',
       );
+    });
+  });
+});
+
+describe('modifying a solicitud (HU-53)', () => {
+  it('the DBA who attends it corrects it and adds a tarjeta, with the event `editada`', async () => {
+    await en(async (p, tx) => {
+      await actAs(tx, 'rol_administrador', 1);
+      const dba = await createUsuario(tx, 'dba_hu53', 'trabajador');
+      await tx.solicitud.update({
+        where: { id: p.id },
+        data: { asignado_a_id: dba, estado: 'asignado' },
+        select: { id: true },
+      });
+      const service = new SolicitudEdicionService(new SolicitudService(transactionOver(tx)));
+      await actAs(tx, 'rol_dba', dba);
+      const leida = await service.leer(tx, p.id);
+      expect(leida.proyectoBloqueado).toBe(false);
+      const cambios = sinCambios(leida);
+      cambios.datosGenerales.numOficio = 'OF-53';
+      cambios.tarjetas.push({ tipo: 'api', nombre: 'Agregada' });
+      await service.guardar(tx, dba, p.id, parseCambiosSolicitud(cambios));
+
+      const despues = await service.leer(tx, p.id);
+      expect(despues.numOficio).toBe('OF-53');
+      expect(despues.tarjetas.map((t) => t.nombre)).toContain('Agregada');
+      expect(await p.eventos()).toEqual(['creada', 'editada']);
     });
   });
 });

@@ -61,12 +61,22 @@ export class SolicitudService {
     });
   }
 
+  /** The Notas, with the same version control (HU-31): only the department has the grant to write them. */
+  notasInTransaction(
+    tx: Tx,
+    id: number,
+    expectedVersion: number,
+    notas: string | null,
+  ): Promise<SolicitudVersion> {
+    return this.apply(tx, { id, expectedVersion, data: { notas } });
+  }
+
   private async apply(
     tx: Tx,
     input: {
       id: number;
       expectedVersion: number;
-      data: UpdateSolicitudData & { asignado_a_id?: number };
+      data: UpdateSolicitudData & { asignado_a_id?: number; notas?: string | null };
     },
   ): Promise<SolicitudVersion> {
     try {

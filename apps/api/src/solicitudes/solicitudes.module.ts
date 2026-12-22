@@ -5,6 +5,11 @@ import { SolicitudCatalogosController } from './catalogos/solicitud-catalogos.co
 import { SolicitudCatalogosService } from './catalogos/solicitud-catalogos.service.js';
 import { SolicitudAsignacionController } from './asignacion/solicitud-asignacion.controller.js';
 import { SolicitudAsignacionService } from './asignacion/solicitud-asignacion.service.js';
+import { SolicitudAsignadasService } from './atencion/solicitud-asignadas.service.js';
+import { SolicitudAtencionController } from './atencion/solicitud-atencion.controller.js';
+import { SolicitudAtencionService } from './atencion/solicitud-atencion.service.js';
+import { SolicitudEstadoController } from './estado/solicitud-estado.controller.js';
+import { SolicitudEstadoService } from './estado/solicitud-estado.service.js';
 import { SolicitudBandejaController } from './bandeja/solicitud-bandeja.controller.js';
 import { SolicitudBandejaService } from './bandeja/solicitud-bandeja.service.js';
 import { SolicitudCancelacionController } from './cancelacion/solicitud-cancelacion.controller.js';
@@ -23,6 +28,8 @@ import { SolicitudService } from './solicitud.service.js';
   controllers: [
     // First: its fixed routes must be matched before the ones with `:id`
     SolicitudBandejaController,
+    SolicitudEstadoController,
+    SolicitudAtencionController,
     SolicitudAsignacionController,
     SolicitudListadoController,
     SolicitudCatalogosController,
@@ -41,6 +48,9 @@ import { SolicitudService } from './solicitud.service.js';
     SolicitudEdicionService,
     SolicitudCancelacionService,
     SolicitudBandejaService,
+    SolicitudEstadoService,
+    SolicitudAsignadasService,
+    SolicitudAtencionService,
     SolicitudAsignacionService,
   ],
   exports: [SolicitudService, SolicitudAccessService],

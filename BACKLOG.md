@@ -186,12 +186,12 @@
 |:-:|---|---|:-:|:-:|---|
 | [x] | HU-26 | Bandeja del administrador. | M | M | H6 |
 | [x] | HU-27 | Asignar y reasignar. | S | M | HU-26 |
-| [ ] | HU-28 | Mis asignaciones (el DBA ve solo las suyas). | S | M | HU-27 |
-| [ ] | HU-54 | Detalle de la solicitud para el departamento (datos, elementos, Notas, historial, etiqueta). | M | M | HU-27 |
-| [ ] | HU-29 | Cambiar el estado de una solicitud (transiciones de `docs/reglas-de-negocio.md`; la base las valida). | M | M | HU-54 |
-| [ ] | HU-34 | Historial de una solicitud. | S | M | HU-54 |
-| [ ] | HU-31 | Notas de la solicitud. | S | M | HU-54 |
-| [ ] | HU-53 | Modificar la solicitud (encargado y administrador). | S | M | HU-29, HT-19 |
+| [x] | HU-28 | Mis asignaciones (el DBA ve solo las suyas). | S | M | HU-27 |
+| [x] | HU-54 | Detalle de la solicitud para el departamento (datos, elementos, Notas, historial, etiqueta). | M | M | HU-27 |
+| [x] | HU-29 | Cambiar el estado de una solicitud (transiciones de `docs/reglas-de-negocio.md`; la base las valida). | M | M | HU-54 |
+| [x] | HU-34 | Historial de una solicitud. | S | M | HU-54 |
+| [x] | HU-31 | Notas de la solicitud. | S | M | HU-54 |
+| [x] | HU-53 | Modificar la solicitud (encargado y administrador). | S | M | HU-29, HT-19 |
 | [ ] | HU-44.2 | Paso 2 del alta: pregunta de origen y vínculo con la tarjeta (ruta B) en proyecto y servicio. | M | M | HU-29 |
 | [ ] | HU-30.1 | Ruta A: botón "Crear en el inventario" por tarjeta y por proyecto nuevo, con alta ya ligada; evento `elemento_creado`. | M | M | HU-44.2, HU-54 |
 | [ ] | HU-30.2 | Finalizar: validación de elementos, diálogo bloqueante con la lista de pendientes y confirmación. | M | M | HU-30.1 |

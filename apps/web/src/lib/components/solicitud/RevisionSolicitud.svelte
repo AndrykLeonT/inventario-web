@@ -17,6 +17,7 @@
     onEnviar: () => void;
     etiqueta?: string;
     etiquetaEnviando?: string;
+    departamento?: boolean;
   }
 
   let {
@@ -29,6 +30,7 @@
     onEnviar,
     etiqueta = 'Enviar solicitud',
     etiquetaEnviando = 'Enviando…',
+    departamento = false,
   }: Props = $props();
 
   const dia = (fecha: string) => fecha.split('-').reverse().join('/');
@@ -92,9 +94,11 @@
 {/snippet}
 
 <div class="flex flex-col gap-5">
-  <p class="m-0 text-[13px] text-muted">
-    Podrás editar o cancelar la solicitud mientras no esté finalizada.
-  </p>
+  {#if !departamento}
+    <p class="m-0 text-[13px] text-muted">
+      Podrás editar o cancelar la solicitud mientras no esté finalizada.
+    </p>
+  {/if}
 
   <section class="rounded-lg border border-line bg-white p-6" aria-label="Datos generales">
     <header class="mb-4 flex items-center justify-between gap-3">

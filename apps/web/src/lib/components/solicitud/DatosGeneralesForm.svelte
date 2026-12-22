@@ -27,10 +27,11 @@
     erroresEnvio?: ErroresDatosGenerales | undefined;
     /** Its proyecto was already created (HU-24). */
     proyectoBloqueado?: boolean;
+    departamento?: boolean;
   }
 
   let { captura = $bindable(), onSiguiente, onCancelar, cliente = api, erroresEnvio, proyectoBloqueado =
-    false }: Props = $props();
+    false, departamento = false }: Props = $props();
 
   let errores = $state<ErroresDatosGenerales>({});
 
@@ -94,7 +95,9 @@
       label="Dependencia o entidad solicitante"
       required
       error={errores.dependencia}
-      hint="Si no está en la lista, escríbela: el DBA decide si la agrega."
+      hint={departamento
+        ? 'Si no está en la lista, queda como texto.'
+        : 'Si no está en la lista, escríbela: el DBA decide si la agrega.'}
     >
       {#snippet control(field)}
         <Datalist

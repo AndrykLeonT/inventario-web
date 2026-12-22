@@ -93,8 +93,17 @@ describe('menu per role', () => {
     ];
     const expected: Record<string, string[]> = {
       programador: ['mis-solicitudes', 'nueva-solicitud'],
-      trabajador: ['inicio', ...LISTADOS, 'catalogos'],
-      administrador: ['inicio', 'sin-asignar', 'todas', ...LISTADOS, 'catalogos', 'usuarios'],
+      trabajador: ['inicio', 'asignadas', 'en-curso', ...LISTADOS, 'catalogos'],
+      administrador: [
+        'inicio',
+        'sin-asignar',
+        'todas',
+        'asignadas',
+        'en-curso',
+        ...LISTADOS,
+        'catalogos',
+        'usuarios',
+      ],
     };
     for (const rol of ROLES) {
       const available = menuItems(menuFor(rol)).filter((i) => i.disponible);

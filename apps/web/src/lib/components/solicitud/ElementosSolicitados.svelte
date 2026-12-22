@@ -31,6 +31,8 @@
     cliente?: ApiClient;
     /** What the API refused when it was sent, by the `clave` of each card. */
     erroresEnvio?: Record<number, Record<string, string>> | undefined;
+    /** The department does not leave the configuration to itself (HU-53). */
+    departamento?: boolean;
   }
 
   let {
@@ -42,6 +44,7 @@
     onContinuar,
     cliente = api,
     erroresEnvio,
+    departamento = false,
   }: Props = $props();
 
   const AGREGAR: Record<TipoTarjeta, string> = {
@@ -80,7 +83,7 @@
     const sinConfigurar = tarjetas.filter(
       (t) => !t.creada && faltaConfiguracion(t) && !t.restoACargoDelDba,
     );
-    if (sinConfigurar.length > 0) {
+    if (!departamento && sinConfigurar.length > 0) {
       const nombres = sinConfigurar.map((t) => `«${t.nombre.trim()}»`).join(', ');
       const { confirmed } = await dialogs.confirm({
         title: '¿Necesitas llenar el resto del formulario?',

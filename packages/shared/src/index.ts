@@ -21,4 +21,6 @@ export * from './solicitud-listado.js';
 export * from './solicitud-detalle.js';
 export * from './solicitud-edicion.js';
 export * from './solicitud-asignacion.js';
+export * from './solicitud-atencion.js';
 export * from './solicitud-bandeja.js';
+export * from './solicitud-estado.js';

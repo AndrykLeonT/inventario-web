@@ -470,6 +470,21 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API** (`solicitudes/asignacion/`): `GET /api/solicitudes/encargados` y `POST /api/solicitudes/:id/asignar`; guarda con `SolicitudService.assignInTransaction()` y escribe el historial.
 - **Web:** `DialogoAsignar`, desde la columna Acciones de la bandeja.
 
+## 6.30 Mis asignaciones y detalle del departamento (HU-28, HU-54, HU-34; D-143)
+
+- **API** (`solicitudes/atencion/`): `GET /api/solicitudes/asignadas` y `GET /api/solicitudes/:id/atencion`; las fechas de asignación, inicio y el motivo salen del historial.
+- **Web:** `MisAsignaciones` en `/solicitudes/asignadas` y `/en-curso`; `DetalleAtencion` en `/solicitudes/[id]` para el departamento.
+
+## 6.31 Cambiar el estado y Notas (HU-29, HU-31; D-144)
+
+- **API** (`solicitudes/estado/`): `POST /api/solicitudes/:id/estado` y `PUT /api/solicitudes/:id/notas`; las dos escriben el historial.
+- **Web:** botones y caja de Notas en `DetalleAtencion`.
+
+## 6.32 Modificar la solicitud (HU-53, D-145)
+
+- **API:** `solicitudes/edicion/` admite también al DBA encargado y al administrador; la política de acceso decide.
+- **Web:** «Modificar» en `DetalleAtencion` abre `/solicitudes/[id]/editar`.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -565,6 +580,12 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-25 | Hecha | Cancelar mi solicitud, con motivo desde Asignado (D-140) |
 | HU-26 | Hecha | Bandeja del administrador: todas y sin asignar, con filtros y páginas (D-141) |
 | HU-27 | Hecha | Asignar y reasignar desde la bandeja, con carga por persona e historial (D-142) |
+| HU-28 | Hecha | Asignadas a mí y En curso y pendientes (D-143) |
+| HU-54 | Hecha | Detalle de la solicitud para el departamento (D-143) |
+| HU-34 | Hecha | Historial de la solicitud, pestaña del detalle (D-143) |
+| HU-29 | Hecha | Iniciar, dejar pendiente y retomar (D-144) |
+| HU-31 | Hecha | Notas de la solicitud (D-144) |
+| HU-53 | Hecha | El encargado y el administrador modifican la solicitud (D-145) |
 | HU-40 | Hecha | Historial de estados en el detalle, con el motivo de pendiente (D-138) |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |

@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { ESTADOS_CERRADOS, type SolicitudDetalle, type TarjetaDetalle } from '@inventario/shared';
+  import { ESTADOS_CERRADOS, type Rol, type SolicitudDetalle, type TarjetaDetalle } from '@inventario/shared';
   import { page } from '$app/state';
   import { ApiError } from '#lib/api/client.ts';
+  import DetalleAtencion from '#lib/components/solicitud/DetalleAtencion.svelte';
   import EstadoSolicitud from '#lib/components/solicitud/EstadoSolicitud.svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
@@ -14,6 +15,9 @@
   // The detail of my solicitud (design Solicitud-Detalle, HU-23) with its history of states (HU-40), D-138. «Editar»
   // (HU-24) and «Cancelar solicitud» (HU-25) while it is not closed.
   const id = $derived(Number(page.params['id']));
+  /** The department has its own screen for the same address (HU-54). */
+  const rol = $derived(page.data?.['usuario']?.rol as Rol | undefined);
+  const departamento = $derived(rol === 'trabajador' || rol === 'administrador');
 
   let solicitud = $state.raw<SolicitudDetalle | undefined>();
   let noExiste = $state(false);
@@ -35,7 +39,9 @@
     }
   }
 
-  $effect(() => void cargar(id));
+  $effect(() => {
+    if (!departamento) void cargar(id);
+  });
 
   let cancelando = $state(false);
 
@@ -93,8 +99,14 @@
 </script>
 
 <svelte:head>
-  <title>{solicitud?.folio ?? 'Mi solicitud'} · Inventario de servicios y solicitudes</title>
+  {#if !departamento}
+    <title>{solicitud?.folio ?? 'Mi solicitud'} · Inventario de servicios y solicitudes</title>
+  {/if}
 </svelte:head>
+
+{#if departamento}
+  <DetalleAtencion {id} rol={rol!} />
+{:else}
 
 <div class="mx-auto flex max-w-300 flex-col gap-6 p-8">
   <nav aria-label="Ruta" class="text-[13px] text-muted">
@@ -194,3 +206,4 @@
     </section>
   {/if}
 </div>
+{/if}

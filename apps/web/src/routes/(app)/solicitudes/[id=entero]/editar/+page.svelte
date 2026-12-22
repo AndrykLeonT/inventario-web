@@ -17,8 +17,13 @@
   import type { CapturaDatosGenerales } from '#lib/solicitud-nueva.ts';
   import type { CapturaTarjeta } from '#lib/solicitud-tarjetas.ts';
 
-  // Editing my solicitud (HU-24, D-139): the three steps with what is saved.
+  // Editing a solicitud: the three steps with what is saved, the programador theirs (HU-24, D-139) and the department
+  // the ones they attend (HU-53, D-145).
   const id = $derived(Number(page.params['id']));
+  const departamento = $derived(
+    ['trabajador', 'administrador'].includes(page.data?.['usuario']?.rol ?? ''),
+  );
+  const titulo = $derived(departamento ? 'Modificar solicitud' : 'Editar solicitud');
 
   let solicitud = $state.raw<EdicionSolicitud | undefined>();
   let error = $state<string | undefined>();
@@ -57,18 +62,20 @@
 </script>
 
 <svelte:head>
-  <title>Editar solicitud · Inventario de servicios y solicitudes</title>
+  <title>{titulo} · Inventario de servicios y solicitudes</title>
 </svelte:head>
 
 <div class="mx-auto box-border flex max-w-300 flex-col gap-6 p-8">
   <nav aria-label="Ruta" class="text-[13px] text-muted">
-    <a href="/mis-solicitudes" class="text-primary hover:underline">Mis solicitudes</a>
+    {#if !departamento}
+      <a href="/mis-solicitudes" class="text-primary hover:underline">Mis solicitudes</a>
+    {/if}
     {#if solicitud}
       › <a href="/solicitudes/{id}" class="text-primary hover:underline">{solicitud.folio}</a>
     {/if}
   </nav>
   <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">
-    Editar solicitud {solicitud?.folio ?? ''}
+    {titulo} {solicitud?.folio ?? ''}
   </h1>
 
   {#if error}
@@ -87,7 +94,9 @@
         hayCambios={(captura, tarjetas) => comparable(captura, tarjetas) !== original}
         confirmacion={{
           title: '¿Guardar los cambios?',
-          description: 'El departamento verá la solicitud con estos datos.',
+          description: departamento
+            ? 'El programador verá la solicitud con estos datos.'
+            : 'El departamento verá la solicitud con estos datos.',
           confirmLabel: 'Guardar',
           cancelLabel: 'Regresar',
         }}
@@ -98,6 +107,8 @@
           cancelLabel: 'Seguir editando',
         }}
         destino="/solicitudes/{id}"
+        {departamento}
+        pedirCatalogos={async () => (await pedirEdicion(id)).catalogos}
         etiqueta="Guardar cambios"
         etiquetaEnviando="Guardando…"
       />

@@ -28,7 +28,7 @@
   import EstadoSolicitud from './EstadoSolicitud.svelte';
 
   // The tray of the administrador (HU-26, D-141; design Gestion-Listado and Gestion-Listado-Sin-Asignar). Assigning and
-  // reassigning (HU-27) are in the column of actions; the folio opens the detail with HU-54.
+  // reassigning (HU-27) are in the column of actions; the folio opens the detail (HU-54).
   let { sinAsignar = false }: { sinAsignar?: boolean } = $props();
 
   const ESPERA_MS = 200;
@@ -241,7 +241,7 @@
     <DataTable
       etiqueta={titulo}
       columnas={[
-        { clave: 'folio', titulo: 'Folio', ancho: '9rem' },
+        { clave: 'folio', titulo: 'Folio', ancho: '9rem', enlace: (f: BandejaFila) => `/solicitudes/${f.id}` },
         { clave: 'proyecto', titulo: 'Proyecto' },
         { clave: 'programador', titulo: 'Programador' },
         { clave: 'numOficio', titulo: 'Número de oficio', ancho: '10rem' },

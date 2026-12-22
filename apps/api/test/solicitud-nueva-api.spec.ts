@@ -197,12 +197,12 @@ describe('editing over HTTP (HU-24)', () => {
       ...(body !== undefined && { body: JSON.stringify(body) }),
     });
 
-  it('is only for the programador, and one that is not there is a 404', async () => {
+  it('asks for a session, and one that is not there is a 404 for every role', async () => {
     const cambios = { ...solicitud, version: 1 };
     for (const [path, body] of [['2000000/edicion'], ['2000000', cambios]] as const) {
       expect((await pedir(undefined, path, body)).status).toBe(401);
-      expect((await pedir(tokens['dba'], path, body)).status).toBe(403);
-      expect((await pedir(tokens['admin'], path, body)).status).toBe(403);
+      expect((await pedir(tokens['dba'], path, body)).status).toBe(404);
+      expect((await pedir(tokens['admin'], path, body)).status).toBe(404);
       expect((await pedir(tokens['programador'], path, body)).status).toBe(404);
     }
   });
@@ -285,5 +285,55 @@ describe('assigning over HTTP (HU-27)', () => {
     }
     expect(await pedir(tokens['admin'], 'encargados')).toBe(200);
     expect(await pedir(tokens['admin'], '999999999/asignar', body)).toBe(404);
+  });
+});
+
+describe('who attends over HTTP (HU-28, HU-54)', () => {
+  const pedir = async (token: string | undefined, path: string) => {
+    const response = await fetch(`${base}/api/solicitudes/${path}`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${token}` } : {},
+    });
+    return response.status;
+  };
+
+  it('is for the department, and `asignadas` is not read as a number', async () => {
+    for (const path of ['asignadas', '999999999/atencion']) {
+      expect(await pedir(undefined, path)).toBe(401);
+      expect(await pedir(tokens['programador'], path)).toBe(403);
+    }
+    expect(await pedir(tokens['dba'], 'asignadas')).toBe(200);
+    expect(await pedir(tokens['admin'], 'asignadas')).toBe(200);
+    expect(await pedir(tokens['dba'], '999999999/atencion')).toBe(404);
+  });
+
+  it('refuses the DBA a solicitud that is not assigned to them', async () => {
+    const answer = await crear(tokens['programador'], { ...solicitud, claveEnvio: randomUUID() });
+    const id = answer.json['id'] as number;
+    const tarjetas = await database.run({ rol: 'rol_administrador', usuarioId: 1 }, (tx) =>
+      tx.elemento_solicitado.findMany({ where: { solicitud_id: id }, select: { id: true } }),
+    );
+    trackCommitted({ solicitudIds: [id], tarjetaIds: tarjetas.map((t) => t.id) });
+    expect(await pedir(tokens['dba'], `${id}/atencion`)).toBe(403);
+    expect(await pedir(tokens['admin'], `${id}/atencion`)).toBe(200);
+    expect(await pedir(tokens['dba'], `${id}/edicion`)).toBe(403);
+    expect(await pedir(tokens['admin'], `${id}/edicion`)).toBe(200);
+
+    const enviar = async (
+      token: string | undefined,
+      path: string,
+      method: string,
+      body: unknown,
+    ) => {
+      const response = await fetch(`${base}/api/solicitudes/${id}/${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', cookie: `${SESSION_COOKIE}=${token}` },
+        body: JSON.stringify(body),
+      });
+      return response.status;
+    };
+    for (const token of [tokens['programador'], tokens['dba']]) {
+      expect(await enviar(token, 'estado', 'POST', { version: 1, accion: 'iniciar' })).toBe(403);
+      expect(await enviar(token, 'notas', 'PUT', { version: 1, notas: 'x' })).toBe(403);
+    }
   });
 });

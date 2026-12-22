@@ -1,0 +1,371 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import {
+    accionDeAsignacion,
+    accionDeEstado,
+    ESTADOS_CERRADOS,
+    NOTAS_MAX,
+    ETIQUETA_EVENTO,
+    type Rol,
+    type SolicitudAtencion,
+    type TipoTarjeta,
+  } from '@inventario/shared';
+  import { ApiError } from '#lib/api/client.ts';
+  import Alert from '#lib/components/ui/Alert.svelte';
+  import Button from '#lib/components/ui/Button.svelte';
+  import Textarea from '#lib/components/ui/Textarea.svelte';
+  import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
+  import { toast } from '#lib/feedback/toast.svelte.ts';
+  import { pedirAtencion } from '#lib/solicitud-atencion.ts';
+  import {
+    BOTON_DE_ESTADO,
+    cambiarEstado,
+    DIALOGO_DE_ESTADO,
+    guardarNotas,
+  } from '#lib/solicitud-estado.ts';
+  import { ETIQUETA_TIPO } from '#lib/solicitud-tarjetas.ts';
+  import DialogoAsignar from './DialogoAsignar.svelte';
+  import EstadoSolicitud from './EstadoSolicitud.svelte';
+
+  // The detail of a solicitud for who attends it (HU-54, D-143; designs Gestion-Detalle*), with its history (HU-34).
+  // Assigning (HU-27), starting, leaving pendiente and resuming (HU-29) and the Notas (HU-31); finishing, cancelling and
+  // reopening come with their tasks. «Modificar» opens the same three steps of the edition (HU-53).
+  let { id, rol }: { id: number; rol: Rol } = $props();
+
+  const SECCION: Record<TipoTarjeta, string> = {
+    aplicacion: 'aplicaciones',
+    api: 'apis',
+    base_datos: 'bases-de-datos',
+  };
+
+  let solicitud = $state.raw<SolicitudAtencion | undefined>();
+  let error = $state<string | undefined>();
+  let pestana = $state<'datos' | 'historial'>('datos');
+  let asignando = $state(false);
+  let pedido = 0;
+  let ocupado = $state(false);
+  /** What is written in the Notas, and what was saved when it was started. */
+  let notas = $state('');
+  let base = '';
+  let deQuien = 0;
+  let errorDeNotas = $state<string | undefined>();
+  let notasAjenas = $state(false);
+
+  async function cargar(registro: number) {
+    const mio = ++pedido;
+    error = undefined;
+    if (solicitud?.id !== registro) solicitud = undefined;
+    try {
+      const respuesta = await pedirAtencion(registro);
+      if (mio !== pedido) return;
+      solicitud = respuesta;
+      const guardadas = respuesta.notas ?? '';
+      // Reading it again must not erase what is being written
+      if (deQuien !== registro || notas === base) notas = base = guardadas;
+      deQuien = registro;
+    } catch (causa) {
+      if (mio !== pedido) return;
+      solicitud = undefined;
+      error = causa instanceof ApiError ? causa.message : 'No se pudo cargar la solicitud.';
+    }
+  }
+  $effect(() => void untrack(() => cargar(id)));
+
+  async function cambiar() {
+    const actual = solicitud;
+    const accion = actual && accionDeEstado(actual.estado);
+    if (!actual || !accion || ocupado) return;
+    const { hecho, ...opciones } = DIALOGO_DE_ESTADO[accion];
+    const { confirmed, reason } = await dialogs.confirm(opciones);
+    if (!confirmed) return;
+    ocupado = true;
+    try {
+      await cambiarEstado(actual.id, {
+        version: actual.version,
+        accion,
+        ...(reason && { motivo: reason }),
+      });
+      toast.success(hecho);
+    } catch (causa) {
+      toast.error(
+        causa instanceof ApiError
+          ? (causa.fields?.['motivo'] ?? causa.message)
+          : 'No se pudo cambiar el estado.',
+      );
+    } finally {
+      ocupado = false;
+    }
+    await cargar(actual.id);
+  }
+
+  async function guardar() {
+    const actual = solicitud;
+    if (!actual || ocupado) return;
+    ocupado = true;
+    errorDeNotas = undefined;
+    notasAjenas = false;
+    try {
+      await guardarNotas(actual.id, { version: actual.version, notas });
+      notas = base = notas.trim();
+      toast.success('Notas guardadas.');
+      await cargar(actual.id);
+    } catch (causa) {
+      if (causa instanceof ApiError && causa.code === 'version_desactualizada') {
+        await cargar(actual.id);
+        // What was written stays; if the saved ones changed meanwhile, they are shown before writing over them
+        notasAjenas = (solicitud?.notas ?? '') !== base;
+        errorDeNotas = `${causa.message} Lo que escribiste sigue aquí; vuelve a guardar.`;
+      } else {
+        errorDeNotas =
+          causa instanceof ApiError
+            ? (causa.fields?.['notas'] ?? causa.message)
+            : 'No se pudieron guardar las notas.';
+      }
+    } finally {
+      ocupado = false;
+    }
+  }
+
+  const dia = (fecha: string) => fecha.split('-').reverse().join('/');
+  const instante = new Intl.DateTimeFormat('es-MX', {
+    timeZone: 'America/Mazatlan',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+
+  const padre = $derived(
+    rol === 'administrador'
+      ? { ruta: '/solicitudes', texto: 'Todas las solicitudes' }
+      : { ruta: '/solicitudes/asignadas', texto: 'Asignadas a mí' },
+  );
+  const accion = $derived(
+    rol === 'administrador' && solicitud ? accionDeAsignacion(solicitud.estado) : null,
+  );
+  const deEstado = $derived(solicitud ? accionDeEstado(solicitud.estado) : null);
+  const abierta = $derived(solicitud ? !ESTADOS_CERRADOS.includes(solicitud.estado) : false);
+
+  const datos = $derived.by<[string, string | null][]>(() => {
+    const s = solicitud;
+    if (!s) return [];
+    const campos: [string, string | null][] = [
+      ['Folio', s.folio],
+      ['Proyecto', `${s.proyecto.nombre}${s.proyecto.nuevo ? ' (proyecto nuevo)' : ''}`],
+      ['Dependencia o entidad solicitante', s.dependencia],
+      ['Área', s.area],
+      ['Responsable', s.responsable],
+      ['Programador', s.programador],
+      ['Número de oficio', s.numOficio],
+      ['Fecha del oficio', s.fechaOficio && dia(s.fechaOficio)],
+      ['Fecha de la solicitud', dia(s.fecha)],
+      ['Encargado', s.encargado ?? 'Sin asignar'],
+    ];
+    if (s.fechaAsignacion) campos.push(['Fecha de asignación', dia(s.fechaAsignacion)]);
+    if (s.fechaInicio) campos.push(['Fecha de inicio', dia(s.fechaInicio)]);
+    if (s.cerradaEl) {
+      campos.push([
+        s.estado === 'cancelado' ? 'Fecha de cancelación' : 'Fecha de finalización',
+        dia(s.cerradaEl),
+      ]);
+    }
+    campos.push(['Comentarios adicionales', s.comentarios]);
+    return campos;
+  });
+</script>
+
+<svelte:head>
+  <title>{solicitud?.folio ?? 'Solicitud'} · Inventario de servicios y solicitudes</title>
+</svelte:head>
+
+<div class="mx-auto flex max-w-300 flex-col gap-6 p-8">
+  <nav aria-label="Ruta" class="text-[13px] text-muted">
+    <a href={padre.ruta} class="text-primary hover:underline">{padre.texto}</a>
+    {#if solicitud}› {solicitud.folio}{/if}
+  </nav>
+
+  {#if error}
+    <Alert tone="danger">{error}</Alert>
+    <div><Button variant="secondary" onclick={() => void cargar(id)}>Reintentar</Button></div>
+  {:else if !solicitud}
+    <p class="m-0 text-[13px] text-muted" role="status">Cargando…</p>
+  {:else}
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{solicitud.folio}</h1>
+      <EstadoSolicitud estado={solicitud.estado} />
+      {#if solicitud.editadaDespuesDeAsignar}
+        <span class="rounded-full border border-line bg-warning-bg px-3 py-1 text-xs font-medium text-warning">
+          Editada después de asignar
+        </span>
+      {/if}
+      <span class="ml-auto"></span>
+      {#if abierta}
+        <a
+          href="/solicitudes/{solicitud.id}/editar"
+          class="inline-flex h-9 items-center rounded-md border border-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-sidebar"
+        >
+          Modificar
+        </a>
+      {/if}
+      {#if accion}
+        <Button
+          variant={deEstado ? 'secondary' : 'primary'}
+          disabled={ocupado}
+          onclick={() => (asignando = true)}
+        >
+          {accion === 'asignar' ? 'Asignar' : 'Reasignar'}
+        </Button>
+      {/if}
+      {#if deEstado}
+        <Button disabled={ocupado} onclick={() => void cambiar()}>{BOTON_DE_ESTADO[deEstado]}</Button>
+      {/if}
+    </div>
+
+    {#if solicitud.aviso}
+      <Alert tone="warning">
+        {solicitud.estado === 'cancelado' ? 'Solicitud cancelada' : 'Solicitud pendiente'}. Motivo:
+        {solicitud.aviso.motivo} Registrado por {solicitud.aviso.usuario} el {dia(solicitud.aviso.fecha)}.
+      </Alert>
+    {/if}
+
+    <div class="flex gap-6 border-b border-line" role="tablist">
+      {#each [['datos', 'Datos y elementos'], ['historial', 'Historial']] as const as [clave, texto] (clave)}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={pestana === clave}
+          class="cursor-pointer border-0 border-b-2 bg-transparent px-0 py-2 font-[inherit] text-[13px] {pestana === clave
+            ? 'border-primary font-semibold text-primary'
+            : 'border-transparent text-muted'}"
+          onclick={() => (pestana = clave)}
+        >
+          {texto}
+        </button>
+      {/each}
+    </div>
+
+    {#if pestana === 'datos'}
+      <section class="rounded-lg border border-line bg-white p-6" aria-label="Datos generales">
+        <h2 class="mt-0 mb-4 text-lg font-semibold text-ink">Datos generales</h2>
+        <dl class="m-0 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-6 gap-y-4">
+          {#each datos as [etiqueta, valor] (etiqueta)}
+            <div>
+              <dt class="text-xs text-muted">{etiqueta}</dt>
+              <dd class="m-0 text-[13px] break-words whitespace-pre-line text-ink">{valor || '—'}</dd>
+            </div>
+          {/each}
+        </dl>
+      </section>
+
+      <section class="rounded-lg border border-line bg-white p-6" aria-label="Elementos solicitados">
+        <h2 class="mt-0 mb-4 text-lg font-semibold text-ink">Elementos solicitados</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-[13px]">
+            <thead class="text-left text-muted">
+              <tr class="border-b border-line">
+                {#each ['Tipo', 'Nombre solicitado', 'Vencimiento', 'En el inventario'] as titulo (titulo)}
+                  <th scope="col" class="px-3 py-2 font-medium">{titulo}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody class="text-ink">
+              {#if solicitud.proyecto.nuevo}
+                <tr class="border-b border-line align-top">
+                  <td class="px-3 py-2">Proyecto</td>
+                  <td class="px-3 py-2 break-words">{solicitud.proyecto.nombre}</td>
+                  <td class="px-3 py-2">—</td>
+                  <td class="px-3 py-2">
+                    {#if solicitud.proyecto.id}
+                      <a class="text-primary hover:underline" href="/inventario/proyectos/{solicitud.proyecto.id}">Creado</a>
+                    {:else}
+                      Sin crear
+                    {/if}
+                  </td>
+                </tr>
+              {/if}
+              {#each solicitud.elementos as elemento (elemento.id)}
+                <tr class="border-b border-line align-top last:border-0">
+                  <td class="px-3 py-2 whitespace-nowrap">{ETIQUETA_TIPO[elemento.tipo]}</td>
+                  <td class="px-3 py-2 break-words">
+                    <span class="font-medium">{elemento.nombre}</span>
+                    {#each elemento.datos as dato (dato.etiqueta)}
+                      <span class="block text-xs whitespace-pre-line text-muted">{dato.etiqueta}: {dato.valor}</span>
+                    {/each}
+                  </td>
+                  <td class="px-3 py-2 whitespace-nowrap">
+                    {elemento.fechaVencimiento ? dia(elemento.fechaVencimiento) : 'Indefinido'}
+                  </td>
+                  <td class="px-3 py-2 whitespace-nowrap">
+                    {#if elemento.servicioId}
+                      <a class="text-primary hover:underline" href="/inventario/{SECCION[elemento.tipo]}/{elemento.servicioId}">
+                        Creado
+                      </a>
+                    {:else}
+                      Sin crear
+                    {/if}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-line bg-white p-6" aria-label="Notas">
+        <h2 class="mt-0 mb-1 text-lg font-semibold text-ink">Notas</h2>
+        <p class="mt-0 mb-3 text-xs text-muted">Solo el departamento las ve. El programador no.</p>
+        {#if abierta}
+          <div class="flex flex-col items-start gap-3">
+            {#if errorDeNotas}<Alert tone="danger">{errorDeNotas}</Alert>{/if}
+            {#if notasAjenas}
+              <Alert tone="warning">Otra persona guardó estas notas: {solicitud.notas || 'Sin notas'}</Alert>
+            {/if}
+            <Textarea class="w-full" aria-label="Notas" rows={5} maxlength={NOTAS_MAX} bind:value={notas} />
+            <Button variant="secondary" disabled={ocupado} onclick={() => void guardar()}>Guardar notas</Button>
+          </div>
+        {:else}
+          <p class="m-0 text-[13px] break-words whitespace-pre-line text-ink">{solicitud.notas || 'Sin notas'}</p>
+        {/if}
+      </section>
+    {:else}
+      <section class="rounded-lg border border-line bg-white p-6" aria-label="Historial">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-[13px]">
+            <thead class="text-left text-muted">
+              <tr class="border-b border-line">
+                {#each ['Fecha y hora', 'Usuario', 'Evento', 'Estado anterior', 'Estado nuevo', 'Motivo o detalle'] as titulo (titulo)}
+                  <th scope="col" class="px-3 py-2 font-medium">{titulo}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody class="text-ink">
+              {#each solicitud.historial as fila (fila.id)}
+                <tr class="border-b border-line align-top last:border-0">
+                  <td class="px-3 py-2 whitespace-nowrap">{instante.format(new Date(fila.fecha))}</td>
+                  <td class="px-3 py-2">{fila.usuario}</td>
+                  <td class="px-3 py-2">{ETIQUETA_EVENTO[fila.evento]}</td>
+                  <td class="px-3 py-2">
+                    {#if fila.estadoAnterior}<EstadoSolicitud estado={fila.estadoAnterior} />{:else}—{/if}
+                  </td>
+                  <td class="px-3 py-2">
+                    {#if fila.estadoNuevo}<EstadoSolicitud estado={fila.estadoNuevo} />{:else}—{/if}
+                  </td>
+                  <td class="px-3 py-2 break-words">{fila.detalle ?? '—'}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 mb-0 text-xs text-muted">El historial no se puede editar ni borrar.</p>
+      </section>
+    {/if}
+  {/if}
+</div>
+
+{#if asignando && solicitud}
+  <DialogoAsignar
+    {solicitud}
+    onSettle={(recargar) => {
+      asignando = false;
+      if (recargar) void cargar(id);
+    }}
+  />
+{/if}

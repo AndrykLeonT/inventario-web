@@ -7,8 +7,20 @@ import DialogHost from '#lib/components/feedback/DialogHost.svelte';
 import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
 import Page from './+page.svelte';
 
-const api = vi.hoisted(() => ({ pedir: vi.fn(), guardar: vi.fn(), goto: vi.fn() }));
-vi.mock('$app/state', () => ({ page: { params: { id: '7' } } }));
+const api = vi.hoisted(() => ({
+  pedir: vi.fn(),
+  guardar: vi.fn(),
+  goto: vi.fn(),
+  data: {} as { usuario?: { rol: string } },
+}));
+vi.mock('$app/state', () => ({
+  page: {
+    params: { id: '7' },
+    get data() {
+      return api.data;
+    },
+  },
+}));
 vi.mock('$app/navigation', () => ({ goto: api.goto, beforeNavigate: vi.fn() }));
 vi.mock('#lib/solicitud-edicion.ts', async (original) => ({
   ...(await original<typeof import('#lib/solicitud-edicion.ts')>()),
@@ -43,7 +55,7 @@ const solicitud: EdicionSolicitud = {
 };
 
 beforeEach(() => {
-  for (const mock of Object.values(api)) mock.mockReset();
+  for (const mock of [api.pedir, api.guardar, api.goto]) mock.mockReset();
   api.pedir.mockResolvedValue(solicitud);
 });
 afterEach(() => {
@@ -102,5 +114,19 @@ describe('editing my solicitud', () => {
     await hastaGuardar();
     expect(await screen.findByText('La solicitud cambió, recarga.')).toBeTruthy();
     expect(api.goto).not.toHaveBeenCalled();
+  });
+});
+
+describe('modifying as the department (HU-53)', () => {
+  afterEach(() => {
+    api.data = {};
+  });
+
+  it('is called «Modificar» and does not point to «Mis solicitudes»', async () => {
+    api.data = { usuario: { rol: 'trabajador' } };
+    api.pedir.mockResolvedValue(solicitud);
+    render(Page);
+    await screen.findByRole('heading', { name: 'Modificar solicitud SOL-2026-0007' });
+    expect(screen.queryByRole('link', { name: 'Mis solicitudes' })).toBeNull();
   });
 });

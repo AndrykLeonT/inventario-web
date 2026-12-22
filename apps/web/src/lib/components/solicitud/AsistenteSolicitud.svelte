@@ -38,6 +38,10 @@
     etiquetaEnviando?: string;
     /** What is added to an error that does not belong to a field. */
     ayudaError?: string;
+    /** Who edits is the department (HU-53): without the texts that speak to the programador. */
+    departamento?: boolean;
+    /** How the lists are read again. */
+    pedirCatalogos?: () => Promise<CatalogosSolicitud>;
   }
 
   let {
@@ -53,6 +57,8 @@
     etiqueta,
     etiquetaEnviando,
     ayudaError = '',
+    departamento = false,
+    pedirCatalogos = pedirCatalogosSolicitud,
   }: Props = $props();
 
   let captura = $state(untrack(() => inicial));
@@ -70,7 +76,7 @@
   async function cargarCatalogos() {
     errorCatalogos = undefined;
     try {
-      catalogos = await pedirCatalogosSolicitud();
+      catalogos = await pedirCatalogos();
     } catch (error) {
       errorCatalogos = error instanceof ApiError ? error.message : 'No se pudieron cargar las listas.';
     }
@@ -138,6 +144,7 @@
     bind:captura
     erroresEnvio={erroresEnvio?.generales}
     {proyectoBloqueado}
+    {departamento}
     onSiguiente={alPaso2}
     onCancelar={() => void goto(destino)}
   />
@@ -152,6 +159,7 @@
     onReintentar={() => void cargarCatalogos()}
     onAnterior={() => (paso = 1)}
     onContinuar={() => (paso = 3)}
+    {departamento}
   />
 {:else if paso === 3}
   <RevisionSolicitud
@@ -161,6 +169,7 @@
     {enviando}
     {etiqueta}
     {etiquetaEnviando}
+    {departamento}
     error={errorEnvio}
     onEditar={(a) => (paso = a)}
     onEnviar={() => void enviar()}

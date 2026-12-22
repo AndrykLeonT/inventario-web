@@ -9,10 +9,10 @@ import { SolicitudEdicionService } from './solicitud-edicion.service.js';
 
 const numeroDe = (id: string) => (/^[1-9]\d{0,8}$/.test(id) ? Number(id) : 0);
 
-// Editing my solicitud (HU-24): someone else's is a 404 and a finished or cancelled one a 403 (access policy). The
-// department modifies them in its own task (HU-53).
+// Editing a solicitud: the programador, their own (HU-24); the DBA who attends it and the administrador (HU-53). The
+// access policy decides: someone else's is a 404 or a 403, and a finished or cancelled one a 403.
 @Controller('solicitudes')
-@Roles('programador')
+@Roles('programador', 'trabajador', 'administrador')
 export class SolicitudEdicionController {
   constructor(
     private readonly edicion: SolicitudEdicionService,
