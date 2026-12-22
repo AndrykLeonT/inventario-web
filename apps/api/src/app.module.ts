@@ -19,6 +19,7 @@ import { HistorialModule } from './inventario/historial/historial.module.js';
 import { AltaModule } from './inventario/alta/alta.module.js';
 import { EstadoModule } from './inventario/estado/estado.module.js';
 import { EdicionModule } from './inventario/edicion/edicion.module.js';
+import { EliminacionModule } from './inventario/eliminacion/eliminacion.module.js';
 import { NoStoreMiddleware } from './security/no-store.middleware.js';
 import { JsonBodyGuard } from './security/json-body.guard.js';
 import { ALLOWED_ORIGIN, OriginGuard } from './security/origin.guard.js';
@@ -40,6 +41,7 @@ import { ALLOWED_ORIGIN, OriginGuard } from './security/origin.guard.js';
     AltaModule,
     EstadoModule,
     EdicionModule,
+    EliminacionModule,
     InventarioModule,
     SolicitudesModule,
   ],

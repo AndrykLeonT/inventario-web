@@ -25,13 +25,21 @@ function validate(tabla: unknown, id: unknown): asserts tabla is TablaEliminable
 export class EliminacionLogicaService {
   constructor(private readonly transaction: TransactionService) {}
 
-  /** Deletes the record. Fails with `dependientes_vigentes` if something current depends on it. */
-  async eliminar(context: TransactionContext, tabla: TablaEliminable, id: number): Promise<void> {
+  /**
+   * Deletes the record. Fails with `dependientes_vigentes` if something current depends on it. `tipo` narrows a
+   * servicio to its type, so that an API is not deleted as an aplicación (HU-15).
+   */
+  async eliminar(
+    context: TransactionContext,
+    tabla: TablaEliminable,
+    id: number,
+    tipo?: string,
+  ): Promise<void> {
     validate(tabla, id);
     try {
       await this.transaction.run(context, async (tx) => {
         await delegateOf(tx, tabla).update({
-          where: { id, eliminado_en: null },
+          where: { id, eliminado_en: null, ...(tipo !== undefined && { tipo }) },
           data: { eliminado_en: new Date() },
           select: { id: true },
         });
@@ -50,6 +58,7 @@ export class EliminacionLogicaService {
     tabla: TablaEliminable,
     id: number,
     motivo: string,
+    tipo?: string,
   ): Promise<void> {
     validate(tabla, id);
     const nota = typeof motivo === 'string' ? motivo.trim() : '';
@@ -59,7 +68,7 @@ export class EliminacionLogicaService {
     try {
       await this.transaction.run({ ...context, nota }, async (tx) => {
         await delegateOf(tx, tabla).update({
-          where: { id, NOT: { eliminado_en: null } },
+          where: { id, NOT: { eliminado_en: null }, ...(tipo !== undefined && { tipo }) },
           data: { eliminado_en: null },
           select: { id: true },
         });

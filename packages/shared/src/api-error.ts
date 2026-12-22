@@ -23,6 +23,7 @@ export const ERROR_CODES = [
   'version_desactualizada',
   'estado_sin_cambio', // the record already has the state that was asked (HU-45)
   'registro_eliminado', // the record is deleted: it has to be restored first (HU-45)
+  'registro_vigente', // restoring a record that is not deleted (HU-15)
   'en_uso', // deleting a value of a catalog that records still use (HT-11, D-90)
   'rule_violation', // a rule of the database without a more specific code (message already in Spanish)
   'try_again', // 409: serialization failure or deadlock; repeating the action works

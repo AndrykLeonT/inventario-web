@@ -3,6 +3,7 @@
     Disponibilidad,
     EstadoRegistro,
     ListadoConsulta,
+    ListadoFila,
     TamanoPagina,
   } from '@inventario/shared';
   import { onDestroy, untrack } from 'svelte';
@@ -12,7 +13,9 @@
   import BarraFiltros from '#lib/components/table/BarraFiltros.svelte';
   import DataTable from '#lib/components/table/DataTable.svelte';
   import type { ControlFiltro, OpcionFiltro } from '#lib/components/table/tipos.ts';
+  import Button from '#lib/components/ui/Button.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
+  import { flujoRestaurar } from '#lib/eliminacion.ts';
   import { SECCIONES_LISTADO, filaAtenuada } from '#lib/listado-columnas.ts';
   import { pedirOpciones } from '#lib/listado-opciones.ts';
   import {
@@ -198,6 +201,26 @@
       pagina: 1,
     });
 
+  let restaurando = $state(false);
+
+  /** «Restaurar» of a row that is eliminated (HU-15): the same dialogs as in the detail. */
+  async function restaurar(fila: ListadoFila) {
+    if (restaurando) return;
+    restaurando = true;
+    const titulo = String(fila['direccion'] ?? fila['nombre']);
+    if (await flujoRestaurar(seccion.entidad, fila.id, titulo)) {
+      await cargar(seccion.entidad, consulta);
+    }
+    restaurando = false;
+  }
+
+  // The column of the actions only exists while the eliminated ones are shown
+  const columnas = $derived(
+    consulta.eliminados === 'incluir'
+      ? [...seccion.columnas, { clave: 'acciones', titulo: 'Acciones', ancho: '8rem', celda: acciones }]
+      : seccion.columnas,
+  );
+
   /** What the empty list offers: back to the whole listing, search and filters. */
   function quitarTodo() {
     clearTimeout(espera);
@@ -214,6 +237,14 @@
     });
   }
 </script>
+
+{#snippet acciones(fila: ListadoFila)}
+  {#if fila.eliminado}
+    <Button variant="secondary" size="sm" disabled={restaurando} onclick={() => void restaurar(fila)}>
+      Restaurar
+    </Button>
+  {/if}
+{/snippet}
 
 <svelte:head>
   <title>{seccion.titulo} · Inventario de servicios y solicitudes</title>
@@ -269,7 +300,7 @@
   <div class="flex min-h-72 min-w-0 flex-1 flex-col">
     <DataTable
       etiqueta={seccion.titulo}
-      columnas={seccion.columnas}
+      {columnas}
       filas={respuesta?.filas ?? []}
       total={respuesta?.total ?? 0}
       pagina={respuesta?.pagina ?? 1}

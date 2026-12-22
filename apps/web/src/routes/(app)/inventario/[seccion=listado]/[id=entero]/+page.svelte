@@ -6,6 +6,7 @@
   import HistorialCambios from '#lib/components/detail/HistorialCambios.svelte';
   import PantallaError from '#lib/components/layout/PantallaError.svelte';
   import { ApiError } from '#lib/api/client.ts';
+  import { flujoEliminar, flujoRestaurar } from '#lib/eliminacion.ts';
   import { AVISO_ESTADO, cambiarEstado, confirmacionDeEstado } from '#lib/estado.ts';
   import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
   import { toast } from '#lib/feedback/toast.svelte.ts';
@@ -139,6 +140,12 @@
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'No se pudo cambiar el estado.');
     }
+    await releer(entidad, registro);
+    cambiandoEstado = false;
+  }
+
+  /** Reads the record again after a change, without clearing the screen. */
+  async function releer(entidad: typeof seccion.entidad, registro: number) {
     try {
       const respuesta = await pedirDetalle(entidad, registro);
       if (cargado === `${seccionClave}/${registro}`) detalle = respuesta;
@@ -150,10 +157,20 @@
         void cargarHistorial(entidad, registro, 1);
       }
     } catch {
-      // The notice above already told what happened; the screen keeps what it had
-    } finally {
-      cambiandoEstado = false;
+      // The notice of the action already told what happened; the screen keeps what it had
     }
+  }
+
+  let procesando = $state(false);
+
+  /** Eliminar or Restaurar (HU-15): the flow asks, warns or refuses; if the record changed, it is read again. */
+  async function eliminarORestaurar() {
+    if (!detalle || procesando) return;
+    const { entidad, id: registro, titulo, eliminado } = detalle;
+    procesando = true;
+    const flujo = eliminado ? flujoRestaurar : flujoEliminar;
+    if (await flujo(entidad, registro, titulo)) await releer(entidad, registro);
+    procesando = false;
   }
 
   const campos = $derived(detalle ? camposDe(detalle) : []);
@@ -191,6 +208,9 @@
     onEditar={esEntidadEdicion(detalle.entidad) ? () => void goto(`${base}/editar`) : undefined}
     onCambiarEstado={() => void alternarEstado()}
     {cambiandoEstado}
+    onEliminar={() => void eliminarORestaurar()}
+    onRestaurar={() => void eliminarORestaurar()}
+    {procesando}
   >
     {#snippet historial()}
       <HistorialCambios

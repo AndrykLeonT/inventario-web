@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DetalleRespuesta } from '@inventario/shared';
 import { ApiError } from '#lib/api/client.ts';
 import DialogHost from '#lib/components/feedback/DialogHost.svelte';
+import { flujoEliminar, flujoRestaurar } from '#lib/eliminacion.ts';
 import { cambiarEstado } from '#lib/estado.ts';
 import { dialogs } from '#lib/feedback/dialogs.svelte.ts';
 import { toast } from '#lib/feedback/toast.svelte.ts';
@@ -27,6 +28,7 @@ vi.mock('#lib/estado.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/estado.ts')>()),
   cambiarEstado: vi.fn(),
 }));
+vi.mock('#lib/eliminacion.ts', () => ({ flujoEliminar: vi.fn(), flujoRestaurar: vi.fn() }));
 vi.mock('#lib/detalle.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/detalle.ts')>()),
   pedirDetalle: vi.fn(),
@@ -494,5 +496,42 @@ describe('the history (HU-19)', () => {
     await waitFor(() => expect(screen.getByText('después 50')).toBeTruthy());
     expect(screen.queryByText('después 1')).toBeNull();
     expect(pedirHistorial).toHaveBeenLastCalledWith('ip', 13, 1);
+  });
+});
+
+describe('delete and restore (HU-15)', () => {
+  const boton = async (name: string) =>
+    within(await screen.findByRole('group', { name: 'Acciones' })).getByRole('button', { name });
+
+  beforeEach(() => {
+    vi.mocked(flujoEliminar).mockReset().mockResolvedValue(true);
+    vi.mocked(flujoRestaurar).mockReset().mockResolvedValue(true);
+  });
+
+  it('«Eliminar» runs its flow and reads the record again', async () => {
+    open('ip', '12');
+    const eliminar = await boton('Eliminar');
+    vi.mocked(pedirDetalle).mockResolvedValue(
+      ip({ eliminado: true, eliminadoEn: '2026-10-30T10:00:00.000Z', eliminadoPor: 'Marta Ríos' }),
+    );
+    await fireEvent.click(eliminar);
+    expect(flujoEliminar).toHaveBeenCalledWith('ip', 12, '10.88.1.9');
+    expect(await boton('Restaurar')).toBeTruthy();
+  });
+
+  it('a deleted record offers «Restaurar», which runs its flow', async () => {
+    vi.mocked(pedirDetalle).mockResolvedValue(ip({ eliminado: true }));
+    open('ip', '12');
+    await fireEvent.click(await boton('Restaurar'));
+    expect(flujoRestaurar).toHaveBeenCalledWith('ip', 12, '10.88.1.9');
+    await waitFor(() => expect(pedirDetalle).toHaveBeenCalledTimes(2));
+  });
+
+  it('if nothing changed, the record is not asked again', async () => {
+    vi.mocked(flujoEliminar).mockResolvedValue(false);
+    open('ip', '12');
+    await fireEvent.click(await boton('Eliminar'));
+    await waitFor(() => expect(flujoEliminar).toHaveBeenCalled());
+    expect(pedirDetalle).toHaveBeenCalledTimes(1);
   });
 });

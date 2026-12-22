@@ -65,8 +65,10 @@ export type RegistroConflictKind =
   | 'en_uso'
   /** Activating or inactivating a record that already has that state (HU-45, D-130). */
   | 'estado_sin_cambio'
-  /** Changing the state of a record that is deleted (HU-45, D-130). */
-  | 'registro_eliminado';
+  /** Changing the state of a record that is deleted (HU-45, D-130), or deleting it again (HU-15). */
+  | 'registro_eliminado'
+  /** Restoring a record that is not deleted (HU-15). */
+  | 'registro_vigente';
 
 export class RegistroConflictError extends Error {
   constructor(

@@ -99,6 +99,25 @@ describe('the header', () => {
     expect(onEditar).toHaveBeenCalledTimes(1);
   });
 
+  it('«Eliminar» and «Restaurar» are on when the screen gives what they do, and wait (HU-15)', async () => {
+    const onEliminar = vi.fn();
+    const onRestaurar = vi.fn();
+    const boton = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+
+    const vigente = render(DetalleRegistro, props({ onEliminar, onRestaurar }));
+    await fireEvent.click(boton('Eliminar'));
+    expect(onEliminar).toHaveBeenCalledTimes(1);
+    vigente.unmount();
+
+    const eliminado = render(DetalleRegistro, props({ eliminado: true, onEliminar, onRestaurar }));
+    await fireEvent.click(boton('Restaurar'));
+    expect(onRestaurar).toHaveBeenCalledTimes(1);
+    eliminado.unmount();
+
+    render(DetalleRegistro, props({ onEliminar, procesando: true }));
+    expect(boton('Eliminar').disabled).toBe(true);
+  });
+
   it('while the change is on its way the button waits', () => {
     render(DetalleRegistro, props({ onCambiarEstado: vi.fn(), cambiandoEstado: true }));
     const boton = screen.getByRole('button', { name: 'Inactivar' }) as HTMLButtonElement;

@@ -14,7 +14,8 @@
   // The detail of a record of the inventory (HU-17, D-118), the same for every kind: a header with the name and the
   // state, the actions, and three tabs (Datos, Relaciones, Historial de cambios). It only draws what it is given: the
   // screen asks the API and writes the labels. The actions are in their place; each one is on only when the screen
-  // gives what it does: for now Editar (HU-49) and Activar o Inactivar (HU-45); Eliminar and Restaurar come with the rest of H5. The history (HU-19) is what the screen gives as `historial`: only the screen asks for it.
+  // gives what it does: Editar (HU-49), Activar o Inactivar (HU-45), Eliminar and Restaurar (HU-15). The history
+  // (HU-19) is what the screen gives as `historial`: only the screen asks for it.
   interface Props {
     /** The listing the record belongs to, for the way back. */
     listadoHref: string;
@@ -48,6 +49,12 @@
     onCambiarEstado?: () => void;
     /** The change of state is on its way: the button waits. */
     cambiandoEstado?: boolean;
+    /** Eliminar (HU-15): given, the button is on. */
+    onEliminar?: () => void;
+    /** Restaurar, on a record that is eliminated (HU-15): given, the button is on. */
+    onRestaurar?: () => void;
+    /** Deleting or restoring is on its way: the button waits. */
+    procesando?: boolean;
   }
 
   let {
@@ -71,6 +78,9 @@
     onEditar,
     onCambiarEstado,
     cambiandoEstado = false,
+    onEliminar,
+    onRestaurar,
+    procesando = false,
   }: Props = $props();
 
   const PRONTO = 'Todavía no disponible';
@@ -104,7 +114,15 @@
     </div>
     <div class="flex flex-wrap gap-2" role="group" aria-label="Acciones">
       {#if eliminado}
-        <Button variant="secondary" size="sm" disabled title={PRONTO}>Restaurar</Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!onRestaurar || procesando}
+          title={onRestaurar ? undefined : PRONTO}
+          onclick={onRestaurar}
+        >
+          Restaurar
+        </Button>
       {:else}
         <Button
           variant="secondary"
@@ -124,7 +142,15 @@
         >
           {inactivo ? 'Activar' : 'Inactivar'}
         </Button>
-        <Button variant="secondary" size="sm" disabled title={PRONTO}>Eliminar</Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!onEliminar || procesando}
+          title={onEliminar ? undefined : PRONTO}
+          onclick={onEliminar}
+        >
+          Eliminar
+        </Button>
       {/if}
     </div>
   </header>

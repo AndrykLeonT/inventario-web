@@ -414,6 +414,11 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 | Formularios con `inicial` | Empiezan con los valores del registro, dicen «Guardar cambios» y no preguntan «¿…activo?». | `apps/web/src/lib/components/inventario/`, `apps/web/src/lib/edicion.ts` |
 | Pantalla `/editar` y botón «Editar» | Lee el formulario, guarda con el momento recibido y vuelve al detalle con «Cambios guardados». | `[id=entero]/editar/+page.svelte`, `DetalleRegistro.svelte` |
 
+## 6.19 Eliminar y restaurar (HU-15, D-132)
+
+- **API** (`inventario/eliminacion/`): `EliminacionController` y `EliminacionService`. `eliminacion.registry.ts` dice, por tipo, qué depende de él, quién lo usa, qué padre tiene que estar vigente y qué IP se libera. La escritura la hace `EliminacionLogicaService` y los bloqueos son de la base (`db/02`).
+- **Web** (`lib/eliminacion.ts`): `flujoEliminar` y `flujoRestaurar`, los mismos diálogos para el detalle y para el botón «Restaurar» de las filas eliminadas.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -498,6 +503,7 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-44.1 | Hecha | «¿Activo?» y Notas en el alta de los nueve tipos: ya estaban en cada formulario; se corrigió el texto de ayuda (un inactivo se sigue ofreciendo) y se agregaron `altaComun.spec.ts` y `alta-estado.spec.ts` (D-129). La pregunta de origen es HU-44.2. |
 | HU-45 | Hecha | Activar o inactivar los nueve tipos: `PATCH /api/inventario/:entidad/:id/estado` (`EstadoService`, un solo `UPDATE`), confirmación y aviso en el detalle (D-130). |
 | HU-49 | Hecha | Editar con el mismo formulario del alta, los nueve tipos (`EdicionController`, `AltaService.editar()`, formularios con `inicial`, pantalla `/editar`; D-131). |
+| HU-15 | Hecha | Eliminar y restaurar con motivo los nueve tipos, con los diálogos de bloqueo (`EliminacionController`, `lib/eliminacion.ts`; D-132) |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

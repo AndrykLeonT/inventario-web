@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ListadoFila, ListadoRespuesta } from '@inventario/shared';
 import { ApiError } from '#lib/api/client.ts';
+import { flujoRestaurar } from '#lib/eliminacion.ts';
 import { SECCIONES_LISTADO } from '#lib/listado-columnas.ts';
 import { pedirListado } from '#lib/listado.ts';
 import { pedirOpciones } from '#lib/listado-opciones.ts';
@@ -16,6 +17,7 @@ vi.mock('$app/state', async () => ({
   page: (await import('#lib/testing/route.svelte.ts')).route,
 }));
 vi.mock('$app/navigation', () => ({ goto: navegar }));
+vi.mock('#lib/eliminacion.ts', () => ({ flujoRestaurar: vi.fn() }));
 vi.mock('#lib/listado-opciones.ts', () => ({ pedirOpciones: vi.fn() }));
 vi.mock('#lib/listado.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/listado.ts')>()),
@@ -679,5 +681,25 @@ describe('the button to create (HU-07)', () => {
     open(seccion);
     await screen.findByText('Red 1');
     expect(screen.getByRole('link', { name: texto }).getAttribute('href')).toBe(href);
+  });
+});
+
+describe('«Restaurar» in the rows that are eliminated (HU-15)', () => {
+  beforeEach(() => vi.mocked(flujoRestaurar).mockReset().mockResolvedValue(true));
+
+  it('is not there while the eliminated ones are not shown', async () => {
+    open('redes');
+    await screen.findByText('Red 1');
+    expect(screen.queryByRole('columnheader', { name: 'Acciones' })).toBeNull();
+  });
+
+  it('is only in the eliminated row, restores it and asks the list again', async () => {
+    open('redes', '?eliminados=incluir');
+    await screen.findByText('Red 1');
+    const botones = screen.getAllByRole('button', { name: 'Restaurar' });
+    expect(botones).toHaveLength(1);
+    await fireEvent.click(botones[0]!);
+    expect(flujoRestaurar).toHaveBeenCalledWith('red', 3, 'Red 3');
+    await waitFor(() => expect(pedirListado).toHaveBeenCalledTimes(2));
   });
 });
