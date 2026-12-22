@@ -27,10 +27,12 @@ export class SolicitudBandejaService {
     consulta: BandejaConsulta,
     /** Only the closed ones, by the day they were closed (HU-33). */
     archivo = false,
+    /** Exporting (HU-36): every row that matches, up to this many. */
+    limite?: number,
   ): Promise<BandejaRespuesta> {
     const tamano = consulta.tamano ?? TAMANOS_PAGINA[0];
-    const take = tamano === TAMANO_TODOS ? TOPE_TODOS : tamano;
-    const pagina = tamano === TAMANO_TODOS ? 1 : (consulta.pagina ?? 1);
+    const take = limite ?? (tamano === TAMANO_TODOS ? TOPE_TODOS : tamano);
+    const pagina = tamano === TAMANO_TODOS || limite !== undefined ? 1 : (consulta.pagina ?? 1);
     return this.transaction.run(contextOf(actor), async (tx) => {
       const ids = await this.porTexto(tx, consulta, archivo);
       const where = {

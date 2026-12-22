@@ -27,6 +27,8 @@ export class ListadoService {
     actor: SessionUser,
     entidad: EntidadListado,
     consulta: ListadoConsulta = {},
+    /** Exporting (HU-35): every row that matches, up to this many, whatever the page. */
+    limite?: number,
   ): Promise<ListadoRespuesta> {
     const definicion = DEFINICIONES[entidad];
     const opciones = LISTADO_OPCIONES[entidad];
@@ -64,8 +66,8 @@ export class ListadoService {
 
     const tamano = consulta.tamano ?? TAMANO_INICIAL;
     const todos = tamano === TAMANO_TODOS;
-    const limit = todos ? TOPE_TODOS : tamano;
-    const pagina = todos ? 1 : (consulta.pagina ?? 1);
+    const limit = limite ?? (todos ? TOPE_TODOS : tamano);
+    const pagina = todos || limite !== undefined ? 1 : (consulta.pagina ?? 1);
     const offset = (pagina - 1) * limit;
 
     return this.transaction.run(contextOf(actor), async (tx) => {

@@ -14,6 +14,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { ApiError } from '#lib/api/client.ts';
+  import Exportar from '#lib/components/exportar/Exportar.svelte';
   import CajaBusqueda from '#lib/components/ui/CajaBusqueda.svelte';
   import DataTable from '#lib/components/table/DataTable.svelte';
   import type { Columna } from '#lib/components/table/tipos.ts';
@@ -177,6 +178,30 @@
   }
 
   const dia = (fecha: string) => fecha.split('-').reverse().join('/');
+
+  // What «Exportar» says and asks for (HU-36): the filters of the screen, without the page
+  const nombreDe = (lista: { id: number; nombre: string }[], id: number) =>
+    lista.find((o) => o.id === id)?.nombre ?? String(id);
+  const filtrosAplicados = $derived(
+    [
+      consulta.buscar && `Búsqueda: ${consulta.buscar}`,
+      consulta.estado && `Estado: ${ETIQUETA_ESTADO_SOLICITUD[consulta.estado]}`,
+      consulta.encargado && `Encargado: ${nombreDe(opciones.encargados, consulta.encargado)}`,
+      consulta.programador && `Programador: ${nombreDe(opciones.programadores, consulta.programador)}`,
+      consulta.proyecto && `Proyecto: ${consulta.proyecto}`,
+      consulta.desde && `Desde: ${dia(consulta.desde)}`,
+      consulta.hasta && `Hasta: ${dia(consulta.hasta)}`,
+    ].filter((texto): texto is string => Boolean(texto)),
+  );
+
+  function rutaExportacion(formato: string): string {
+    const parametros = bandejaAParametros(consulta);
+    parametros.delete('pagina');
+    parametros.delete('tamano');
+    parametros.set('formato', formato);
+    if (sinAsignar) parametros.set('lista', 'sin-asignar');
+    return `/solicitudes/${cual}/exportacion?${parametros.toString()}`;
+  }
 </script>
 
 {#snippet marca(fila: BandejaFila)}
@@ -275,6 +300,9 @@
         Quitar filtros
       </button>
     {/if}
+    <div>
+      <Exportar total={respuesta?.total ?? 0} filtros={filtrosAplicados} ruta={rutaExportacion} />
+    </div>
   </div>
 
   <div class="flex min-h-72 min-w-0 flex-1 flex-col">

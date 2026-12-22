@@ -520,6 +520,12 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **Web:** `detail/CampoDetalle` es el campo de todos los detalles; `ui/CajaBusqueda`, la búsqueda de los listados de solicitudes.
 - **API:** la bandeja y el archivo aceptan `buscar` (folio, proyecto o programador), sin acentos ni mayúsculas.
 
+## 6.40 Exportar a Excel y PDF (HU-35, HU-36, D-153)
+
+- **API:** `GET /api/listados/:entidad/exportacion` y `GET /api/solicitudes/{bandeja,archivo,asignadas}/exportacion`, con `formato=xlsx|pdf` y los filtros del listado. Reutilizan sus consultas y permisos; `exportacion/` arma el archivo en memoria.
+- **`shared`:** columnas, formatos y límite (`exportacion.ts`); una prueba de la web las compara con las columnas de la pantalla.
+- **Web:** `components/exportar/Exportar.svelte` (botones y diálogo) en los listados.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

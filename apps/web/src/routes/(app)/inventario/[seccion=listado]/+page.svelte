@@ -10,6 +10,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { ApiError } from '#lib/api/client.ts';
+  import Exportar from '#lib/components/exportar/Exportar.svelte';
   import BarraFiltros from '#lib/components/table/BarraFiltros.svelte';
   import DataTable from '#lib/components/table/DataTable.svelte';
   import type { ControlFiltro, OpcionFiltro } from '#lib/components/table/tipos.ts';
@@ -201,6 +202,27 @@
       pagina: 1,
     });
 
+  // What «Exportar» says and asks for (HU-35): the filters of the screen, without the page
+  const filtrosAplicados = $derived([
+    ...(consulta.buscar !== undefined ? [`Búsqueda: ${consulta.buscar}`] : []),
+    ...controles
+      .filter((control) => control.valor !== '')
+      .map((control) => {
+        const opcion = control.opciones.find((o) => o.valor === control.valor);
+        return `${control.etiqueta}: ${opcion?.etiqueta ?? control.valor}`;
+      }),
+    ...(consulta.eliminados === 'incluir' ? ['Con eliminados'] : []),
+    ...(consulta.pendientes ? ['Con campos pendientes'] : []),
+  ]);
+
+  function rutaExportacion(formato: string): string {
+    const parametros = consultaAParametros(consulta);
+    parametros.delete('pagina');
+    parametros.delete('tamano');
+    parametros.set('formato', formato);
+    return `/listados/${seccion.entidad}/exportacion?${parametros.toString()}`;
+  }
+
   let restaurando = $state(false);
 
   /** «Restaurar» of a row that is eliminated (HU-15): the same dialogs as in the detail. */
@@ -294,7 +316,9 @@
       oneliminados={alMostrarEliminados}
       onpendientes={alVerPendientes}
       onquitar={quitarFiltros}
-    />
+    >
+      <Exportar total={respuesta?.total ?? 0} filtros={filtrosAplicados} ruta={rutaExportacion} />
+    </BarraFiltros>
   </div>
 
   <div class="flex min-h-72 min-w-0 flex-1 flex-col">

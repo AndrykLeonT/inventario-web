@@ -1,4 +1,12 @@
-import { Controller, ForbiddenException, Get, Param } from '@nestjs/common';
+import { Controller, ForbiddenException, Get, Param, Query } from '@nestjs/common';
+import {
+  SOLICITUD_ESTADOS,
+  VISTAS_ASIGNADAS,
+  type SolicitudEstado,
+  type VistaAsignadas,
+} from '@inventario/shared';
+import { tablaAsignadas } from '../../exportacion/filas.js';
+import { archivoExportado, parseFormato, revisarTope } from '../../exportacion/generar.js';
 import { contextOf, CurrentUser } from '../../auth/current-user.js';
 import { Roles } from '../../auth/decorators.js';
 import type { SessionUser } from '../../auth/session.service.js';
@@ -23,6 +31,24 @@ export class SolicitudAtencionController {
   @Get('asignadas')
   list(@CurrentUser() actor: SessionUser) {
     return this.asignadas.list(actor, this.access.scope(actor).where);
+  }
+
+  /** GET /api/solicitudes/asignadas/exportacion?formato=pdf&vista=en_curso&buscar=portal (HU-36). */
+  @Get('asignadas/exportacion')
+  async export(@CurrentUser() actor: SessionUser, @Query() query: Record<string, unknown>) {
+    const tipo = parseFormato(query['formato']);
+    const texto = (clave: string) =>
+      typeof query[clave] === 'string' ? (query[clave] as string) : undefined;
+    const vista = VISTAS_ASIGNADAS.find((v) => v === texto('vista')) ?? 'asignadas';
+    const estado = SOLICITUD_ESTADOS.find((e) => e === texto('estado'));
+    const todas = await this.asignadas.list(actor, this.access.scope(actor).where);
+    const tabla = tablaAsignadas(todas, {
+      vista: vista as VistaAsignadas,
+      estado: estado as SolicitudEstado | undefined,
+      buscar: texto('buscar')?.slice(0, 150),
+    });
+    revisarTope(tabla.filas.length);
+    return archivoExportado(tipo, tabla);
   }
 
   /** GET /api/solicitudes/12/atencion */

@@ -216,8 +216,8 @@
 | [x] | HU-46 | Fecha de vencimiento (calendario con "Indefinido") en proyecto, servicio, VM, IP y VLAN (formularios, detalle y listados). | M | M | HT-10 |
 | [x] | HU-43 | Servicios por vencer (cuatro colores y etiqueta "Solicitud cancelada"). | M | M | HU-46 |
 | [x] | HU-51 | Inicio del DBA y del administrador (reemplaza la pantalla provisional de H2). | S | M | HU-43, HU-28 |
-| [ ] | HU-35 | Exportar inventario a Excel y PDF (ExcelJS y pdfmake). | M | M | H4, H5 |
-| [ ] | HU-36 | Exportar solicitudes. | S | M | HU-35, H7 |
+| [x] | HU-35 | Exportar inventario a Excel y PDF (ExcelJS y pdfmake). | M | M | H4, H5 |
+| [x] | HU-36 | Exportar solicitudes. | S | M | HU-35, H7 |
 | [ ] | HU-37 | Panel de indicadores. | M | D | H5 |
 | [ ] | HU-41 | Indicadores de solicitudes (solo administrador). | S | D | HU-37, H7 |
 

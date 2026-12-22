@@ -9,6 +9,7 @@
   } from '@inventario/shared';
   import { onMount } from 'svelte';
   import { ApiError } from '#lib/api/client.ts';
+  import Exportar from '#lib/components/exportar/Exportar.svelte';
   import DataTable from '#lib/components/table/DataTable.svelte';
   import type { Columna } from '#lib/components/table/tipos.ts';
   import CajaBusqueda from '#lib/components/ui/CajaBusqueda.svelte';
@@ -60,6 +61,25 @@
   );
   const cuantas = (e: SolicitudEstado) => todas.filter((s) => s.estado === e).length;
 
+  // What «Exportar» says and asks for (HU-36)
+  const filtrosAplicados = $derived(
+    [
+      buscar && `Búsqueda: ${buscar}`,
+      vista === 'asignadas' && estado && `Estado: ${ETIQUETA_ESTADO_SOLICITUD[estado as SolicitudEstado]}`,
+      vista === 'curso' && `Estado: ${ETIQUETA_ESTADO_SOLICITUD[pestana]}`,
+    ].filter((texto): texto is string => Boolean(texto)),
+  );
+
+  function rutaExportacion(formato: string): string {
+    const parametros = new URLSearchParams({
+      formato,
+      vista: vista === 'asignadas' ? 'asignadas' : pestana,
+    });
+    if (buscar) parametros.set('buscar', buscar);
+    if (vista === 'asignadas' && estado) parametros.set('estado', estado);
+    return `/solicitudes/asignadas/exportacion?${parametros.toString()}`;
+  }
+
   const dia = (fecha: string | null) => fecha?.split('-').reverse().join('/') ?? '—';
 
   const columnas = $derived<Columna<SolicitudAsignada>[]>([
@@ -109,6 +129,9 @@
           <option value={e}>{ETIQUETA_ESTADO_SOLICITUD[e]}</option>
         {/each}
       </Select>
+      <div class="ml-auto">
+        <Exportar total={filas.length} filtros={filtrosAplicados} ruta={rutaExportacion} />
+      </div>
     </div>
   {:else}
     <div class="flex gap-6 border-b border-line" role="tablist">
@@ -129,11 +152,16 @@
         </button>
       {/each}
     </div>
+    <div class="flex flex-wrap items-center gap-2">
     <CajaBusqueda
         etiqueta="Buscar por folio, proyecto o programador"
         bind:value={buscar}
         oninput={() => (pagina = 1)}
       />
+      <div class="ml-auto">
+        <Exportar total={filas.length} filtros={filtrosAplicados} ruta={rutaExportacion} />
+      </div>
+    </div>
   {/if}
 
   <div class="flex min-h-72 min-w-0 flex-1 flex-col">

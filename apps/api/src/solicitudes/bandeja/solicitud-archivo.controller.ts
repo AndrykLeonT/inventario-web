@@ -1,4 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { TOPE_EXPORTACION } from '@inventario/shared';
+import { tablaBandeja } from '../../exportacion/filas.js';
+import { archivoExportado, parseFormato, revisarTope } from '../../exportacion/generar.js';
 import { CurrentUser } from '../../auth/current-user.js';
 import { Roles } from '../../auth/decorators.js';
 import type { SessionUser } from '../../auth/session.service.js';
@@ -21,6 +24,25 @@ export class SolicitudArchivoController {
   list(@CurrentUser() actor: SessionUser, @Query() query: unknown) {
     const consulta = parseBandejaConsulta(query);
     return this.bandeja.list(actor, this.access.scope(actor).where, consulta, true);
+  }
+
+  /** GET /api/solicitudes/archivo/exportacion?formato=xlsx (HU-36). */
+  @Get('archivo/exportacion')
+  async export(@CurrentUser() actor: SessionUser, @Query() query: Record<string, unknown>) {
+    const { formato, ...filtros } = query;
+    const tipo = parseFormato(formato);
+    const consulta = parseBandejaConsulta(filtros);
+    const { where } = this.access.scope(actor);
+    const { filas, total } = await this.bandeja.list(
+      actor,
+      where,
+      consulta,
+      true,
+      TOPE_EXPORTACION,
+    );
+    revisarTope(total);
+    const nombre = { archivo: 'archivo', titulo: 'Archivo de solicitudes' };
+    return archivoExportado(tipo, tablaBandeja(filas, nombre, true));
   }
 
   /** GET /api/solicitudes/archivo/opciones: who can be chosen in the filters. */

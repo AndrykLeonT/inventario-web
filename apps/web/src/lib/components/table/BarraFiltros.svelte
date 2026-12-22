@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Checkbox from '#lib/components/ui/Checkbox.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
   import Select from '#lib/components/ui/Select.svelte';
@@ -16,9 +17,11 @@
     oneliminados: (valor: boolean) => void;
     onpendientes: (valor: boolean) => void;
     onquitar: () => void;
+    /** What goes at the end of the row («Exportar»). */
+    children?: Snippet;
   }
 
-  let { controles, eliminados, pendientes, onfiltro, oneliminados, onpendientes, onquitar }: Props =
+  let { controles, eliminados, pendientes, onfiltro, oneliminados, onpendientes, onquitar, children }: Props =
     $props();
 
   const activos = $derived(controles.filter((control) => control.valor !== ''));
@@ -58,6 +61,9 @@
     >
       Con campos pendientes
     </Checkbox>
+    {#if children}
+      {@render children()}
+    {/if}
   </div>
 
   {#if activos.length > 0 || eliminados || pendientes}
