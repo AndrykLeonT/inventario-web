@@ -83,10 +83,14 @@
 <section class="rounded-lg border border-line bg-white" aria-label={titulo} data-testid="tarjeta">
   <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
     <h3 class="m-0 text-sm font-semibold break-all text-ink">{titulo}</h3>
-    <Button variant="secondary" size="sm" onclick={onQuitar}>Quitar</Button>
+    {#if tarjeta.creada}
+      <span class="text-xs text-muted">Ya creado: no se puede cambiar ni quitar</span>
+    {:else}
+      <Button variant="secondary" size="sm" onclick={onQuitar}>Quitar</Button>
+    {/if}
   </header>
 
-  <div class="flex flex-col gap-4 p-4">
+  <fieldset disabled={tarjeta.creada} class="m-0 flex min-w-0 flex-col gap-4 border-0 p-4">
     <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
       <FormField id={id('nombre')} label="Nombre" required error={errores['nombre']}>
         {#snippet control(field)}
@@ -164,5 +168,5 @@
       Solo el nombre es obligatorio. El departamento completará los demás datos al ejecutar la
       solicitud.
     </p>
-  </div>
+  </fieldset>
 </section>

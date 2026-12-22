@@ -17,3 +17,6 @@ export * from './altas.js';
 export * from './edicion.js';
 export * from './eliminacion.js';
 export * from './solicitud-alta.js';
+export * from './solicitud-listado.js';
+export * from './solicitud-detalle.js';
+export * from './solicitud-edicion.js';

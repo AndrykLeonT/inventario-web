@@ -519,5 +519,27 @@ SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT descripcion 
 SELECT pg_temp.debe_fallar($$SET LOCAL ROLE rol_programador; SELECT id FROM proyecto WHERE eliminado_en IS NULL$$, 'permission denied');
 SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; UPDATE proyecto SET nombre = 'x' WHERE id = %s$$, pg_temp.id('t17_vivo')), 'permission denied');
 
+-- ---- T18. Editar la solicitud (HU-24, D-139): el proyecto ya creado no se cambia y no se retiran todas las tarjetas.
+DO $$
+DECLARE prog integer; dep integer; pro integer; sol integer;
+BEGIN
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO usuario (nombre_completo, usuario, contrasena_hash, rol)
+        VALUES ('T18', 't18_prog', 'x', 'programador') RETURNING id INTO prog;
+    INSERT INTO dependencia (nombre) VALUES ('T18 dependencia') RETURNING id INTO dep;
+    PERFORM set_config('app.usuario_id', prog::text, true);
+    INSERT INTO solicitud (num_oficio, proyecto_nuevo_nombre, dependencia_id, responsable)
+        VALUES ('T18', 'T18 proyecto', dep, 'x') RETURNING id INTO sol;
+    INSERT INTO elemento_solicitado (solicitud_id, tipo, nombre) VALUES (sol, 'api', 'T18');
+    PERFORM set_config('app.usuario_id', '1', true);
+    INSERT INTO proyecto (nombre, dependencia_id, solicitud_origen_id) VALUES ('T18 proyecto', dep, sol)
+        RETURNING id INTO pro;
+    INSERT INTO ids VALUES ('t18_prog', prog), ('t18_sol', sol);
+END $$;
+SELECT set_config('app.usuario_id', pg_temp.id('t18_prog')::text, true);
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; UPDATE solicitud SET proyecto_nuevo_nombre = 'otro' WHERE id = %s$$, pg_temp.id('t18_sol')), 'El proyecto ya se creó');
+SELECT pg_temp.debe_fallar(format($$SET LOCAL ROLE rol_programador; UPDATE elemento_solicitado SET retirado_en = now() WHERE solicitud_id = %s; SET CONSTRAINTS ALL IMMEDIATE$$, pg_temp.id('t18_sol')), 'al menos un servicio');
+SELECT set_config('app.usuario_id', '1', true);
+
 ROLLBACK;
 \echo 'TODAS LAS PRUEBAS PASARON'

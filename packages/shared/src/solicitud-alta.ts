@@ -159,6 +159,8 @@ export type CampoTextoTarjeta = keyof typeof TARJETA_TEXTO_MAX;
 export function validarTarjeta(
   tarjeta: TarjetaSolicitada,
   ahora: Date = new Date(),
+  /** The date that is already saved: keeping it is not asked to be after today again (HU-24). */
+  fechaGuardada?: string,
 ): Record<string, string> {
   const errores: Record<string, string> = {};
   const nombre = validarTexto(
@@ -169,6 +171,7 @@ export function validarTarjeta(
   if (nombre !== undefined) errores['nombre'] = nombre;
   if (
     tarjeta.fechaVencimiento !== undefined &&
+    tarjeta.fechaVencimiento !== fechaGuardada &&
     !isValidVencimiento(tarjeta.fechaVencimiento, ahora)
   ) {
     errores['fechaVencimiento'] = 'Elige una fecha posterior a hoy.';

@@ -15,9 +15,21 @@
     error?: string | undefined;
     onEditar: (paso: 1 | 2) => void;
     onEnviar: () => void;
+    etiqueta?: string;
+    etiquetaEnviando?: string;
   }
 
-  let { captura, tarjetas, catalogos, enviando, error, onEditar, onEnviar }: Props = $props();
+  let {
+    captura,
+    tarjetas,
+    catalogos,
+    enviando,
+    error,
+    onEditar,
+    onEnviar,
+    etiqueta = 'Enviar solicitud',
+    etiquetaEnviando = 'Enviando…',
+  }: Props = $props();
 
   const dia = (fecha: string) => fecha.split('-').reverse().join('/');
   const nombre = (valores: ValorSeleccionable[] | undefined, id: string) =>
@@ -123,7 +135,7 @@
   <div class="flex justify-end gap-2">
     <Button variant="secondary" disabled={enviando} onclick={() => onEditar(2)}>Regresar</Button>
     <Button disabled={enviando} onclick={onEnviar}>
-      {enviando ? 'Enviando…' : 'Enviar solicitud'}
+      {enviando ? etiquetaEnviando : etiqueta}
     </Button>
   </div>
 </div>

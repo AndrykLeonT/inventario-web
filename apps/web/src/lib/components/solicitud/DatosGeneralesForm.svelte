@@ -25,10 +25,12 @@
     cliente?: ApiClient;
     /** What the API refused when it was sent. */
     erroresEnvio?: ErroresDatosGenerales | undefined;
+    /** Its proyecto was already created (HU-24). */
+    proyectoBloqueado?: boolean;
   }
 
-  let { captura = $bindable(), onSiguiente, onCancelar, cliente = api, erroresEnvio }: Props =
-    $props();
+  let { captura = $bindable(), onSiguiente, onCancelar, cliente = api, erroresEnvio, proyectoBloqueado =
+    false }: Props = $props();
 
   let errores = $state<ErroresDatosGenerales>({});
 
@@ -137,7 +139,13 @@
     </FormField>
 
     <div>
-      <FormField id="proyecto" label="Proyecto" required error={errores.proyecto}>
+      <FormField
+        id="proyecto"
+        label="Proyecto"
+        required
+        error={errores.proyecto}
+        hint={proyectoBloqueado ? 'El proyecto ya se creó: no se puede cambiar.' : undefined}
+      >
         {#snippet control(field)}
           <Datalist
             {...field}
@@ -145,6 +153,7 @@
             bind:value={captura.proyectoTexto}
             bind:seleccion={captura.proyecto}
             elegirExacto
+            disabled={proyectoBloqueado}
             maxlength={SOLICITUD_TEXTO_MAX}
             {cliente}
           />

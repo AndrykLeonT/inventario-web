@@ -154,3 +154,90 @@ describe('GET /api/solicitudes/catalogos (HU-21.2)', () => {
     await database.run(admin, (tx) => tx.criticidad.delete({ where: { id: apagado.id } }));
   });
 });
+
+describe('GET /api/solicitudes (HU-22)', () => {
+  const pedir = (token: string | undefined) =>
+    fetch(`${base}/api/solicitudes`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${token}` } : {},
+    });
+
+  it('is only for the programador', async () => {
+    expect((await pedir(undefined)).status).toBe(401);
+    expect((await pedir(tokens['dba'])).status).toBe(403);
+    expect((await pedir(tokens['admin'])).status).toBe(403);
+    expect((await pedir(tokens['programador'])).status).toBe(200);
+  });
+});
+
+describe('GET /api/solicitudes/:id (HU-23)', () => {
+  const pedir = (token: string | undefined, id: string) =>
+    fetch(`${base}/api/solicitudes/${id}`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${token}` } : {},
+    });
+
+  it('is only for the programador, and one that is not there is a 404', async () => {
+    expect((await pedir(undefined, '1')).status).toBe(401);
+    expect((await pedir(tokens['dba'], '1')).status).toBe(403);
+    expect((await pedir(tokens['admin'], '1')).status).toBe(403);
+    expect((await pedir(tokens['programador'], '2000000')).status).toBe(404);
+    expect((await pedir(tokens['programador'], 'abc')).status).toBe(404);
+    // `catalogos` is its own route and not an id
+    expect((await pedir(tokens['programador'], 'catalogos')).status).toBe(200);
+  });
+});
+
+describe('editing over HTTP (HU-24)', () => {
+  const pedir = (token: string | undefined, path: string, body?: unknown) =>
+    fetch(`${base}/api/solicitudes/${path}`, {
+      method: body ? 'PUT' : 'GET',
+      headers: {
+        'content-type': 'application/json',
+        ...(token && { cookie: `${SESSION_COOKIE}=${token}` }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+
+  it('is only for the programador, and one that is not there is a 404', async () => {
+    const cambios = { ...solicitud, version: 1 };
+    for (const [path, body] of [['2000000/edicion'], ['2000000', cambios]] as const) {
+      expect((await pedir(undefined, path, body)).status).toBe(401);
+      expect((await pedir(tokens['dba'], path, body)).status).toBe(403);
+      expect((await pedir(tokens['admin'], path, body)).status).toBe(403);
+      expect((await pedir(tokens['programador'], path, body)).status).toBe(404);
+    }
+  });
+});
+
+describe('cancelling over HTTP (HU-25)', () => {
+  const cancelar = async (token: string | undefined, id: number | string) => {
+    const response = await fetch(`${base}/api/solicitudes/${id}/cancelar`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(token && { cookie: `${SESSION_COOKIE}=${token}` }),
+      },
+      body: JSON.stringify({ version: 1 }),
+    });
+    return response.status;
+  };
+
+  it('is only for the programador, once', async () => {
+    expect(await cancelar(undefined, 1)).toBe(401);
+    expect(await cancelar(tokens['dba'], 1)).toBe(403);
+    expect(await cancelar(tokens['admin'], 1)).toBe(403);
+    expect(await cancelar(tokens['programador'], 2_000_000)).toBe(404);
+
+    const creada = await crear(tokens['programador'], {
+      ...solicitud,
+      claveEnvio: randomUUID(),
+    });
+    const id = creada.json['id'] as number;
+    const tarjetas = await database.run({ rol: 'rol_administrador', usuarioId: 1 }, (tx) =>
+      tx.elemento_solicitado.findMany({ where: { solicitud_id: id }, select: { id: true } }),
+    );
+    trackCommitted({ solicitudIds: [id], tarjetaIds: tarjetas.map((t) => t.id) });
+    expect(await cancelar(tokens['programador'], id)).toBe(200);
+    // Already cancelled: the policy does not let it be cancelled again
+    expect(await cancelar(tokens['programador'], id)).toBe(403);
+  });
+});

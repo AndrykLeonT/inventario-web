@@ -35,6 +35,11 @@ export interface CapturaTarjeta {
   usuarioBd: string;
   puerto: string;
   restoACargoDelDba: boolean;
+  /** Of a saved one (HU-24). */
+  id?: number;
+  fechaGuardada?: string;
+  /** Its servicio was already created: shown, not changed. */
+  creada?: boolean;
 }
 
 export const tarjetaNueva = (clave: number, tipo: TipoTarjeta): CapturaTarjeta => ({
@@ -113,8 +118,10 @@ export function erroresDeTarjeta(
   captura: CapturaTarjeta,
   ahora: Date = new Date(),
 ): Record<string, string> {
-  const errores = validarTarjeta(aTarjeta(captura), ahora);
-  if (captura.conFecha) {
+  if (captura.creada) return {};
+  const errores = validarTarjeta(aTarjeta(captura), ahora, captura.fechaGuardada);
+  // A saved date that was not changed is kept, even if it is near or already passed
+  if (captura.conFecha && (captura.fecha === '' || captura.fecha !== captura.fechaGuardada)) {
     const minima = minVencimientoCalendario(ahora);
     if (captura.fecha === '') errores['fechaVencimiento'] = 'Elige una fecha o marca Indefinido.';
     else if (captura.fecha < minima) {

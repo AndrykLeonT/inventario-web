@@ -46,6 +46,7 @@ GRANT rol_login, rol_programador, rol_dba, rol_administrador TO app_api WITH INH
 REVOKE ALL ON ALL TABLES    IN SCHEMA public FROM app_api, rol_login, rol_programador, rol_dba, rol_administrador;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM app_api, rol_login, rol_programador, rol_dba, rol_administrador;
 REVOKE ALL ON FUNCTION sugerencias_texto(text, text, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION proyecto_bloqueado(integer) FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA public TO app_api, rol_login, rol_programador, rol_dba, rol_administrador;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO rol_login, rol_programador, rol_dba, rol_administrador;
@@ -132,6 +133,7 @@ GRANT SELECT (id, nombre_completo) ON usuario TO rol_programador;
 GRANT UPDATE (usuario, contrasena_hash, debe_cambiar_contrasena) ON usuario TO rol_programador;
 
 GRANT EXECUTE ON FUNCTION sugerencias_texto(text, text, integer) TO rol_programador, rol_dba, rol_administrador;
+GRANT EXECUTE ON FUNCTION proyecto_bloqueado(integer) TO rol_programador, rol_dba, rol_administrador;
 
 -- ============================================================================
 -- 6. SEGURIDAD POR FILA (RLS)

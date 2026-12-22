@@ -2,13 +2,14 @@
   import type { SolicitudCreada } from '@inventario/shared';
   import Button from '../ui/Button.svelte';
 
-  // Design Solicitud-Enviada (HU-21.3). «Ver mi solicitud» comes with the detail (HU-23).
+  // Design Solicitud-Enviada (HU-21.3).
   interface Props {
     solicitud: SolicitudCreada;
     onIr: () => void;
+    onVer: () => void;
   }
 
-  let { solicitud, onIr }: Props = $props();
+  let { solicitud, onIr, onVer }: Props = $props();
 </script>
 
 <div class="flex flex-col items-center gap-4 rounded-lg border border-line bg-white px-6 py-12 text-center">
@@ -21,5 +22,8 @@
       primer envío, esos cambios no se guardaron.
     </p>
   {/if}
-  <Button onclick={onIr}>Ir a mis solicitudes</Button>
+  <div class="flex flex-wrap justify-center gap-2">
+    <Button onclick={onVer}>Ver mi solicitud</Button>
+    <Button variant="secondary" onclick={onIr}>Ir a mis solicitudes</Button>
+  </div>
 </div>

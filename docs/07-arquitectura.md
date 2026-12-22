@@ -439,6 +439,27 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API:** `POST /api/solicitudes` recibe `claveEnvio` y responde `{ id, folio, yaExistia }`.
 - **Web:** `RevisionSolicitud`, `SolicitudEnviada` y `lib/solicitud-envio.ts`, que además devuelve los errores de la API a su paso.
 
+## 6.24 Mis solicitudes (HU-22, D-137)
+
+- **API** (`solicitudes/listado/`): `GET /api/solicitudes`, las propias, de la más reciente a la más antigua y sin Notas.
+- **Web:** `/mis-solicitudes` con las dos vistas y el filtro por estado (`lib/mis-solicitudes.ts`).
+
+## 6.25 Detalle de mi solicitud e historial (HU-23, HU-40, D-138)
+
+- **API** (`solicitudes/detalle/`): `GET /api/solicitudes/:id`; el controlador aplica `SolicitudAccessService.authorize` y lee en la misma transacción.
+- **Web:** `/solicitudes/[id]`; se llega desde «Mis solicitudes» y desde «Solicitud enviada». `EstadoSolicitud` es la marca de estado compartida.
+
+## 6.26 Editar mi solicitud (HU-24, D-139)
+
+- **Base:** `proyecto_bloqueado()`, `tg_solicitud_proyecto_creado` y `tg_exigir_tarjeta_vigente` (prueba T18 de `db/05`).
+- **API:** `solicitudes/edicion/`; lo que comparte con el alta está en `solicitudes/valores.ts`.
+- **Web:** los tres pasos están en `AsistenteSolicitud`, que usan `/solicitudes/nueva` y `/solicitudes/[id]/editar`.
+
+## 6.27 Cancelar mi solicitud (HU-25, D-140)
+
+- **API** (`solicitudes/cancelacion/`): `POST /api/solicitudes/:id/cancelar`.
+- **Web:** botón en el detalle, con el diálogo de confirmación y su motivo (`lib/solicitud-cancelacion.ts`).
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -528,6 +549,11 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-21.1 | Hecha | `POST /api/solicitudes`: alta con tarjetas, folio y evento `creada` (D-134) |
 | HU-21.2 | Hecha | Paso 2: tarjetas de servicios, fecha de vencimiento y `GET /api/solicitudes/catalogos` (D-135) |
 | HU-21.3 | Hecha | Paso 3: revisión, envío con confirmación y folio, sin duplicados (D-136) |
+| HU-22 | Hecha | «Mis solicitudes»: `GET /api/solicitudes` y la lista con sus dos vistas (D-137) |
+| HU-23 | Hecha | Detalle de mi solicitud: datos, servicios con su VM e IP (D-138) |
+| HU-24 | Hecha | Editar mi solicitud: bloqueos, control de versión y evento `editada` (D-139) |
+| HU-25 | Hecha | Cancelar mi solicitud, con motivo desde Asignado (D-140) |
+| HU-40 | Hecha | Historial de estados en el detalle, con el motivo de pendiente (D-138) |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

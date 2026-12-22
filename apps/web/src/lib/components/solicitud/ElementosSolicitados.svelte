@@ -77,7 +77,9 @@
     errores = Object.fromEntries(tarjetas.map((t) => [t.clave, erroresDeTarjeta(t)]));
     if (sinTarjetas || Object.values(errores).some((e) => Object.keys(e).length > 0)) return;
 
-    const sinConfigurar = tarjetas.filter((t) => faltaConfiguracion(t) && !t.restoACargoDelDba);
+    const sinConfigurar = tarjetas.filter(
+      (t) => !t.creada && faltaConfiguracion(t) && !t.restoACargoDelDba,
+    );
     if (sinConfigurar.length > 0) {
       const nombres = sinConfigurar.map((t) => `«${t.nombre.trim()}»`).join(', ');
       const { confirmed } = await dialogs.confirm({

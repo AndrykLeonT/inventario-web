@@ -583,6 +583,46 @@ END $$;
 CREATE CONSTRAINT TRIGGER tg_exigir_tarjeta AFTER INSERT ON solicitud
     DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exigir_tarjeta();
 
+-- Editar la solicitud (HU-24, D-139): el proyecto ya creado no se cambia y la solicitud no se queda sin tarjetas.
+-- El programador no lee proyecto.solicitud_origen_id, así que la pregunta la contesta una función (solo de las suyas).
+CREATE FUNCTION proyecto_bloqueado(p_solicitud integer) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+    SELECT EXISTS (SELECT 1 FROM solicitud s WHERE s.id = p_solicitud AND s.creado_por_id = usuario_actual())
+       AND (EXISTS (SELECT 1 FROM proyecto p WHERE p.solicitud_origen_id = p_solicitud)
+            OR EXISTS (SELECT 1 FROM elemento_solicitado e
+                       WHERE e.solicitud_id = p_solicitud AND e.servicio_id IS NOT NULL AND e.retirado_en IS NULL))
+$$;
+
+CREATE FUNCTION proteger_proyecto_creado() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF current_user = 'rol_programador'
+       AND (NEW.proyecto_id IS DISTINCT FROM OLD.proyecto_id
+            OR NEW.proyecto_nuevo_nombre IS DISTINCT FROM OLD.proyecto_nuevo_nombre)
+       AND proyecto_bloqueado(OLD.id) THEN
+        RAISE EXCEPTION 'El proyecto ya se creó: no se puede cambiar' USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER tg_solicitud_proyecto_creado BEFORE UPDATE OF proyecto_id, proyecto_nuevo_nombre ON solicitud
+    FOR EACH ROW EXECUTE FUNCTION proteger_proyecto_creado();
+
+-- Retirar tarjetas no puede dejar la solicitud sin ninguna (se verifica al confirmar la transacción).
+CREATE FUNCTION exigir_tarjeta_vigente() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM elemento_solicitado WHERE solicitud_id = NEW.solicitud_id AND retirado_en IS NULL) THEN
+        RAISE EXCEPTION 'La solicitud % debe incluir al menos un servicio solicitado', NEW.solicitud_id
+            USING ERRCODE = '23514';
+    END IF;
+    RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER tg_exigir_tarjeta_vigente AFTER UPDATE OF retirado_en ON elemento_solicitado
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exigir_tarjeta_vigente();
+
 -- La tarjeta y el servicio que la cumple deben ser del mismo tipo.
 CREATE FUNCTION validar_tarjeta_tipo() RETURNS trigger
     LANGUAGE plpgsql

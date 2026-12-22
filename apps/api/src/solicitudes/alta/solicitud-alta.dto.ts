@@ -29,7 +29,7 @@ const CAMPOS: Record<TipoTarjeta, { ids: string[]; textos: CampoTextoTarjeta[] }
   base_datos: { ids: [], textos: ['notas', 'motor', 'version', 'usuarioBd', 'puerto'] },
 };
 
-type Errores = Record<string, string>;
+export type Errores = Record<string, string>;
 type Objeto = Record<string, unknown>;
 
 const objeto = (value: unknown): Objeto =>
@@ -55,7 +55,7 @@ function valor(value: unknown): ValorSolicitado {
   return { texto: typeof escrito === 'string' ? escrito.trim() : '' };
 }
 
-function datosGenerales(body: unknown, errores: Errores): DatosGeneralesSolicitud {
+export function datosGenerales(body: unknown, errores: Errores): DatosGeneralesSolicitud {
   const dato = objeto(body);
   const fechaOficio = texto(dato['fechaOficio'], 'fechaOficio', errores);
   const comentarios = texto(dato['comentarios'], 'comentarios', errores);
@@ -70,7 +70,13 @@ function datosGenerales(body: unknown, errores: Errores): DatosGeneralesSolicitu
   };
 }
 
-function tarjeta(body: unknown, prefijo: string, errores: Errores): TarjetaSolicitada | undefined {
+export function tarjeta(
+  body: unknown,
+  prefijo: string,
+  errores: Errores,
+  /** A saved one: whether its date changed is only known when it is compared with the saved one. */
+  guardada = false,
+): TarjetaSolicitada | undefined {
   const dato = objeto(body);
   const tipo = TIPOS_TARJETA.find((t) => t === dato['tipo']);
   if (tipo === undefined) {
@@ -98,7 +104,10 @@ function tarjeta(body: unknown, prefijo: string, errores: Errores): TarjetaSolic
     leida['restoACargoDelDba'] = true;
   }
   const resultado = leida as unknown as TarjetaSolicitada;
-  for (const [campo, mensaje] of Object.entries({ ...validarTarjeta(resultado), ...propios })) {
+  for (const [campo, mensaje] of Object.entries({
+    ...validarTarjeta(resultado, new Date(), guardada ? resultado.fechaVencimiento : undefined),
+    ...propios,
+  })) {
     errores[`${prefijo}.${campo}`] = mensaje;
   }
   return resultado;

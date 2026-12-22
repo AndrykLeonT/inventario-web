@@ -169,11 +169,11 @@
 | [x] | HU-21.1 | API de alta de solicitud en una transacción: folio, tarjetas y evento `creada` en `historial_solicitud`. | M | M | HU-20, HT-21 |
 | [x] | HU-21.2 | Pantalla de servicios solicitados (aplicación, API, BD; BD solo con nombre y su diálogo; **fecha de vencimiento por tarjeta con un calendario** que bloquea el primer mes y la opción "Indefinido"). | M | M | HU-21.1 |
 | [x] | HU-21.3 | Paso de confirmación y envío; si algo falla no se guarda nada. | S | M | HU-21.2, HT-25 |
-| [~] | HU-22 | Mis solicitudes (reemplaza la pantalla provisional de H2). | S | M | HU-21.3 |
-| [ ] | HU-23 | Detalle de mi solicitud (VM e IP a través del servicio creado). | M | M | HU-22 |
-| [ ] | HU-24 | Editar mi solicitud (bloqueos, etiqueta, control de versión). | M | M | HU-23, HT-19 |
-| [ ] | HU-25 | Cancelar mi solicitud (el efecto sobre lo creado llega en H7). | S | M | HU-23 |
-| [ ] | HU-40 | Historial de mi solicitud. | S | M | HU-23 |
+| [x] | HU-22 | Mis solicitudes (reemplaza la pantalla provisional de H2). | S | M | HU-21.3 |
+| [x] | HU-23 | Detalle de mi solicitud (VM e IP a través del servicio creado). | M | M | HU-22 |
+| [x] | HU-24 | Editar mi solicitud (bloqueos, etiqueta, control de versión). | M | M | HU-23, HT-19 |
+| [x] | HU-25 | Cancelar mi solicitud (el efecto sobre lo creado llega en H7). | S | M | HU-23 |
+| [x] | HU-40 | Historial de mi solicitud. | S | M | HU-23 |
 
 *(HU-21 es una sola tarea L entregada en tres partes; el hito tiene 7 tareas.)*
 
