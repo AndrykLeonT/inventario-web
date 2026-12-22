@@ -45,10 +45,17 @@ export function bandejaAParametros(consulta: BandejaConsulta): URLSearchParams {
   return parametros;
 }
 
-export const pedirBandeja = (consulta: BandejaConsulta, client: ApiClient = api) => {
+/** The tray of everything, or the archive of the closed ones (HU-33). */
+export type Bandeja = 'bandeja' | 'archivo';
+
+export const pedirBandeja = (
+  consulta: BandejaConsulta,
+  cual: Bandeja = 'bandeja',
+  client: ApiClient = api,
+) => {
   const texto = bandejaAParametros(consulta).toString();
-  return client.get<BandejaRespuesta>(`/solicitudes/bandeja${texto && `?${texto}`}`);
+  return client.get<BandejaRespuesta>(`/solicitudes/${cual}${texto && `?${texto}`}`);
 };
 
-export const pedirOpcionesBandeja = (client: ApiClient = api) =>
-  client.get<BandejaOpciones>('/solicitudes/bandeja/opciones');
+export const pedirOpcionesBandeja = (cual: Bandeja = 'bandeja', client: ApiClient = api) =>
+  client.get<BandejaOpciones>(`/solicitudes/${cual}/opciones`);

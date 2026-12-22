@@ -43,6 +43,8 @@
     hrefPestana: (pestana: Pestana) => string;
     /** What the tab «Historial de cambios» shows. */
     historial?: Snippet;
+    /** The solicitud it was created for (HU-52). */
+    origen?: { id: number; folio: string } | null | undefined;
     /** Editar (HU-49): given, the button is on. */
     onEditar?: () => void;
     /** Activar or Inactivar (HU-45): given, the button is on. */
@@ -75,6 +77,7 @@
     pestana,
     hrefPestana,
     historial,
+    origen,
     onEditar,
     onCambiarEstado,
     cambiandoEstado = false,
@@ -171,6 +174,13 @@
         {/each}
       </ul>
     </Alert>
+  {/if}
+
+  {#if origen}
+    <p class="m-0 text-[13px] text-muted">
+      Solicitud de origen:
+      <a href="/solicitudes/{origen.id}" class="font-medium text-primary hover:underline">{origen.folio}</a>
+    </p>
   {/if}
 
   <div role="tablist" aria-label="Secciones" class="flex gap-1 border-b border-line">

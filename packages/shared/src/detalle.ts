@@ -48,6 +48,8 @@ export interface DetalleRespuesta {
   pendientes: string[];
   /** Relation key (`vlan`, `ips`, `servidores_virtuales`…) → its records. A relation with nothing has `total: 0`. */
   relaciones: Record<string, GrupoRelacion>;
+  /** The solicitud a proyecto or a servicio was created for (HU-52); null if there is none. */
+  solicitudOrigen?: { id: number; folio: string } | null;
   /** Only a base de datos has them: its respaldos that are not eliminated. */
   respaldos?: RespaldoDetalle[];
   notas: string | null;

@@ -93,13 +93,14 @@ describe('menu per role', () => {
     ];
     const expected: Record<string, string[]> = {
       programador: ['mis-solicitudes', 'nueva-solicitud'],
-      trabajador: ['inicio', 'asignadas', 'en-curso', ...LISTADOS, 'catalogos'],
+      trabajador: ['inicio', 'asignadas', 'en-curso', 'archivo', ...LISTADOS, 'catalogos'],
       administrador: [
         'inicio',
         'sin-asignar',
         'todas',
         'asignadas',
         'en-curso',
+        'archivo',
         ...LISTADOS,
         'catalogos',
         'usuarios',

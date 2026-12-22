@@ -84,6 +84,8 @@ export interface SolicitudAtencion {
   /** The reason and who wrote it, while it is pendiente or once cancelled. */
   aviso: { motivo: string; usuario: string; fecha: string } | null;
   editadaDespuesDeAsignar: boolean;
+  /** Someone else's, opened from what was created for it (HU-52): no actions, no Notas and no history. */
+  soloLectura: boolean;
   /** Who attends it can no longer work: reopening it needs another one. */
   encargadoInactivo: boolean;
   /** What keeps it from being finished (D-59); empty when nothing does. */

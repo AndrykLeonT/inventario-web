@@ -500,6 +500,11 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API:** `POST /api/solicitudes/:id/cancelar` para los tres roles; llama `aplicar_cancelacion()` (`db/02`) en la misma transacción.
 - **Web:** «Cancelar solicitud» en `DetalleAtencion`.
 
+## 6.36 Solicitud de origen y archivo (HU-52, HU-33, D-149)
+
+- **API:** el detalle del inventario da `solicitudOrigen`; `GET /api/solicitudes/:id/atencion` responde `soloLectura` a un DBA ajeno; `GET /api/solicitudes/archivo` reutiliza el servicio de la bandeja.
+- **Web:** `/solicitudes/archivo` es la bandeja con `archivo`.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

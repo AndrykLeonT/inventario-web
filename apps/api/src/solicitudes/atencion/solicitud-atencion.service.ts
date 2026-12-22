@@ -35,9 +35,10 @@ type CatalogoDelegate = {
 
 // The detail of a solicitud for who attends it (HU-54, D-143), with its history (HU-34) and its Notas. Whether it may
 // be opened is decided before, in the controller.
+// Read-only (HU-52) leaves out the Notas and the history.
 @Injectable()
 export class SolicitudAtencionService {
-  async get(tx: Tx, id: number): Promise<SolicitudAtencion> {
+  async get(tx: Tx, id: number, soloLectura = false): Promise<SolicitudAtencion> {
     const fila = await tx.solicitud.findUniqueOrThrow({
       where: { id },
       select: {
@@ -112,7 +113,8 @@ export class SolicitudAtencionService {
       area: fila.area?.nombre ?? fila.area_texto,
       responsable: fila.responsable,
       comentarios: fila.comentarios_adicionales,
-      notas: fila.notas,
+      notas: soloLectura ? null : fila.notas,
+      soloLectura,
       proyecto: {
         nombre:
           fila.proyecto_solicitud_proyecto_idToproyecto?.nombre ?? fila.proyecto_nuevo_nombre ?? '',
@@ -136,7 +138,7 @@ export class SolicitudAtencionService {
           .slice(primeraAsignacion)
           .some((e) => e.evento === 'editada' && e.usuario_id === fila.creado_por_id),
       elementos: await this.elementos(tx, id),
-      historial: historial.map((e) => {
+      historial: (soloLectura ? [] : historial).map((e) => {
         const anterior = e.usuario_historial_solicitud_asignado_anterior_idTousuario;
         const nuevo = e.usuario_historial_solicitud_asignado_nuevo_idTousuario;
         const cambio =

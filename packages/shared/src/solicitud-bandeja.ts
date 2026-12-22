@@ -1,4 +1,5 @@
-// The tray of the administrador (HU-26, D-141): every solicitud, with its filters and pages.
+// The tray of the administrador (HU-26, D-141) and the archive of the closed ones (HU-33, D-149), with their filters and
+// pages. In the archive `desde` and `hasta` are of the day it was closed.
 import type { TamanoPagina } from './listados.js';
 import type { SolicitudEstado } from './solicitud-acceso.js';
 
@@ -29,6 +30,8 @@ export interface BandejaFila {
   encargado: string | null;
   encargadoId: number | null;
   version: number;
+  /** The day it was finished or cancelled; null while it is open. */
+  cerradaEl: string | null;
 }
 
 export interface BandejaRespuesta {

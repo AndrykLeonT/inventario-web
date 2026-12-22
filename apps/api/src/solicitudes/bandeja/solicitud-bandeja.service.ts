@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  ESTADOS_CERRADOS,
   TAMANO_TODOS,
   TAMANOS_PAGINA,
   todayLocal,
@@ -23,15 +24,18 @@ export class SolicitudBandejaService {
     actor: SessionUser,
     scope: SolicitudScope['where'],
     consulta: BandejaConsulta,
+    /** Only the closed ones, by the day they were closed (HU-33). */
+    archivo = false,
   ): Promise<BandejaRespuesta> {
     const tamano = consulta.tamano ?? TAMANOS_PAGINA[0];
     const take = tamano === TAMANO_TODOS ? TOPE_TODOS : tamano;
     const pagina = tamano === TAMANO_TODOS ? 1 : (consulta.pagina ?? 1);
     return this.transaction.run(contextOf(actor), async (tx) => {
-      const ids = await this.porTexto(tx, consulta);
+      const ids = await this.porTexto(tx, consulta, archivo);
       const where = {
         AND: [
           scope,
+          archivo ? { estado: { in: [...ESTADOS_CERRADOS] } } : {},
           {
             ...(consulta.estado && { estado: consulta.estado }),
             ...(consulta.encargado && { asignado_a_id: consulta.encargado }),
@@ -43,7 +47,7 @@ export class SolicitudBandejaService {
       const total = await tx.solicitud.count({ where });
       const filas = await tx.solicitud.findMany({
         where,
-        orderBy: [{ creado_en: 'desc' }, { id: 'desc' }],
+        orderBy: [archivo ? { cerrada_en: 'desc' } : { creado_en: 'desc' }, { id: 'desc' }],
         skip: (pagina - 1) * take,
         take,
         select: {
@@ -55,6 +59,7 @@ export class SolicitudBandejaService {
           version: true,
           asignado_a_id: true,
           creado_en: true,
+          cerrada_en: true,
           proyecto_solicitud_proyecto_idToproyecto: { select: { nombre: true } },
           usuario_solicitud_asignado_a_idTousuario: { select: { nombre_completo: true } },
           usuario_solicitud_creado_por_idTousuario: { select: { nombre_completo: true } },
@@ -75,6 +80,7 @@ export class SolicitudBandejaService {
           encargado: fila.usuario_solicitud_asignado_a_idTousuario?.nombre_completo ?? null,
           encargadoId: fila.asignado_a_id,
           version: fila.version,
+          cerradaEl: fila.cerrada_en && todayLocal(fila.cerrada_en),
         })),
         total,
         pagina,
@@ -85,7 +91,7 @@ export class SolicitudBandejaService {
   }
 
   /** Who can be chosen in the filters: the ones that attend or have created some solicitud. */
-  opciones(actor: SessionUser): Promise<BandejaOpciones> {
+  opciones(actor: SessionUser, scope: SolicitudScope['where'] = {}): Promise<BandejaOpciones> {
     const consulta = (where: object) => ({
       where,
       select: { id: true, nombre_completo: true } as const,
@@ -98,12 +104,12 @@ export class SolicitudBandejaService {
     return this.transaction.run(contextOf(actor), async (tx) => ({
       encargados: (
         await tx.usuario.findMany(
-          consulta({ solicitud_solicitud_asignado_a_idTousuario: { some: {} } }),
+          consulta({ solicitud_solicitud_asignado_a_idTousuario: { some: scope } }),
         )
       ).map(aOpcion),
       programadores: (
         await tx.usuario.findMany(
-          consulta({ solicitud_solicitud_creado_por_idTousuario: { some: {} } }),
+          consulta({ solicitud_solicitud_creado_por_idTousuario: { some: scope } }),
         )
       ).map(aOpcion),
     }));
@@ -113,6 +119,7 @@ export class SolicitudBandejaService {
   private async porTexto(
     tx: Tx,
     { proyecto, desde, hasta }: BandejaConsulta,
+    archivo: boolean,
   ): Promise<number[] | null> {
     if (!proyecto && !desde && !hasta) return null;
     const filas = await tx.$queryRaw<{ id: number }[]>`
@@ -122,9 +129,11 @@ export class SolicitudBandejaService {
               OR strpos(normalizar_texto(coalesce(p."nombre", s."proyecto_nuevo_nombre", '')),
                         normalizar_texto(${proyecto ?? null}::text)) > 0)
          AND (${desde ?? null}::date IS NULL
-              OR (s."creado_en" AT TIME ZONE 'America/Mazatlan')::date >= ${desde ?? null}::date)
+              OR ((CASE WHEN ${archivo}::boolean THEN s."cerrada_en" ELSE s."creado_en" END)
+                  AT TIME ZONE 'America/Mazatlan')::date >= ${desde ?? null}::date)
          AND (${hasta ?? null}::date IS NULL
-              OR (s."creado_en" AT TIME ZONE 'America/Mazatlan')::date <= ${hasta ?? null}::date)`;
+              OR ((CASE WHEN ${archivo}::boolean THEN s."cerrada_en" ELSE s."creado_en" END)
+                  AT TIME ZONE 'America/Mazatlan')::date <= ${hasta ?? null}::date)`;
     return filas.map((fila) => fila.id);
   }
 }

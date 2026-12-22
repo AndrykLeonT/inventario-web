@@ -64,6 +64,7 @@ const detalle: SolicitudAtencion = {
   aviso: null,
   editadaDespuesDeAsignar: true,
   encargadoInactivo: false,
+  soloLectura: false,
   faltantes: [],
   elementos: [
     {
@@ -219,5 +220,18 @@ describe('cancelling by the department', () => {
     await fireEvent.click(await screen.findByRole('button', { name: 'Cancelar solicitud' }));
     await waitFor(() => expect(api.cancelar).toHaveBeenCalledWith(1, 2, 'Ya no procede'));
     expect(api.confirm.mock.calls[0]![0]).toMatchObject({ reason: 'required' });
+  });
+});
+
+describe('someone else’s, from what was created for it', () => {
+  it('has no actions, no Notas and no history', async () => {
+    api.atencion.mockResolvedValue({ ...detalle, soloLectura: true, notas: null, historial: [] });
+    render(Detalle, { id: 1, rol: 'trabajador' });
+    await screen.findByRole('heading', { name: 'SOL-2026-0001' });
+    expect(screen.queryByRole('button', { name: 'Cancelar solicitud' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Iniciar solicitud' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Modificar' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Notas' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Historial' })).toBeNull();
   });
 });

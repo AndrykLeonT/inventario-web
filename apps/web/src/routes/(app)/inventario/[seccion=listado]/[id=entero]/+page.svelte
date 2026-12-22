@@ -201,6 +201,7 @@
     pendientes={etiquetasPendientes(detalle)}
     {campos}
     notas={detalle.notas}
+    origen={detalle.solicitudOrigen}
     respaldos={detalle.respaldos}
     {grupos}
     {pestana}

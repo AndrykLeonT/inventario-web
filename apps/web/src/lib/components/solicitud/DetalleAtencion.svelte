@@ -40,6 +40,11 @@
     base_datos: 'bases-de-datos',
   };
 
+  const PESTANAS = [
+    ['datos', 'Datos y elementos'],
+    ['historial', 'Historial'],
+  ] as const;
+
   let solicitud = $state.raw<SolicitudAtencion | undefined>();
   let error = $state<string | undefined>();
   let pestana = $state<'datos' | 'historial'>('datos');
@@ -185,10 +190,14 @@
   const accion = $derived(
     rol === 'administrador' && solicitud ? accionDeAsignacion(solicitud.estado) : null,
   );
-  const deEstado = $derived(solicitud ? accionDeEstado(solicitud.estado) : null);
+  const deEstado = $derived(
+    solicitud && !solicitud.soloLectura ? accionDeEstado(solicitud.estado) : null,
+  );
   /** What is asked is created while it is En curso (HU-30.1). */
-  const creando = $derived(solicitud?.estado === 'en_curso');
-  const abierta = $derived(solicitud ? !ESTADOS_CERRADOS.includes(solicitud.estado) : false);
+  const creando = $derived(solicitud?.estado === 'en_curso' && !solicitud.soloLectura);
+  const abierta = $derived(
+    solicitud ? !ESTADOS_CERRADOS.includes(solicitud.estado) && !solicitud.soloLectura : false,
+  );
 
   const datos = $derived.by<[string, string | null][]>(() => {
     const s = solicitud;
@@ -263,10 +272,10 @@
           {accion === 'asignar' ? 'Asignar' : 'Reasignar'}
         </Button>
       {/if}
-      {#if solicitud.estado === 'finalizado' && (rol === 'administrador' || !solicitud.encargadoInactivo)}
+      {#if solicitud.estado === 'finalizado' && !solicitud.soloLectura && (rol === 'administrador' || !solicitud.encargadoInactivo)}
         <Button disabled={ocupado} onclick={() => void cambiar('reabrir')}>{BOTON_DE_ESTADO.reabrir}</Button>
       {/if}
-      {#if solicitud.estado === 'en_curso'}
+      {#if solicitud.estado === 'en_curso' && !solicitud.soloLectura}
         <Button variant="secondary" disabled={ocupado} onclick={() => void cambiar('finalizar')}>
           {BOTON_DE_ESTADO.finalizar}
         </Button>
@@ -276,6 +285,10 @@
       {/if}
     </div>
 
+    {#if solicitud.soloLectura}
+      <Alert tone="warning">No la atiendes: solo la puedes consultar.</Alert>
+    {/if}
+
     {#if solicitud.aviso}
       <Alert tone="warning">
         {solicitud.estado === 'cancelado' ? 'Solicitud cancelada' : 'Solicitud pendiente'}. Motivo:
@@ -284,7 +297,7 @@
     {/if}
 
     <div class="flex gap-6 border-b border-line" role="tablist">
-      {#each [['datos', 'Datos y elementos'], ['historial', 'Historial']] as const as [clave, texto] (clave)}
+      {#each PESTANAS.filter(([clave]) => clave === 'datos' || !solicitud?.soloLectura) as [clave, texto] (clave)}
         <button
           type="button"
           role="tab"
@@ -381,6 +394,7 @@
         </div>
       </section>
 
+      {#if !solicitud.soloLectura}
       <section class="rounded-lg border border-line bg-white p-6" aria-label="Notas">
         <h2 class="mt-0 mb-1 text-lg font-semibold text-ink">Notas</h2>
         <p class="mt-0 mb-3 text-xs text-muted">Solo el departamento las ve. El programador no.</p>
@@ -397,6 +411,7 @@
           <p class="m-0 text-[13px] break-words whitespace-pre-line text-ink">{solicitud.notas || 'Sin notas'}</p>
         {/if}
       </section>
+      {/if}
     {:else}
       <section class="rounded-lg border border-line bg-white p-6" aria-label="Historial">
         <div class="overflow-x-auto">

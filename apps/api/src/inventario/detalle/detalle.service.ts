@@ -104,6 +104,19 @@ export class DetalleService {
                ORDER BY normalizar_texto(coalesce(r."nombre", '')), r."id"`)
           : undefined;
 
+      // The solicitud it was created for (HU-52): the proyecto points to it; a servicio, through its tarjeta
+      const origen =
+        entidad === 'proyecto'
+          ? Prisma.sql`SELECT s."id" AS id, s."folio" AS folio FROM proyecto p
+              JOIN solicitud s ON s."id" = p."solicitud_origen_id" WHERE p."id" = ${id}::int`
+          : entidad === 'aplicacion' || entidad === 'api' || entidad === 'base_datos'
+            ? Prisma.sql`SELECT s."id" AS id, s."folio" AS folio FROM elemento_solicitado e
+                JOIN solicitud s ON s."id" = e."solicitud_id" WHERE e."servicio_id" = ${id}::int`
+            : undefined;
+      const solicitudOrigen = origen
+        ? ((await tx.$queryRaw<{ id: number; folio: string }[]>(origen))[0] ?? null)
+        : undefined;
+
       return {
         entidad,
         id: fila.id,
@@ -114,6 +127,7 @@ export class DetalleService {
         pendientes: fila.pendientes,
         relaciones,
         ...(respaldos !== undefined && { respaldos }),
+        ...(solicitudOrigen !== undefined && { solicitudOrigen }),
         notas: fila.notas,
         creadoEn: fila.creado_en.toISOString(),
         creadoPor: fila.creado_por,

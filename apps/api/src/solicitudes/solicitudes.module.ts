@@ -12,6 +12,7 @@ import { SolicitudEstadoController } from './estado/solicitud-estado.controller.
 import { SolicitudEstadoService } from './estado/solicitud-estado.service.js';
 import { SolicitudParaCrearController } from './creacion/solicitud-para-crear.controller.js';
 import { SolicitudParaCrearService } from './creacion/solicitud-para-crear.service.js';
+import { SolicitudArchivoController } from './bandeja/solicitud-archivo.controller.js';
 import { SolicitudBandejaController } from './bandeja/solicitud-bandeja.controller.js';
 import { SolicitudBandejaService } from './bandeja/solicitud-bandeja.service.js';
 import { SolicitudCancelacionController } from './cancelacion/solicitud-cancelacion.controller.js';
@@ -29,6 +30,7 @@ import { SolicitudService } from './solicitud.service.js';
 @Module({
   controllers: [
     // First: its fixed routes must be matched before the ones with `:id`
+    SolicitudArchivoController,
     SolicitudBandejaController,
     SolicitudParaCrearController,
     SolicitudEstadoController,

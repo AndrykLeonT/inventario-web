@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     accionDeAsignacion,
+    ESTADOS_CERRADOS,
     ETIQUETA_ESTADO_SOLICITUD,
     SOLICITUD_ESTADOS,
     TAMANOS_PAGINA,
@@ -29,10 +30,19 @@
 
   // The tray of the administrador (HU-26, D-141; design Gestion-Listado and Gestion-Listado-Sin-Asignar). Assigning and
   // reassigning (HU-27) are in the column of actions; the folio opens the detail (HU-54).
-  let { sinAsignar = false }: { sinAsignar?: boolean } = $props();
+  // With `archivo` it is the one of the closed ones (HU-33): of who attends them, or all for the administrador
+  let {
+    sinAsignar = false,
+    archivo = false,
+    conEncargado = true,
+  }: { sinAsignar?: boolean; archivo?: boolean; conEncargado?: boolean } = $props();
+  const cual = $derived(archivo ? ('archivo' as const) : ('bandeja' as const));
+  const estados = $derived(archivo ? ESTADOS_CERRADOS : SOLICITUD_ESTADOS);
 
   const ESPERA_MS = 200;
-  const titulo = $derived(sinAsignar ? 'Solicitudes sin asignar' : 'Todas las solicitudes');
+  const titulo = $derived(
+    archivo ? 'Archivo' : sinAsignar ? 'Solicitudes sin asignar' : 'Todas las solicitudes',
+  );
   const enDireccion = $derived(bandejaDesdeParametros(page.url.searchParams));
   /** «Sin asignar» is the ones in Solicitado, whatever the address says. */
   const consulta = $derived<BandejaConsulta>(
@@ -66,7 +76,7 @@
     else cargando = true;
     error = undefined;
     try {
-      const nueva = await pedirBandeja(pedida);
+      const nueva = await pedirBandeja(pedida, cual);
       if (mio === pedido) respuesta = nueva;
     } catch (causa) {
       if (mio !== pedido) return;
@@ -91,7 +101,7 @@
 
   async function cargarOpciones() {
     try {
-      opciones = await pedirOpcionesBandeja();
+      opciones = await pedirOpcionesBandeja(cual);
     } catch {
       // Without its options the two dropdowns are empty; the list and the other filters keep working
     }
@@ -173,10 +183,11 @@
         onchange={(e) => ir({ estado: e.currentTarget.value || undefined })}
       >
         <option value="">Estado: todos</option>
-        {#each SOLICITUD_ESTADOS as estado (estado)}
+        {#each estados as estado (estado)}
           <option value={estado}>{ETIQUETA_ESTADO_SOLICITUD[estado]}</option>
         {/each}
       </Select>
+      {#if conEncargado}
       <Select
         density="sm"
         aria-label="Encargado"
@@ -188,6 +199,7 @@
           <option value={String(opcion.id)}>{opcion.nombre}</option>
         {/each}
       </Select>
+      {/if}
     {/if}
     <Select
       density="sm"
@@ -209,7 +221,7 @@
       oninput={alEscribirProyecto}
     />
     <label class="flex items-center gap-1.5 text-xs text-muted">
-      Desde
+      {archivo ? 'Cerrada desde' : 'Desde'}
       <Input
         type="date"
         class="h-8 w-40"
@@ -248,7 +260,9 @@
         { clave: 'fecha', titulo: 'Fecha', ancho: '7rem', valor: (f: BandejaFila) => dia(f.fecha) },
         { clave: 'estado', titulo: 'Estado', ancho: '8rem', celda: marca },
         { clave: 'encargado', titulo: 'Encargado', valor: (f: BandejaFila) => f.encargado ?? 'Sin asignar' },
-        ...[{ clave: 'acciones', titulo: 'Acciones', ancho: '7rem', celda: acciones }],
+        ...(archivo
+          ? [{ clave: 'cerradaEl', titulo: 'Cierre', ancho: '7rem', valor: (f: BandejaFila) => (f.cerradaEl ? dia(f.cerradaEl) : '') }]
+          : [{ clave: 'acciones', titulo: 'Acciones', ancho: '7rem', celda: acciones }]),
       ] satisfies Columna<BandejaFila>[]}
       filas={respuesta?.filas ?? []}
       total={respuesta?.total ?? 0}
@@ -268,7 +282,9 @@
           <h2 class="m-0 text-base font-semibold text-ink">
             {hayFiltros
               ? 'No encontramos solicitudes con esos filtros'
-              : sinAsignar
+              : archivo
+                ? 'Todavía no hay solicitudes cerradas'
+                : sinAsignar
                 ? 'No hay solicitudes por asignar'
                 : 'Todavía no hay solicitudes'}
           </h2>

@@ -259,6 +259,12 @@ describe('the tray over HTTP (HU-26)', () => {
       expect(await pedir(tokens['admin'], path)).toBe(200);
     }
     expect(await pedir(tokens['admin'], 'bandeja?estado=otro')).toBe(400);
+    for (const path of ['archivo', 'archivo/opciones']) {
+      expect(await pedir(undefined, path)).toBe(401);
+      expect(await pedir(tokens['programador'], path)).toBe(403);
+      expect(await pedir(tokens['dba'], path)).toBe(200);
+      expect(await pedir(tokens['admin'], path)).toBe(200);
+    }
   });
 });
 

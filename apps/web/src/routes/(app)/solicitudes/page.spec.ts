@@ -48,6 +48,7 @@ const respuesta: BandejaRespuesta = {
       encargado: null,
       encargadoId: null,
       version: 1,
+      cerradaEl: null,
     },
   ],
   total: 1,
@@ -84,7 +85,7 @@ describe('the tray of solicitudes', () => {
     api.url.current = new URL('http://localhost/solicitudes?programador=6&desde=2026-12-01&x=1');
     render(Bandeja);
     await screen.findByRole('table');
-    expect(api.pedir).toHaveBeenCalledWith({ programador: 6, desde: '2026-12-01' });
+    expect(api.pedir).toHaveBeenCalledWith({ programador: 6, desde: '2026-12-01' }, 'bandeja');
     expect(screen.getByRole('button', { name: 'Quitar filtros' })).toBeTruthy();
   });
 
@@ -93,7 +94,7 @@ describe('the tray of solicitudes', () => {
     api.asignar.mockResolvedValue({ id: 1, version: 2 });
     render(Bandeja, { sinAsignar: true });
     await screen.findByRole('table');
-    expect(api.pedir).toHaveBeenCalledWith({ estado: 'solicitado' });
+    expect(api.pedir).toHaveBeenCalledWith({ estado: 'solicitado' }, 'bandeja');
     expect(screen.queryByLabelText('Estado')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Asignar SOL-2026-0001' }));
     const dialogo = await screen.findByRole('dialog');
