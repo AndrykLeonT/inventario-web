@@ -289,3 +289,30 @@ describe('the warning of a similar record', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+describe('«elegirExacto» (HU-20)', () => {
+  const exacto = (extra: Partial<Sugerencia> = {}): Parecido => ({
+    exacto: { ...becas, ...extra },
+    similares: [],
+  });
+
+  it('a text that is an existing record selects it, written as the record is', async () => {
+    const { onelegir } = mostrar({ parecido: () => exacto() }, { elegirExacto: true });
+    await escribir('sistema de BECAS');
+    await fireEvent.blur(campo());
+    await waitFor(() => expect(onelegir).toHaveBeenCalledWith(becas));
+    expect(campo().value).toBe('Sistema de becas');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a deactivated one is only warned about', async () => {
+    const { onelegir } = mostrar(
+      { parecido: () => exacto({ activo: false }) },
+      { elegirExacto: true },
+    );
+    await escribir('sistema de becas');
+    await fireEvent.blur(campo());
+    await screen.findByRole('alert');
+    expect(onelegir).not.toHaveBeenCalled();
+  });
+});

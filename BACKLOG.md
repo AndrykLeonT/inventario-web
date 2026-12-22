@@ -165,11 +165,11 @@
 
 | Estado | ID | Tarea | Tam. | Prior. | Depende de |
 |:-:|---|---|:-:|:-:|---|
-| [ ] | HU-20 | Crear solicitud: datos generales y proyecto (texto libre con sugerencias, sin crear catálogo). | M | M | HU-06, HT-20 |
-| [ ] | HU-21.1 | API de alta de solicitud en una transacción: folio, tarjetas y evento `creada` en `historial_solicitud`. | M | M | HU-20, HT-21 |
-| [ ] | HU-21.2 | Pantalla de servicios solicitados (aplicación, API, BD; BD solo con nombre y su diálogo; **fecha de vencimiento por tarjeta con un calendario** que bloquea el primer mes y la opción "Indefinido"). | M | M | HU-21.1 |
-| [ ] | HU-21.3 | Paso de confirmación y envío; si algo falla no se guarda nada. | S | M | HU-21.2, HT-25 |
-| [ ] | HU-22 | Mis solicitudes (reemplaza la pantalla provisional de H2). | S | M | HU-21.3 |
+| [x] | HU-20 | Crear solicitud: datos generales y proyecto (texto libre con sugerencias, sin crear catálogo). Solo pantalla y validación; el guardado (folio, fecha y usuario) se comprueba en HU-21.1. | M | M | HU-06, HT-20 |
+| [x] | HU-21.1 | API de alta de solicitud en una transacción: folio, tarjetas y evento `creada` en `historial_solicitud`. | M | M | HU-20, HT-21 |
+| [x] | HU-21.2 | Pantalla de servicios solicitados (aplicación, API, BD; BD solo con nombre y su diálogo; **fecha de vencimiento por tarjeta con un calendario** que bloquea el primer mes y la opción "Indefinido"). | M | M | HU-21.1 |
+| [x] | HU-21.3 | Paso de confirmación y envío; si algo falla no se guarda nada. | S | M | HU-21.2, HT-25 |
+| [~] | HU-22 | Mis solicitudes (reemplaza la pantalla provisional de H2). | S | M | HU-21.3 |
 | [ ] | HU-23 | Detalle de mi solicitud (VM e IP a través del servicio creado). | M | M | HU-22 |
 | [ ] | HU-24 | Editar mi solicitud (bloqueos, etiqueta, control de versión). | M | M | HU-23, HT-19 |
 | [ ] | HU-25 | Cancelar mi solicitud (el efecto sobre lo creado llega en H7). | S | M | HU-23 |

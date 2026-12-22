@@ -108,6 +108,7 @@ Se reparten así (D-87, D-92):
 | `area_texto` | texto(150) | No | P | Sí | Igual que `dependencia_texto`. |
 | `responsable` | texto(150) | Sí | P | Sí | "Nombre del desarrollador responsable". Se prellena con el nombre del programador y es editable **(propuesta)**. |
 | `comentarios_adicionales` | texto largo | No | P | Sí | Máximo 2 000 caracteres. Ahí el programador avisa, por ejemplo, que necesita un servidor nuevo. |
+| `clave_envio` | uuid | No | Sistema | Dato técnico (D-136): la web la genera por captura para que un reintento no cree otra solicitud. No se muestra. |
 | `notas` | texto largo | No | D | No | Notas internas del encargado y del administrador (D-87). Sustituyen al hilo de comentarios. Sus cambios quedan en el historial de la solicitud. La base no deja leerlas al programador (permiso por columna, D-97). |
 | `estado` | enum estado de solicitud | Sí | S | Sí | `solicitado`, `asignado`, `en_curso`, `pendiente`, `finalizado`, `cancelado`. Inicia en `solicitado`; las transiciones las valida la base (D-96). |
 | `asignado_a_id` | FK → Usuario | Cond. | D (admin) | Sí, como "encargado" | Obligatorio desde `asignado` en adelante. Debe ser un usuario del departamento activo (lo valida la base). |

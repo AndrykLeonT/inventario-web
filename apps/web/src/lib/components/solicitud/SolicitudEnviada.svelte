@@ -1,0 +1,25 @@
+<script lang="ts">
+  import type { SolicitudCreada } from '@inventario/shared';
+  import Button from '../ui/Button.svelte';
+
+  // Design Solicitud-Enviada (HU-21.3). «Ver mi solicitud» comes with the detail (HU-23).
+  interface Props {
+    solicitud: SolicitudCreada;
+    onIr: () => void;
+  }
+
+  let { solicitud, onIr }: Props = $props();
+</script>
+
+<div class="flex flex-col items-center gap-4 rounded-lg border border-line bg-white px-6 py-12 text-center">
+  <h2 class="m-0 text-xl font-semibold text-ink">Solicitud enviada</h2>
+  <p class="m-0 text-[13px] text-muted">Tu folio es</p>
+  <p class="m-0 text-2xl font-bold text-primary" data-testid="folio">{solicitud.folio}</p>
+  {#if solicitud.yaExistia}
+    <p class="m-0 max-w-120 text-[13px] text-ink" role="status">
+      Esta solicitud ya se había recibido, así que no se creó otra. Si cambiaste algo después del
+      primer envío, esos cambios no se guardaron.
+    </p>
+  {/if}
+  <Button onclick={onIr}>Ir a mis solicitudes</Button>
+</div>

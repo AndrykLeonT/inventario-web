@@ -42,6 +42,11 @@
      * about "a similar one already exists".
      */
     sinParecido?: boolean;
+    /**
+     * A text that is the same as an existing record (once normalized) selects it when the person finishes typing,
+     * instead of only warning (HU-20). A deactivated record is not selected on its own.
+     */
+    elegirExacto?: boolean;
     /** Called when the person chooses an existing record (from the list or from the warning). */
     onelegir?: (elegido: Sugerencia) => void;
     /** Milliseconds without typing before the suggestions are asked for. */
@@ -58,6 +63,7 @@
     seleccion = $bindable(null),
     invalid = false,
     sinParecido = false,
+    elegirExacto = false,
     verExistente,
     onelegir,
     retraso = 200,
@@ -108,6 +114,10 @@
     try {
       const hallado = await pedirParecido(entidad, texto, dependenciaId, cliente);
       if (mio !== pedidoParecido) return;
+      if (elegirExacto && hallado.exacto && hallado.exacto.activo !== false) {
+        elegir(hallado.exacto);
+        return;
+      }
       parecido = hallado.exacto || hallado.similares.length > 0 ? hallado : null;
     } catch {
       if (mio === pedidoParecido) parecido = null;

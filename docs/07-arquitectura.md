@@ -419,6 +419,26 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API** (`inventario/eliminacion/`): `EliminacionController` y `EliminacionService`. `eliminacion.registry.ts` dice, por tipo, qué depende de él, quién lo usa, qué padre tiene que estar vigente y qué IP se libera. La escritura la hace `EliminacionLogicaService` y los bloqueos son de la base (`db/02`).
 - **Web** (`lib/eliminacion.ts`): `flujoEliminar` y `flujoRestaurar`, los mismos diálogos para el detalle y para el botón «Restaurar» de las filas eliminadas.
 
+## 6.20 Nueva solicitud, paso 1 (HU-20, D-133)
+
+- **Web:** `/solicitudes/nueva` (solo programador) con `DatosGeneralesForm` y `Pasos`; lo capturado está en `lib/solicitud-nueva.ts` y vive en la pantalla hasta el envío (HU-21).
+- **Compartido:** `solicitud-alta.ts` define `DatosGeneralesSolicitud` y `validarDatosGenerales()`.
+
+## 6.21 API de alta de solicitud (HU-21.1, D-134)
+
+- **API** (`solicitudes/alta/`): `POST /api/solicitudes`. El DTO valida con las reglas de `packages/shared`; `SolicitudAltaService` vincula lo que ya existe y guarda solicitud, tarjetas y evento `creada` en una transacción con el rol del programador. La web todavía no la llama (HU-21.3).
+
+## 6.22 Nueva solicitud, paso 2 (HU-21.2, D-135)
+
+- **API** (`solicitudes/catalogos/`): `GET /api/solicitudes/catalogos`, las listas de las tarjetas, solo para el programador.
+- **Web:** `ElementosSolicitados` y `TarjetaServicio`; lo capturado está en `lib/solicitud-tarjetas.ts`. El paso 3 y el envío son HU-21.3.
+
+## 6.23 Nueva solicitud, paso 3 y envío (HU-21.3, D-136)
+
+- **Base:** `solicitud.clave_envio` y `uq_solicitud_clave_envio`, con permiso de lectura y alta para `rol_programador`.
+- **API:** `POST /api/solicitudes` recibe `claveEnvio` y responde `{ id, folio, yaExistia }`.
+- **Web:** `RevisionSolicitud`, `SolicitudEnviada` y `lib/solicitud-envio.ts`, que además devuelve los errores de la API a su paso.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -504,6 +524,10 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-45 | Hecha | Activar o inactivar los nueve tipos: `PATCH /api/inventario/:entidad/:id/estado` (`EstadoService`, un solo `UPDATE`), confirmación y aviso en el detalle (D-130). |
 | HU-49 | Hecha | Editar con el mismo formulario del alta, los nueve tipos (`EdicionController`, `AltaService.editar()`, formularios con `inicial`, pantalla `/editar`; D-131). |
 | HU-15 | Hecha | Eliminar y restaurar con motivo los nueve tipos, con los diálogos de bloqueo (`EliminacionController`, `lib/eliminacion.ts`; D-132) |
+| HU-20 | Hecha | Paso 1 de «Nueva solicitud»: datos generales y proyecto, sin guardar todavía (D-133) |
+| HU-21.1 | Hecha | `POST /api/solicitudes`: alta con tarjetas, folio y evento `creada` (D-134) |
+| HU-21.2 | Hecha | Paso 2: tarjetas de servicios, fecha de vencimiento y `GET /api/solicitudes/catalogos` (D-135) |
+| HU-21.3 | Hecha | Paso 3: revisión, envío con confirmación y folio, sin duplicados (D-136) |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |
 | HT-04.3 | Hecha | Guards globales de autenticación y de rol con `@Public`, `@Roles` y `@AllowPasswordChange`, `contextOf()` para la transacción, bloqueo por contraseña pendiente (`password_change_required`) y `GET /api/auth/me` (`auth-guards.spec.ts`) |

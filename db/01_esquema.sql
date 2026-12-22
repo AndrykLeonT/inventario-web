@@ -331,6 +331,7 @@ CREATE TABLE solicitud (
     creado_por_id            integer NOT NULL DEFAULT usuario_actual() REFERENCES usuario(id),  -- el programador que la creó
     actualizado_en           timestamptz NOT NULL DEFAULT now(),
     actualizado_por_id       integer NOT NULL DEFAULT usuario_actual() REFERENCES usuario(id),
+    clave_envio              uuid,                                        -- la web la genera por captura: un reintento no duplica (D-136)
     CONSTRAINT ck_solicitud_proyecto    CHECK (proyecto_id IS NOT NULL OR proyecto_nuevo_nombre IS NOT NULL),
     CONSTRAINT ck_solicitud_dependencia CHECK (dependencia_id IS NOT NULL OR dependencia_texto IS NOT NULL),
     CONSTRAINT ck_solicitud_area        CHECK (area_id IS NULL OR dependencia_id IS NOT NULL),
@@ -338,6 +339,7 @@ CREATE TABLE solicitud (
     CONSTRAINT ck_solicitud_cerrada     CHECK ((cerrada_en IS NOT NULL) = (estado IN ('finalizado', 'cancelado')))
 );
 CREATE UNIQUE INDEX uq_solicitud_folio ON solicitud (folio);
+CREATE UNIQUE INDEX uq_solicitud_clave_envio ON solicitud (creado_por_id, clave_envio);
 CREATE INDEX ix_solicitud_asignado   ON solicitud (asignado_a_id, estado) WHERE asignado_a_id IS NOT NULL;
 CREATE INDEX ix_solicitud_creador    ON solicitud (creado_por_id);
 CREATE INDEX ix_solicitud_proyecto   ON solicitud (proyecto_id) WHERE proyecto_id IS NOT NULL;

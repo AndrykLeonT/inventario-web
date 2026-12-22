@@ -31,6 +31,7 @@ export const solicitudProgramadorSelect = {
   creado_por_id: true,
   actualizado_en: true,
   actualizado_por_id: true,
+  clave_envio: true,
 } satisfies Prisma.solicitudSelect;
 
 /** Only id and name: every programador sees the names of all the projects (D-90). */

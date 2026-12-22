@@ -456,6 +456,7 @@ model solicitud {
   creado_por_id                                    Int                   @default(dbgenerated("usuario_actual()"))
   actualizado_en                                   DateTime              @default(now()) @db.Timestamptz(6)
   actualizado_por_id                               Int                   @default(dbgenerated("usuario_actual()"))
+  clave_envio                                      String?               @db.Uuid
   elemento_solicitado                              elemento_solicitado[]
   historial_cambios                                historial_cambios[]
   historial_solicitud                              historial_solicitud[]
@@ -467,6 +468,7 @@ model solicitud {
   dependencia                                      dependencia?          @relation(fields: [dependencia_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   proyecto_solicitud_proyecto_idToproyecto         proyecto?             @relation("solicitud_proyecto_idToproyecto", fields: [proyecto_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
+  @@unique([creado_por_id, clave_envio], map: "uq_solicitud_clave_envio")
   @@index([asignado_a_id, estado], map: "ix_solicitud_asignado", where: raw("(asignado_a_id IS NOT NULL)"))
   @@index([creado_por_id], map: "ix_solicitud_creador")
   @@index([estado], map: "ix_solicitud_estado")

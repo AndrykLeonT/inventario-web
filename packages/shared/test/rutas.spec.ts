@@ -25,6 +25,7 @@ describe('rutaPermitida', () => {
     ['/mis-solicitudes', 'trabajador', false],
     ['/mis-solicitudes', 'administrador', false],
     ['/solicitudes/nueva', 'trabajador', false],
+    ['/solicitudes/nueva', 'administrador', false],
     ['/solicitudes/nueva', 'programador', true],
     ['/inventario/ip', 'programador', false],
     ['/inventario/ip/15', 'trabajador', true],

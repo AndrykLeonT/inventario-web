@@ -58,6 +58,17 @@ export function tomorrowLocal(now: Date = new Date()): string {
   return addDays(todayLocal(now), 1);
 }
 
+/**
+ * The first day that the calendar of the web lets a person choose for a vencimiento: one month after today (the first
+ * month is blocked, D-92). If that month is shorter, its last day. The API and the database only ask for tomorrow.
+ */
+export function minVencimientoCalendario(now: Date = new Date()): string {
+  const [year, month, day] = todayLocal(now).split('-').map(Number) as [number, number, number];
+  // Day 0 of the month after the next one is the last day of the next one
+  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return dateToDateOnly(new Date(Date.UTC(year, month, Math.min(day, last))));
+}
+
 /** Whether two instants fall on the same day of America/Mazatlan. */
 export function isSameLocalDay(a: Date, b: Date): boolean {
   return todayLocal(a) === todayLocal(b);
