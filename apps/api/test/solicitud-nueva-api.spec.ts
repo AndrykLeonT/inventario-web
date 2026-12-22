@@ -241,3 +241,49 @@ describe('cancelling over HTTP (HU-25)', () => {
     expect(await cancelar(tokens['programador'], id)).toBe(403);
   });
 });
+
+describe('the tray over HTTP (HU-26)', () => {
+  const pedir = async (token: string | undefined, path: string) => {
+    const response = await fetch(`${base}/api/solicitudes/${path}`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${token}` } : {},
+    });
+    return response.status;
+  };
+
+  it('is only for the administrador, and `bandeja` is not read as a number', async () => {
+    for (const path of ['bandeja', 'bandeja/opciones']) {
+      expect(await pedir(undefined, path)).toBe(401);
+      expect(await pedir(tokens['dba'], path)).toBe(403);
+      expect(await pedir(tokens['programador'], path)).toBe(403);
+      expect(await pedir(tokens['admin'], path)).toBe(200);
+    }
+    expect(await pedir(tokens['admin'], 'bandeja?estado=otro')).toBe(400);
+  });
+});
+
+describe('assigning over HTTP (HU-27)', () => {
+  const pedir = async (token: string | undefined, path: string, body?: unknown) => {
+    const response = await fetch(`${base}/api/solicitudes/${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        ...(token && { cookie: `${SESSION_COOKIE}=${token}` }),
+        ...(body !== undefined && { 'content-type': 'application/json' }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+    return response.status;
+  };
+
+  it('is only for the administrador', async () => {
+    const body = { version: 1, encargadoId: 1 };
+    for (const [path, envio] of [
+      ['encargados', undefined],
+      ['999999999/asignar', body],
+    ] as const) {
+      expect(await pedir(tokens['dba'], path, envio)).toBe(403);
+      expect(await pedir(tokens['programador'], path, envio)).toBe(403);
+    }
+    expect(await pedir(tokens['admin'], 'encargados')).toBe(200);
+    expect(await pedir(tokens['admin'], '999999999/asignar', body)).toBe(404);
+  });
+});

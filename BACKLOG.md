@@ -184,8 +184,8 @@
 
 | Estado | ID | Tarea | Tam. | Prior. | Depende de |
 |:-:|---|---|:-:|:-:|---|
-| [ ] | HU-26 | Bandeja del administrador. | M | M | H6 |
-| [ ] | HU-27 | Asignar y reasignar. | S | M | HU-26 |
+| [x] | HU-26 | Bandeja del administrador. | M | M | H6 |
+| [x] | HU-27 | Asignar y reasignar. | S | M | HU-26 |
 | [ ] | HU-28 | Mis asignaciones (el DBA ve solo las suyas). | S | M | HU-27 |
 | [ ] | HU-54 | Detalle de la solicitud para el departamento (datos, elementos, Notas, historial, etiqueta). | M | M | HU-27 |
 | [ ] | HU-29 | Cambiar el estado de una solicitud (transiciones de `docs/reglas-de-negocio.md`; la base las valida). | M | M | HU-54 |

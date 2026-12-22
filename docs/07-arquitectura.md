@@ -460,6 +460,16 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **API** (`solicitudes/cancelacion/`): `POST /api/solicitudes/:id/cancelar`.
 - **Web:** botón en el detalle, con el diálogo de confirmación y su motivo (`lib/solicitud-cancelacion.ts`).
 
+## 6.28 Bandeja del administrador (HU-26, D-141)
+
+- **API** (`solicitudes/bandeja/`): `GET /api/solicitudes/bandeja` y `/bandeja/opciones`; se registran antes de las rutas con `:id`.
+- **Web:** `BandejaSolicitudes` en `/solicitudes` y `/solicitudes/sin-asignar`; los filtros viven en la dirección.
+
+## 6.29 Asignar y reasignar (HU-27, D-142)
+
+- **API** (`solicitudes/asignacion/`): `GET /api/solicitudes/encargados` y `POST /api/solicitudes/:id/asignar`; guarda con `SolicitudService.assignInTransaction()` y escribe el historial.
+- **Web:** `DialogoAsignar`, desde la columna Acciones de la bandeja.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.
@@ -553,6 +563,8 @@ Las variables vienen del `.env` de la raíz (ver `.env.example`; nunca se suben 
 | HU-23 | Hecha | Detalle de mi solicitud: datos, servicios con su VM e IP (D-138) |
 | HU-24 | Hecha | Editar mi solicitud: bloqueos, control de versión y evento `editada` (D-139) |
 | HU-25 | Hecha | Cancelar mi solicitud, con motivo desde Asignado (D-140) |
+| HU-26 | Hecha | Bandeja del administrador: todas y sin asignar, con filtros y páginas (D-141) |
+| HU-27 | Hecha | Asignar y reasignar desde la bandeja, con carga por persona e historial (D-142) |
 | HU-40 | Hecha | Historial de estados en el detalle, con el motivo de pendiente (D-138) |
 | HU-01 | Hecha | Pantalla `/login` (`LoginForm`), `hooks.server.ts` con `locals.usuario` desde `/api/auth/me`, redirección por sesión y rol, cierre de sesión, sesión vencida y aviso de contraseña temporal; esqueletos de Inicio y Mis solicitudes (`session-user.spec.ts`, `login-form.spec.ts`, `auth.spec.ts`) |
 | HT-04.4 | Hecha | Pruebas de acceso de punta a punta por HTTP: cookie real, mensaje idéntico en todos los fallos, bloqueo y expiración con el reloj adelantado, rechazo por rol tras un login real y revisión de que ninguna ruta es pública por accidente (`auth-flow.spec.ts`, `auth-routes.spec.ts`) |

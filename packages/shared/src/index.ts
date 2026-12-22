@@ -20,3 +20,5 @@ export * from './solicitud-alta.js';
 export * from './solicitud-listado.js';
 export * from './solicitud-detalle.js';
 export * from './solicitud-edicion.js';
+export * from './solicitud-asignacion.js';
+export * from './solicitud-bandeja.js';

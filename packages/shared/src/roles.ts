@@ -94,6 +94,7 @@ const MENUS: Record<Rol, Menu> = {
           }),
           item('nueva-solicitud', 'Nueva solicitud', '/solicitudes/nueva', {
             icono: 'nueva-solicitud',
+            disponible: true,
           }),
         ],
       },
@@ -121,8 +122,8 @@ const MENUS: Record<Rol, Menu> = {
       {
         titulo: 'Solicitudes',
         items: [
-          item('sin-asignar', 'Sin asignar', '/solicitudes/sin-asignar'),
-          item('todas', 'Todas las solicitudes', '/solicitudes'),
+          item('sin-asignar', 'Sin asignar', '/solicitudes/sin-asignar', { disponible: true }),
+          item('todas', 'Todas las solicitudes', '/solicitudes', { disponible: true }),
           ...solicitudesDba,
         ],
       },

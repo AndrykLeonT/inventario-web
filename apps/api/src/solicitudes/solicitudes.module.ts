@@ -3,6 +3,10 @@ import { SolicitudAltaController } from './alta/solicitud-alta.controller.js';
 import { SolicitudAltaService } from './alta/solicitud-alta.service.js';
 import { SolicitudCatalogosController } from './catalogos/solicitud-catalogos.controller.js';
 import { SolicitudCatalogosService } from './catalogos/solicitud-catalogos.service.js';
+import { SolicitudAsignacionController } from './asignacion/solicitud-asignacion.controller.js';
+import { SolicitudAsignacionService } from './asignacion/solicitud-asignacion.service.js';
+import { SolicitudBandejaController } from './bandeja/solicitud-bandeja.controller.js';
+import { SolicitudBandejaService } from './bandeja/solicitud-bandeja.service.js';
 import { SolicitudCancelacionController } from './cancelacion/solicitud-cancelacion.controller.js';
 import { SolicitudCancelacionService } from './cancelacion/solicitud-cancelacion.service.js';
 import { SolicitudDetalleController } from './detalle/solicitud-detalle.controller.js';
@@ -17,6 +21,9 @@ import { SolicitudService } from './solicitud.service.js';
 // TransactionService comes from the global PrismaModule.
 @Module({
   controllers: [
+    // First: its fixed routes must be matched before the ones with `:id`
+    SolicitudBandejaController,
+    SolicitudAsignacionController,
     SolicitudListadoController,
     SolicitudCatalogosController,
     SolicitudAltaController,
@@ -33,6 +40,8 @@ import { SolicitudService } from './solicitud.service.js';
     SolicitudDetalleService,
     SolicitudEdicionService,
     SolicitudCancelacionService,
+    SolicitudBandejaService,
+    SolicitudAsignacionService,
   ],
   exports: [SolicitudService, SolicitudAccessService],
 })

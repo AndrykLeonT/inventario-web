@@ -44,9 +44,30 @@ export class SolicitudService {
     return this.apply(tx, validateUpdate(id, expectedVersion, data));
   }
 
+  /**
+   * Gives the solicitud to `encargadoId` and takes it (back) to Asignado, with the same version control (HU-27). It is
+   * apart from the general edition on purpose: the column of who attends is only the administrador's.
+   */
+  assignInTransaction(
+    tx: Tx,
+    id: number,
+    expectedVersion: number,
+    encargadoId: number,
+  ): Promise<SolicitudVersion> {
+    return this.apply(tx, {
+      id,
+      expectedVersion,
+      data: { estado: 'asignado', asignado_a_id: encargadoId },
+    });
+  }
+
   private async apply(
     tx: Tx,
-    input: { id: number; expectedVersion: number; data: UpdateSolicitudData },
+    input: {
+      id: number;
+      expectedVersion: number;
+      data: UpdateSolicitudData & { asignado_a_id?: number };
+    },
   ): Promise<SolicitudVersion> {
     try {
       return await tx.solicitud.update({

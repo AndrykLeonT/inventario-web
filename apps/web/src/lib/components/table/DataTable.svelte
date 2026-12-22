@@ -33,6 +33,8 @@
     vacio?: Snippet;
     /** A row that is dimmed, like the eliminated ones (HU-18). */
     atenuada?: (fila: T) => boolean;
+    /** A row with a colored bar on its left, like a solicitud that nobody attends (HU-26). */
+    resaltada?: (fila: T) => boolean;
     onpagina: (pagina: number) => void;
     ontamano: (tamano: TamanoPagina) => void;
     onorden?: (clave: string) => void;
@@ -54,6 +56,7 @@
     truncado = false,
     vacio,
     atenuada,
+    resaltada,
     onpagina,
     ontamano,
     onorden,
@@ -136,7 +139,7 @@
             <tr
               class="h-11 border-b border-line last:border-b-0 hover:bg-sidebar/50 {atenuada?.(fila)
                 ? 'opacity-60'
-                : ''}"
+                : ''} {resaltada?.(fila) ? '[&>td:first-child]:shadow-[inset_4px_0_0_#E0A93B]' : ''}"
             >
               {#each columnas as columna (columna.clave)}
                 {@const contenido = columna.celda ? null : texto(columna, fila)}
