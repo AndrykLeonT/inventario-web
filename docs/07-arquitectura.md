@@ -515,6 +515,11 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **Web:** `components/inicio/` tiene las solicitudes, los accesos al inventario y «Servicios por vencer»; `lib/inicio.ts` reúne las consultas. El DBA usa `/solicitudes/asignadas` y el administrador la bandeja.
 - **API:** `por-vencer` agrega el proyecto y quién lo solicitó; la bandeja y las asignadas dan además la hora.
 
+## 6.39 Estilo del diseño y búsqueda de solicitudes (D-152)
+
+- **Web:** `detail/CampoDetalle` es el campo de todos los detalles; `ui/CajaBusqueda`, la búsqueda de los listados de solicitudes.
+- **API:** la bandeja y el archivo aceptan `buscar` (folio, proyecto o programador), sin acentos ni mayúsculas.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

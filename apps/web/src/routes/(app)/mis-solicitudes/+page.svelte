@@ -5,6 +5,7 @@
   import EstadoSolicitud from '#lib/components/solicitud/EstadoSolicitud.svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
+  import CajaBusqueda from '#lib/components/ui/CajaBusqueda.svelte';
   import Select from '#lib/components/ui/Select.svelte';
   import { estadosDe, filtrar, pedirMisSolicitudes, VISTAS, type Vista } from '#lib/mis-solicitudes.ts';
   import { cn } from '#lib/utils.ts';
@@ -15,8 +16,9 @@
   let error = $state<string | undefined>();
   let vista = $state<Vista>('vigentes');
   let estado = $state('');
+  let buscar = $state('');
 
-  const visibles = $derived(filtrar(filas ?? [], vista, estado));
+  const visibles = $derived(filtrar(filas ?? [], vista, estado, buscar));
   const dia = (fecha: string) => fecha.split('-').reverse().join('/');
 
   async function cargar() {
@@ -80,6 +82,7 @@
           </button>
         {/each}
       </div>
+      <CajaBusqueda etiqueta="Buscar por folio o proyecto" bind:value={buscar} />
       <Select density="sm" aria-label="Filtrar por estado" bind:value={estado}>
         <option value="">Todos los estados</option>
         {#each estadosDe(vista) as valor (valor)}
@@ -88,17 +91,17 @@
       </Select>
     </div>
 
-    <div class="overflow-x-auto rounded-lg border border-line bg-white">
+    <div class="overflow-x-auto rounded-lg border border-line bg-sidebar">
       <table aria-label="Mis solicitudes" class="w-full border-collapse text-[13px]">
-        <thead class="text-left text-muted">
-          <tr class="border-b border-line">
+        <thead class="bg-primary text-left text-white">
+          <tr class="h-10">
             {#each ['Folio', 'Proyecto', 'Número de oficio', 'Fecha', 'Estado', 'Encargado'] as titulo (titulo)}
-              <th scope="col" class="px-4 py-3 font-medium">{titulo}</th>
+              <th scope="col" class="px-4 py-2 text-xs font-semibold">{titulo}</th>
             {/each}
-            {#if vista === 'cerradas'}<th scope="col" class="px-4 py-3 font-medium">Cerrada el</th>{/if}
+            {#if vista === 'cerradas'}<th scope="col" class="px-4 py-2 text-xs font-semibold">Cerrada el</th>{/if}
           </tr>
         </thead>
-        <tbody class="text-ink">
+        <tbody class="text-primary">
           {#each visibles as fila (fila.id)}
             <tr class="h-11 border-b border-line last:border-0">
               <td class="px-4 py-2 font-semibold whitespace-nowrap">

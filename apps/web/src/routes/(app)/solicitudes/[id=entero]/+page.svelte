@@ -2,6 +2,7 @@
   import { ESTADOS_CERRADOS, type Rol, type SolicitudDetalle, type TarjetaDetalle } from '@inventario/shared';
   import { page } from '$app/state';
   import { ApiError } from '#lib/api/client.ts';
+  import CampoDetalle from '#lib/components/detail/CampoDetalle.svelte';
   import DetalleAtencion from '#lib/components/solicitud/DetalleAtencion.svelte';
   import EstadoSolicitud from '#lib/components/solicitud/EstadoSolicitud.svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
@@ -151,12 +152,9 @@
 
     <section class="rounded-lg border border-line bg-white p-6" aria-label="Datos generales">
       <h2 class="mt-0 mb-4 text-lg font-semibold text-ink">Datos generales</h2>
-      <dl class="m-0 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-6 gap-y-4">
+      <dl class="m-0 grid grid-cols-2 gap-x-6 gap-y-4">
         {#each datos as [etiqueta, valor] (etiqueta)}
-          <div>
-            <dt class="text-xs text-muted">{etiqueta}</dt>
-            <dd class="m-0 text-[13px] break-words whitespace-pre-line text-ink">{valor || '—'}</dd>
-          </div>
+          <CampoDetalle {etiqueta} valor={valor || '—'} vacio={!valor} sencillo />
         {/each}
       </dl>
     </section>
@@ -165,10 +163,10 @@
       <h2 class="mt-0 mb-4 text-lg font-semibold text-ink">Elementos solicitados</h2>
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-[13px]">
-          <thead class="text-left text-muted">
+          <thead class="bg-sidebar text-left text-primary">
             <tr class="border-b border-line">
               {#each ['Tipo', 'Nombre', 'Estado', 'Servidor virtual asignado', 'IP asignada'] as titulo (titulo)}
-                <th scope="col" class="px-3 py-2 font-medium">{titulo}</th>
+                <th scope="col" class="px-3 py-2 text-xs font-semibold">{titulo}</th>
               {/each}
             </tr>
           </thead>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CampoDetalle from './CampoDetalle.svelte';
   import type { Snippet } from 'svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Button from '#lib/components/ui/Button.svelte';
@@ -203,18 +204,14 @@
   <div id="panel" role="tabpanel" aria-labelledby="pestana-{pestana}" class="flex flex-col gap-5">
     {#if pestana === 'datos'}
       <section class="rounded-lg border border-line bg-sidebar p-6" aria-label="Datos de {tipo}">
-        <dl class="m-0 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-8 gap-y-5">
+        <dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-5">
           {#each campos as campo (campo.etiqueta)}
-            <div class="min-w-0">
-              <dt class="mb-1 text-xs text-muted">{campo.etiqueta}</dt>
-              <dd
-                class="m-0 text-[13px] break-words {campo.mono ? 'font-mono' : ''} {campo.vacio
-                  ? 'text-muted'
-                  : 'text-ink'}"
-              >
-                {campo.valor}
-              </dd>
-            </div>
+            <CampoDetalle
+              etiqueta={campo.etiqueta}
+              valor={campo.valor}
+              vacio={campo.vacio}
+              mono={campo.mono}
+            />
           {/each}
         </dl>
       </section>
@@ -257,7 +254,7 @@
       {/if}
       <section class="rounded-lg border border-line bg-sidebar p-6" aria-labelledby="titulo-notas">
         <h2 id="titulo-notas" class="m-0 mb-2 text-sm font-semibold text-ink">Notas</h2>
-        <p class="m-0 text-[13px] break-words whitespace-pre-line {notas ? 'text-ink' : 'text-muted'}">
+        <p class="m-0 text-[13px] break-words whitespace-pre-line {notas ? 'font-medium text-primary' : 'text-muted'}">
           {notas || 'No aplica'}
         </p>
       </section>

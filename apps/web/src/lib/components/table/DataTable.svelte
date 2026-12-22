@@ -80,7 +80,7 @@
 </script>
 
 <section
-  class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-white text-ink"
+  class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-sidebar text-primary"
   aria-busy={cargando || actualizando}
 >
   {#if error}
@@ -137,7 +137,7 @@
         <tbody>
           {#each filas as fila (fila.id)}
             <tr
-              class="h-11 border-b border-line last:border-b-0 hover:bg-sidebar/50 {atenuada?.(fila)
+              class="h-11 border-b border-line last:border-b-0 hover:bg-white/60 {atenuada?.(fila)
                 ? 'opacity-60'
                 : ''} {resaltada?.(fila) ? '[&>td:first-child]:shadow-[inset_4px_0_0_#E0A93B]' : ''}"
             >
@@ -155,7 +155,7 @@
                     <span class="inline-flex max-w-full items-center gap-2">
                       <a
                         href={columna.enlace(fila)}
-                        class="truncate font-medium text-primary no-underline hover:underline focus-visible:underline"
+                        class="truncate font-semibold text-primary no-underline hover:underline focus-visible:underline"
                       >
                         {contenido}
                       </a>

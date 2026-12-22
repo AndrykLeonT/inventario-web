@@ -22,8 +22,10 @@ export function bandejaDesdeParametros(parametros: Pick<URLSearchParams, 'get'>)
     const valor = parametros.get(clave) ?? '';
     if (ID.test(valor)) consulta[clave] = Number(valor);
   }
-  const proyecto = parametros.get('proyecto')?.trim();
-  if (proyecto) consulta.proyecto = proyecto;
+  for (const clave of ['buscar', 'proyecto'] as const) {
+    const texto = parametros.get(clave)?.trim();
+    if (texto) consulta[clave] = texto;
+  }
   for (const clave of ['desde', 'hasta'] as const) {
     const valor = parametros.get(clave) ?? '';
     if (FECHA.test(valor)) consulta[clave] = valor;

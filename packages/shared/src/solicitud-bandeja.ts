@@ -9,6 +9,8 @@ export interface BandejaConsulta {
   encargado?: number;
   /** The id of who created it. */
   programador?: number;
+  /** Part of the folio, of the name of the proyecto or of who created it. */
+  buscar?: string;
   /** Part of the name of the proyecto, existing or new. */
   proyecto?: string;
   /** Days it was sent, `YYYY-MM-DD`, both included. */

@@ -1,5 +1,6 @@
 // "Mis solicitudes" (HU-22): the call and the two views of the design. Throws `ApiError`.
 import {
+  normalizarTexto,
   ESTADOS_CERRADOS,
   ESTADOS_VIGENTES,
   type SolicitudEstado,
@@ -25,7 +26,14 @@ export function filtrar(
   filas: SolicitudResumen[],
   vista: Vista,
   estado: string,
+  buscar = '',
 ): SolicitudResumen[] {
   const estados = estadosDe(vista);
-  return filas.filter((f) => estados.includes(f.estado) && (estado === '' || f.estado === estado));
+  const texto = normalizarTexto(buscar);
+  return filas.filter(
+    (f) =>
+      estados.includes(f.estado) &&
+      (estado === '' || f.estado === estado) &&
+      [f.folio, f.proyecto ?? ''].some((valor) => normalizarTexto(valor).includes(texto)),
+  );
 }

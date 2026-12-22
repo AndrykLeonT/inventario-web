@@ -14,6 +14,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { ApiError } from '#lib/api/client.ts';
+  import CajaBusqueda from '#lib/components/ui/CajaBusqueda.svelte';
   import DataTable from '#lib/components/table/DataTable.svelte';
   import type { Columna } from '#lib/components/table/tipos.ts';
   import Button from '#lib/components/ui/Button.svelte';
@@ -51,6 +52,7 @@
   const hayFiltros = $derived(
     Boolean(
       (!sinAsignar && enDireccion.estado) ||
+        enDireccion.buscar ||
         enDireccion.encargado ||
         enDireccion.programador ||
         enDireccion.proyecto ||
@@ -67,7 +69,9 @@
   let porAsignar = $state.raw<BandejaFila | undefined>();
   // svelte-ignore state_referenced_locally
   let proyecto = $state(enDireccion.proyecto ?? '');
+  let buscar = $state(untrack(() => enDireccion.buscar ?? ''));
   let espera: ReturnType<typeof setTimeout> | undefined;
+  let esperaBusqueda: ReturnType<typeof setTimeout> | undefined;
   let pedido = 0;
 
   async function cargar(pedida: BandejaConsulta) {
@@ -99,6 +103,22 @@
     });
   });
 
+  $effect(() => {
+    const texto = enDireccion.buscar ?? '';
+    untrack(() => {
+      if (esperaBusqueda === undefined && texto !== buscar.trim()) buscar = texto;
+    });
+  });
+
+  function alBuscar(event: Event) {
+    buscar = (event.currentTarget as HTMLInputElement).value;
+    clearTimeout(esperaBusqueda);
+    esperaBusqueda = setTimeout(() => {
+      esperaBusqueda = undefined;
+      ir({ buscar: buscar.trim() || undefined }, true);
+    }, ESPERA_MS);
+  }
+
   async function cargarOpciones() {
     try {
       opciones = await pedirOpcionesBandeja(cual);
@@ -114,7 +134,10 @@
     void cargar(consulta);
     void cargarOpciones();
   }
-  onDestroy(() => clearTimeout(espera));
+  onDestroy(() => {
+    clearTimeout(espera);
+    clearTimeout(esperaBusqueda);
+  });
 
   /** Changes the address; any change of filter goes back to the first page. */
   function ir(cambios: Record<string, string | number | undefined>, reemplazar = false) {
@@ -139,7 +162,11 @@
     clearTimeout(espera);
     espera = undefined;
     proyecto = '';
+    clearTimeout(esperaBusqueda);
+    esperaBusqueda = undefined;
+    buscar = '';
     ir({
+      buscar: undefined,
       estado: undefined,
       encargado: undefined,
       programador: undefined,
@@ -175,6 +202,7 @@
   <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{titulo}</h1>
 
   <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Filtros">
+    <CajaBusqueda etiqueta="Buscar por folio, proyecto o programador" value={buscar} maxlength={150} oninput={alBuscar} />
     {#if !sinAsignar}
       <Select
         density="sm"

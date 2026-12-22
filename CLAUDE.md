@@ -85,7 +85,7 @@ En `docs/`:
 
 - `reglas-de-negocio.md`: matriz rol × acción, cómo se aplican los permisos en la base, y el flujo de solicitudes (estados, transiciones, ediciones, creación de elementos, cancelación, vencimiento, visibilidad).
 - `12-atributos.md`: atributos por entidad (v1.3); de aquí salen los campos de formularios y tablas.
-- `decisiones.md`: decisiones D-01 a D-151 y sus motivos; una pregunta abierta (P-85, alta disponibilidad).
+- `decisiones.md`: decisiones D-01 a D-152 y sus motivos; una pregunta abierta (P-85, alta disponibilidad).
 - `diseno/README.md`: reglas para usar las pantallas de `design/` y lista de lo que las decisiones cambiaron.
 - `07-arquitectura.md`: cómo está armado el sistema (carpetas, API, web, base de datos, autenticación, despliegue) y qué parte ya existe; se actualiza al cerrar cada hito.
 - `09-convenciones.md`: idioma y vocabulario de dominio en español (D-99), nombres, estilo, base de datos y cambios al esquema (D-100), API, errores, pruebas y Git.

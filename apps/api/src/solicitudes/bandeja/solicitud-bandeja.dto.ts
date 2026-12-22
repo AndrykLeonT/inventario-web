@@ -30,9 +30,9 @@ export function parseBandejaConsulta(query: unknown): BandejaConsulta {
     } else if (key === 'encargado' || key === 'programador') {
       if (ID.test(value)) consulta[key] = Number(value);
       else fields[key] = 'Elige un valor de la lista.';
-    } else if (key === 'proyecto') {
+    } else if (key === 'proyecto' || key === 'buscar') {
       if (value.length > PROYECTO_MAX) fields[key] = 'La búsqueda es demasiado larga.';
-      else if (value.trim() !== '') consulta.proyecto = value.trim();
+      else if (value.trim() !== '') consulta[key] = value.trim();
     } else if (key === 'desde' || key === 'hasta') {
       if (isDateOnly(value)) consulta[key] = value;
       else fields[key] = 'Escribe una fecha válida.';

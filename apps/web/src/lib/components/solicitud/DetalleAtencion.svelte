@@ -27,6 +27,7 @@
   } from '#lib/solicitud-estado.ts';
   import { ETIQUETA_TIPO } from '#lib/solicitud-tarjetas.ts';
   import DialogoAsignar from './DialogoAsignar.svelte';
+  import CampoDetalle from '#lib/components/detail/CampoDetalle.svelte';
   import EstadoSolicitud from './EstadoSolicitud.svelte';
 
   // The detail of a solicitud for who attends it (HU-54, D-143; designs Gestion-Detalle*), with its history (HU-34).
@@ -313,30 +314,26 @@
     </div>
 
     {#if pestana === 'datos'}
-      <section class="rounded-lg border border-line bg-white p-6" aria-label="Datos generales">
-        <h2 class="mt-0 mb-4 text-lg font-semibold text-ink">Datos generales</h2>
-        <dl class="m-0 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-6 gap-y-4">
+      <section class="rounded-lg border border-line bg-sidebar p-6" aria-label="Datos generales">
+        <dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-5">
           {#each datos as [etiqueta, valor] (etiqueta)}
-            <div>
-              <dt class="text-xs text-muted">{etiqueta}</dt>
-              <dd class="m-0 text-[13px] break-words whitespace-pre-line text-ink">{valor || '—'}</dd>
-            </div>
+            <CampoDetalle {etiqueta} valor={valor || '—'} vacio={!valor} />
           {/each}
         </dl>
       </section>
 
-      <section class="rounded-lg border border-line bg-white p-6" aria-label="Elementos solicitados">
-        <h2 class="mt-0 mb-4 text-lg font-semibold text-ink">Elementos solicitados</h2>
+      <section class="rounded-lg border overflow-hidden border-line bg-sidebar" aria-label="Elementos solicitados">
+        <h2 class="m-0 px-6 py-4 text-base font-semibold text-primary">Elementos solicitados</h2>
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-[13px]">
-            <thead class="text-left text-muted">
-              <tr class="border-b border-line">
+            <thead class="bg-primary text-left text-white">
+              <tr class="h-10">
                 {#each ['Tipo', 'Nombre solicitado', 'Vencimiento', 'En el inventario'] as titulo (titulo)}
-                  <th scope="col" class="px-3 py-2 font-medium">{titulo}</th>
+                  <th scope="col" class="px-3 py-2 text-xs font-semibold first:pl-6">{titulo}</th>
                 {/each}
               </tr>
             </thead>
-            <tbody class="text-ink">
+            <tbody class="text-primary [&_td:first-child]:pl-6 [&_td:first-child]:font-semibold">
               {#if solicitud.proyecto.nuevo}
                 <tr class="border-b border-line align-top">
                   <td class="px-3 py-2">Proyecto</td>

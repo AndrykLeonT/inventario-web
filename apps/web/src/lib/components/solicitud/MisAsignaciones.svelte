@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     ETIQUETA_ESTADO_SOLICITUD,
+    normalizarTexto,
     TAMANO_TODOS,
     type SolicitudAsignada,
     type SolicitudEstado,
@@ -10,6 +11,7 @@
   import { ApiError } from '#lib/api/client.ts';
   import DataTable from '#lib/components/table/DataTable.svelte';
   import type { Columna } from '#lib/components/table/tipos.ts';
+  import CajaBusqueda from '#lib/components/ui/CajaBusqueda.svelte';
   import Select from '#lib/components/ui/Select.svelte';
   import { pedirAsignadas } from '#lib/solicitud-atencion.ts';
   import EstadoSolicitud from './EstadoSolicitud.svelte';
@@ -25,6 +27,7 @@
   let cargando = $state(true);
   let error = $state<string | undefined>();
   let estado = $state('');
+  let buscar = $state('');
   let pestana = $state<'en_curso' | 'pendiente'>('en_curso');
   let pagina = $state(1);
   let tamano = $state<TamanoPagina>(12);
@@ -42,10 +45,15 @@
   }
   onMount(() => void cargar());
 
+  const coincide = (s: SolicitudAsignada) =>
+    [s.folio, s.proyecto, s.programador].some((texto) =>
+      normalizarTexto(texto).includes(normalizarTexto(buscar)),
+    );
+  const encontradas = $derived(todas.filter(coincide));
   const filas = $derived(
     vista === 'curso'
-      ? todas.filter((s) => s.estado === pestana)
-      : todas.filter((s) => !estado || s.estado === estado),
+      ? encontradas.filter((s) => s.estado === pestana)
+      : encontradas.filter((s) => !estado || s.estado === estado),
   );
   const visibles = $derived(
     tamano === TAMANO_TODOS ? filas : filas.slice((pagina - 1) * tamano, pagina * tamano),
@@ -89,7 +97,12 @@
   <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{titulo}</h1>
 
   {#if vista === 'asignadas'}
-    <div>
+    <div class="flex flex-wrap items-center gap-2">
+      <CajaBusqueda
+        etiqueta="Buscar por folio, proyecto o programador"
+        bind:value={buscar}
+        oninput={() => (pagina = 1)}
+      />
       <Select density="sm" aria-label="Estado" bind:value={estado} onchange={() => (pagina = 1)}>
         <option value="">Estado: todos</option>
         {#each ESTADOS as e (e)}
@@ -116,6 +129,11 @@
         </button>
       {/each}
     </div>
+    <CajaBusqueda
+        etiqueta="Buscar por folio, proyecto o programador"
+        bind:value={buscar}
+        oninput={() => (pagina = 1)}
+      />
   {/if}
 
   <div class="flex min-h-72 min-w-0 flex-1 flex-col">

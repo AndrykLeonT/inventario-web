@@ -46,6 +46,30 @@ describe('the tray of the administrador', () => {
     });
   });
 
+  it('searches by folio, proyecto or programador, only inside what the role sees', async () => {
+    await inRollback({ rol: 'rol_administrador', usuarioId: 1 }, async (tx) => {
+      const f = await createSolicitudFixture(tx, '_busca');
+      await actAs(tx, 'rol_administrador', 1);
+      const bandeja = new SolicitudBandejaService(transactionOver(tx));
+      const actor = { usuarioId: 1, rol: 'administrador' } as SessionUser;
+      const { folio, creado_por_id } = await tx.solicitud.findUniqueOrThrow({
+        where: { id: f.s1.id },
+        select: { folio: true, creado_por_id: true },
+      });
+      const { nombre_completo } = await tx.usuario.findUniqueOrThrow({
+        where: { id: creado_por_id },
+        select: { nombre_completo: true },
+      });
+      const ids = async (buscar: string, scope = {}) =>
+        (await bandeja.list(actor, scope, { buscar })).filas.map((fila) => fila.id);
+
+      expect(await ids(folio.toLowerCase())).toContain(f.s1.id);
+      expect(await ids(nombre_completo.toUpperCase())).toContain(f.s1.id);
+      expect(await ids('no hay nada asi')).toEqual([]);
+      expect(await ids(folio, { id: { in: [] } })).toEqual([]);
+    });
+  });
+
   it('refuses a filter that is not valid', () => {
     for (const query of [{ estado: 'x' }, { desde: '22/12/2026' }, { otro: '1' }]) {
       expect(() => parseBandejaConsulta(query)).toThrow();

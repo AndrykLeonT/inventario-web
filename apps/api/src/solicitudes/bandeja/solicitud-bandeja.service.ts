@@ -120,14 +120,21 @@ export class SolicitudBandejaService {
   /** The ids that match the name of the proyecto and the dates, without accents nor capitals; null without them. */
   private async porTexto(
     tx: Tx,
-    { proyecto, desde, hasta }: BandejaConsulta,
+    { buscar, proyecto, desde, hasta }: BandejaConsulta,
     archivo: boolean,
   ): Promise<number[] | null> {
-    if (!proyecto && !desde && !hasta) return null;
+    if (!buscar && !proyecto && !desde && !hasta) return null;
     const filas = await tx.$queryRaw<{ id: number }[]>`
       SELECT s."id" FROM solicitud s
         LEFT JOIN proyecto p ON p."id" = s."proyecto_id"
-       WHERE (${proyecto ?? null}::text IS NULL
+        JOIN usuario u ON u."id" = s."creado_por_id"
+       WHERE (${buscar ?? null}::text IS NULL
+              OR EXISTS (
+                SELECT 1 FROM unnest(ARRAY[
+                         s."folio", coalesce(p."nombre", s."proyecto_nuevo_nombre"), u."nombre_completo"
+                       ]::text[]) AS campo
+                 WHERE strpos(normalizar_texto(campo), normalizar_texto(${buscar ?? null}::text)) > 0))
+         AND (${proyecto ?? null}::text IS NULL
               OR strpos(normalizar_texto(coalesce(p."nombre", s."proyecto_nuevo_nombre", '')),
                         normalizar_texto(${proyecto ?? null}::text)) > 0)
          AND (${desde ?? null}::date IS NULL
