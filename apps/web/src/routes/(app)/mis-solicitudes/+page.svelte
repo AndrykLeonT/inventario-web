@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EsqueletoFilas from '#lib/components/ui/EsqueletoFilas.svelte';
   import { onMount } from 'svelte';
   import { ETIQUETA_ESTADO_SOLICITUD, type SolicitudResumen } from '@inventario/shared';
   import { ApiError } from '#lib/api/client.ts';
@@ -57,7 +58,7 @@
     <Alert tone="danger">{error}</Alert>
     <div><Button variant="secondary" onclick={() => void cargar()}>Reintentar</Button></div>
   {:else if filas === undefined}
-    <p class="m-0 text-[13px] text-muted" role="status">Cargando…</p>
+    <EsqueletoFilas />
   {:else if filas.length === 0}
     <div class="rounded-lg border border-line bg-white px-6 py-12 text-center">
       <p class="m-0 text-sm font-semibold text-ink">Aún no has enviado solicitudes</p>
@@ -103,7 +104,7 @@
         </thead>
         <tbody class="text-primary">
           {#each visibles as fila (fila.id)}
-            <tr class="h-11 border-b border-line last:border-0">
+            <tr class="anim-fila h-11 border-b border-line last:border-0">
               <td class="px-4 py-2 font-semibold whitespace-nowrap">
                 <a href="/solicitudes/{fila.id}" class="text-primary hover:underline">{fila.folio}</a>
               </td>

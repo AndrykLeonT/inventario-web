@@ -26,7 +26,7 @@
     {#if menu}
       <Sidebar {menu} {pathname} />
     {/if}
-    <main aria-label="Área de contenido" class="min-w-0 flex-1 overflow-y-auto bg-page">
+    <main aria-label="Área de contenido" class="anim-vista-contenido min-w-0 flex-1 overflow-y-auto bg-page">
       {@render children()}
     </main>
   </div>

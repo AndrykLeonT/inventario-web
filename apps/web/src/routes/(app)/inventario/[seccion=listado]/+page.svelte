@@ -295,7 +295,7 @@
           placeholder={seccion.buscarPor}
           bind:value={texto}
           oninput={alEscribir}
-          class="box-border h-8 w-96 max-w-full rounded-md border border-line bg-white pr-3 pl-8 text-[13px] text-ink placeholder:text-muted"
+          class="anim-campo box-border h-8 w-96 max-w-full rounded-md border border-line bg-white pr-3 pl-8 text-[13px] text-ink placeholder:text-muted"
         />
       </div>
       {#if hayBusqueda}

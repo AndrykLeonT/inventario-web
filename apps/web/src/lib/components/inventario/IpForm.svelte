@@ -266,6 +266,6 @@
 
   <div class="flex justify-end gap-2 pt-1">
     <Button variant="secondary" onclick={onCancel}>Cancelar</Button>
-    <Button type="submit" disabled={enviando}>{inicial ? 'Guardar cambios' : 'Crear IP'}</Button>
+    <Button type="submit" espera={enviando && 'Guardando…'}>{inicial ? 'Guardar cambios' : 'Crear IP'}</Button>
   </div>
 </form>

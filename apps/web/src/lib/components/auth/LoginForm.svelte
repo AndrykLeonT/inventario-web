@@ -97,6 +97,6 @@
   {/if}
 
   <div class="pt-2">
-    <Button type="submit" size="lg" class="w-full" disabled={enviando}>Iniciar sesión</Button>
+    <Button type="submit" size="lg" class="w-full" espera={enviando && 'Iniciando sesión…'}>Iniciar sesión</Button>
   </div>
 </form>

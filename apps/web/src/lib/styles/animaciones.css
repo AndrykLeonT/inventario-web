@@ -1,0 +1,382 @@
+/* Animaciones del Inventario DBA. Valores elegidos por el usuario (docs/animaciones.md). */
+
+/* ---------- Keyframes ---------- */
+@keyframes anim-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes anim-desaparecer {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes anim-subir {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes anim-dialogo-entra {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes anim-dialogo-sale {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes anim-aviso-entra {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes anim-barra-crece {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes anim-paso-derecha {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes anim-paso-izquierda {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+@keyframes anim-latido {
+  0% {
+    transform: scale(0);
+  }
+  55% {
+    transform: scale(1.2);
+  }
+  75% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes anim-pulso-esqueleto {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes anim-girar {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes anim-tarjeta-entra {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes anim-tarjeta-sale {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes anim-sacudida {
+  20% {
+    translate: -6px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 4px 0;
+  }
+}
+@keyframes anim-acceso-entra {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes anim-pulso-estado {
+  50% {
+    scale: 1.08;
+  }
+}
+
+/* ---------- 1. Diálogos ---------- */
+.anim-fondo-dialogo {
+  animation: anim-aparecer 180ms ease-out both;
+}
+.anim-dialogo {
+  animation: anim-dialogo-entra 180ms ease-out both;
+}
+.anim-fondo-dialogo.saliendo {
+  animation: anim-desaparecer 120ms ease-in both;
+}
+.anim-dialogo.saliendo {
+  animation: anim-dialogo-sale 120ms ease-in both;
+}
+
+/* ---------- 2. Avisos ---------- */
+.anim-aviso {
+  animation: anim-aviso-entra 220ms ease-out both;
+}
+.anim-aviso.saliendo {
+  animation: anim-desaparecer 200ms ease-in both;
+}
+
+/* ---------- 3. Botones ---------- */
+.anim-boton {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    scale 100ms ease;
+}
+.anim-boton:active:not(:disabled) {
+  scale: 0.98;
+}
+
+/* ---------- 4. Gráficas ---------- */
+.anim-barra {
+  transform-origin: left;
+  animation: anim-barra-crece 600ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* ---------- 5. Menú lateral ---------- */
+.anim-grupo-lista {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms ease;
+}
+.anim-grupo-lista.cerrado {
+  grid-template-rows: 0fr;
+}
+.anim-grupo-lista > * {
+  overflow: hidden;
+  min-height: 0;
+}
+.anim-chevron {
+  transition: rotate 200ms ease;
+}
+.anim-chevron.cerrado {
+  rotate: -90deg;
+}
+
+/* ---------- 6. Tarjetas de Inicio y del panel ---------- */
+.anim-elevar {
+  transition:
+    translate 150ms ease,
+    box-shadow 150ms ease;
+}
+.anim-elevar:hover,
+.anim-elevar:focus-visible {
+  translate: 0 -2px;
+  box-shadow: 0 6px 16px rgba(9, 20, 19, 0.1);
+}
+/* The arrow of «Ver todas ›» is a character, not an icon. */
+.anim-flecha svg,
+.anim-flecha [data-flecha] {
+  display: inline-block;
+  transition: translate 150ms ease;
+}
+.anim-flecha:hover svg,
+.anim-flecha:focus-visible svg,
+.anim-flecha:hover [data-flecha],
+.anim-flecha:focus-visible [data-flecha] {
+  translate: 4px 0;
+}
+.anim-entrada {
+  animation: anim-subir 300ms ease-out both;
+  animation-delay: calc(min(var(--i, 0), 10) * 60ms);
+}
+
+/* ---------- 7. Pasos de la solicitud ---------- */
+.anim-paso-adelante {
+  animation: anim-paso-derecha 220ms ease-out both;
+}
+.anim-paso-atras {
+  animation: anim-paso-izquierda 220ms ease-out both;
+}
+.anim-conector {
+  width: 40px;
+  height: 2px;
+  background: #cfe3d9;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.anim-conector > span {
+  display: block;
+  height: 100%;
+  background: #285a48;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms ease;
+}
+.anim-conector.lleno > span {
+  transform: scaleX(1);
+}
+
+/* ---------- 8. Solicitud enviada ---------- */
+.anim-latido {
+  animation: anim-latido 500ms ease-out both;
+}
+
+/* ---------- 9. Espera ---------- */
+.anim-esqueleto {
+  background: #dcebe4;
+  border-radius: 6px;
+  animation: anim-pulso-esqueleto 1s ease-in-out infinite alternate;
+}
+.anim-contenido-llega {
+  animation: anim-aparecer 150ms ease-out both;
+}
+.anim-girador {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  animation: anim-girar 0.8s linear infinite;
+}
+.anim-girador--verde {
+  border-color: rgba(40, 90, 72, 0.25);
+  border-top-color: #285a48;
+}
+
+/* ---------- 10. Tarjetas de servicio ---------- */
+.anim-tarjeta-servicio-entra {
+  animation: anim-tarjeta-entra 200ms ease-out both;
+}
+.anim-tarjeta-servicio-sale {
+  animation: anim-tarjeta-sale 150ms ease-in both;
+}
+
+/* ---------- 11. Tablas ---------- */
+.anim-fila {
+  transition: background-color 100ms ease;
+}
+.anim-fila:hover {
+  background-color: #f7fcf9;
+}
+
+/* ---------- 12. Errores ---------- */
+.anim-sacudida {
+  animation: anim-sacudida 300ms ease-in-out;
+}
+
+/* ---------- 13. Acceso ---------- */
+.anim-acceso {
+  animation: anim-acceso-entra 300ms ease-out both;
+}
+
+/* ---------- N1. Cambio de pantalla ---------- */
+.anim-vista-contenido {
+  view-transition-name: contenido;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(contenido) {
+  animation: anim-desaparecer 150ms ease-in both;
+}
+::view-transition-new(contenido) {
+  animation: anim-subir 200ms ease-out both;
+}
+
+/* ---------- N2. Pestañas ---------- */
+.anim-pestanas {
+  position: relative;
+}
+.anim-indicador {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0;
+  background: #285a48;
+  pointer-events: none;
+}
+.anim-pestanas.listo .anim-indicador {
+  transition:
+    translate 200ms ease,
+    width 200ms ease;
+}
+.anim-panel-pestana {
+  animation: anim-aparecer 150ms ease-out both;
+}
+
+/* ---------- N3. Foco en los campos ---------- */
+.anim-campo {
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.anim-campo:focus {
+  outline: none;
+  border-color: #408a71;
+  box-shadow: 0 0 0 3px rgba(64, 138, 113, 0.25);
+}
+.anim-campo[aria-invalid='true']:focus {
+  border-color: #9b2c2c;
+  box-shadow: 0 0 0 3px rgba(155, 44, 44, 0.18);
+}
+
+/* ---------- N4. Fila que sale ---------- */
+.anim-fila-colapsable {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.anim-fila-colapsable > * {
+  overflow: hidden;
+  min-height: 0;
+}
+.anim-fila-colapsable.saliendo {
+  animation: anim-desaparecer 200ms ease-in both;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease 80ms;
+  border-bottom-color: transparent;
+}
+
+/* ---------- N5. Cambio de estado ---------- */
+.anim-estado {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+}
+.anim-estado.cambio {
+  animation: anim-pulso-estado 300ms ease-out;
+}
+
+/* ---------- Movimiento reducido (obligatorio) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

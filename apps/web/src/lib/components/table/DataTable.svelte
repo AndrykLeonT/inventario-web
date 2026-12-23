@@ -3,6 +3,7 @@
   import type { Direccion, TamanoPagina } from '@inventario/shared';
   import Alert from '#lib/components/ui/Alert.svelte';
   import Icon from '#lib/components/ui/Icon.svelte';
+  import EsqueletoFilas from '#lib/components/ui/EsqueletoFilas.svelte';
   import Paginacion from './Paginacion.svelte';
   import type { Columna } from './tipos.ts';
 
@@ -35,6 +36,10 @@
     atenuada?: (fila: T) => boolean;
     /** A row with a colored bar on its left, like a solicitud that nobody attends (HU-26). */
     resaltada?: (fila: T) => boolean;
+    /** Rows of this table can leave with an animation (HT-30, N4). */
+    colapsable?: boolean;
+    /** The id of the row that is leaving. */
+    saliendo?: number | undefined;
     onpagina: (pagina: number) => void;
     ontamano: (tamano: TamanoPagina) => void;
     onorden?: (clave: string) => void;
@@ -57,6 +62,8 @@
     vacio,
     atenuada,
     resaltada,
+    colapsable = false,
+    saliendo,
     onpagina,
     ontamano,
     onorden,
@@ -79,6 +86,41 @@
   const alinear = (columna: Columna<T>) => (columna.alinear === 'derecha' ? 'text-right' : 'text-left');
 </script>
 
+{#snippet valorDe(columna: Columna<T>, fila: T, contenido: string | null)}
+                  {#if columna.celda}
+                    {@render columna.celda(fila)}
+                  {:else if columna.enlace && contenido !== VACIO}
+                    <span class="inline-flex max-w-full items-center gap-2">
+                      <a
+                        href={columna.enlace(fila)}
+                        class="truncate font-semibold text-primary no-underline hover:underline focus-visible:underline"
+                      >
+                        {contenido}
+                      </a>
+                      {#if columna.aviso?.(fila)}
+                        <span role="img" aria-label={columna.aviso(fila)} title={columna.aviso(fila)} class="inline-flex shrink-0 text-warning">
+                          <Icon name="alerta" size={14} strokeWidth={2} />
+                        </span>
+                      {/if}
+                    </span>
+                  {:else if columna.marca}
+                    <span class="inline-flex items-center gap-2 font-medium">
+                      {#if columna.marca(fila) !== 'ninguna'}
+                        <span
+                          aria-hidden="true"
+                          data-marca={columna.marca(fila)}
+                          class="box-border size-2.5 rounded-full border-2 {columna.marca(fila) === 'lleno'
+                            ? 'border-accent bg-accent'
+                            : 'border-muted bg-transparent'}"
+                        ></span>
+                      {/if}
+                      {contenido}
+                    </span>
+                  {:else}
+                    {contenido}
+                  {/if}
+{/snippet}
+
 <section
   class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-sidebar text-primary"
   aria-busy={cargando || actualizando}
@@ -97,11 +139,11 @@
       {/if}
     </div>
   {:else if cargando}
-    <p class="m-0 p-6 text-[13px]" role="status">Cargando…</p>
+    <EsqueletoFilas />
   {:else if total === 0}
     {@render vacio?.()}
   {:else}
-    <div class="min-h-0 flex-1 overflow-auto {actualizando ? 'opacity-60' : ''}">
+    <div class="anim-contenido-llega min-h-0 flex-1 overflow-auto {actualizando ? 'opacity-60' : ''}">
       <table aria-label={etiqueta} class="w-full table-fixed border-collapse text-[13px]" style:min-width="48rem">
         <colgroup>
           {#each columnas as columna (columna.clave)}
@@ -137,7 +179,9 @@
         <tbody>
           {#each filas as fila (fila.id)}
             <tr
-              class="h-11 border-b border-line last:border-b-0 hover:bg-white/60 {atenuada?.(fila)
+              class="anim-fila border-b border-line last:border-b-0 {saliendo === fila.id
+                ? ''
+                : 'h-11'} {atenuada?.(fila)
                 ? 'opacity-60'
                 : ''} {resaltada?.(fila) ? '[&>td:first-child]:shadow-[inset_4px_0_0_#E0A93B]' : ''}"
             >
@@ -149,37 +193,17 @@
                     : 'truncate'} {contenido === VACIO ? 'text-muted' : ''}"
                   title={contenido ?? undefined}
                 >
-                  {#if columna.celda}
-                    {@render columna.celda(fila)}
-                  {:else if columna.enlace && contenido !== VACIO}
-                    <span class="inline-flex max-w-full items-center gap-2">
-                      <a
-                        href={columna.enlace(fila)}
-                        class="truncate font-semibold text-primary no-underline hover:underline focus-visible:underline"
-                      >
-                        {contenido}
-                      </a>
-                      {#if columna.aviso?.(fila)}
-                        <span role="img" aria-label={columna.aviso(fila)} title={columna.aviso(fila)} class="inline-flex shrink-0 text-warning">
-                          <Icon name="alerta" size={14} strokeWidth={2} />
-                        </span>
-                      {/if}
-                    </span>
-                  {:else if columna.marca}
-                    <span class="inline-flex items-center gap-2 font-medium">
-                      {#if columna.marca(fila) !== 'ninguna'}
-                        <span
-                          aria-hidden="true"
-                          data-marca={columna.marca(fila)}
-                          class="box-border size-2.5 rounded-full border-2 {columna.marca(fila) === 'lleno'
-                            ? 'border-accent bg-accent'
-                            : 'border-muted bg-transparent'}"
-                        ></span>
-                      {/if}
-                      {contenido}
-                    </span>
+                  {#if colapsable}
+                    <!-- The row closes by closing each cell: a <tr> does not animate its height. -->
+                    <div class={['anim-fila-colapsable grid-cols-[minmax(0,1fr)]', saliendo === fila.id && 'saliendo']}>
+                      <div class="min-w-0">
+                        <div class="flex h-[43px] flex-col justify-center">
+                          <div class={columna.celda ? '' : 'truncate'}>{@render valorDe(columna, fila, contenido)}</div>
+                        </div>
+                      </div>
+                    </div>
                   {:else}
-                    {contenido}
+                    {@render valorDe(columna, fila, contenido)}
                   {/if}
                 </td>
               {/each}
@@ -198,6 +222,11 @@
         Se muestran las primeras {filas.length} filas de {total}. Afina la búsqueda para ver el resto.
       </p>
     {/if}
-    <Paginacion {pagina} {tamano} {total} filas={filas.length} {onpagina} {ontamano} />
+    <Paginacion
+      {pagina}
+      {tamano}
+      total={total - (saliendo === undefined ? 0 : 1)}
+      filas={filas.length - (saliendo === undefined ? 0 : 1)}
+      {onpagina} {ontamano} />
   {/if}
 </section>

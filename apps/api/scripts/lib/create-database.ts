@@ -9,63 +9,17 @@
 //   * db/05 has an \echo (a psql command the driver does not understand); lines starting with "\" are removed.
 // Each file travels in a single query, so an error at any point stops the process
 // (equivalent to psql's ON_ERROR_STOP).
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { databaseUrl, readConnection } from './connection.ts';
+import { migrateDatabase } from './migrate-database.ts';
+
+export { type Connection, databaseUrl, readConnection } from './connection.ts';
 
 export const DEV_DATABASE = 'inventario';
 export const TEST_DATABASE = 'inventario_pruebas';
 
 const repoRoot = new URL('../../../../', import.meta.url);
-
-export interface Connection {
-  /** PostgreSQL superuser: only to create the database and to run db/05. */
-  adminUrl: URL;
-  /** The application's app_api account (with the password that gets assigned to it). */
-  appUrl: URL;
-  appPassword: string;
-}
-
-function requireUrl(name: string): URL {
-  const value = process.env[name];
-  if (!value) {
-    throw new Error(
-      `Missing variable ${name} (check the .env at the repository root; see .env.example).`,
-    );
-  }
-  return new URL(value);
-}
-
-/** Reads the .env at the repository root (if it exists) and validates the two connection URLs. */
-export function readConnection(): Connection {
-  const envFile = fileURLToPath(new URL('.env', repoRoot));
-  if (existsSync(envFile)) process.loadEnvFile(envFile);
-
-  const adminUrl = requireUrl('DB_ADMIN_URL');
-  const appUrl = requireUrl('DATABASE_URL');
-  const appPassword = decodeURIComponent(appUrl.password);
-
-  if (decodeURIComponent(appUrl.username) !== 'app_api') {
-    throw new Error('DATABASE_URL must use the app_api account.');
-  }
-  if (appPassword === '' || appPassword === 'cambiar') {
-    throw new Error(
-      'Set a real password for app_api in DATABASE_URL (it cannot be empty or "cambiar").',
-    );
-  }
-  if (adminUrl.hostname !== appUrl.hostname || adminUrl.port !== appUrl.port) {
-    throw new Error('DB_ADMIN_URL and DATABASE_URL must point to the same server.');
-  }
-  return { adminUrl, appUrl, appPassword };
-}
-
-/** URL for the same server and account, but pointing to another database. */
-export function databaseUrl(url: URL, database: string): string {
-  const copy = new URL(url);
-  copy.pathname = `/${database}`;
-  return copy.toString();
-}
 
 function requireValidName(name: string): void {
   if (!/^[a-z_][a-z0-9_]{0,62}$/.test(name)) {
@@ -115,7 +69,7 @@ export interface CreateDatabaseOptions {
 }
 
 /**
- * Creates the database by applying db/00 to db/04, enables app_api's login and checks the connection.
+ * Creates the database by applying db/00 to db/04 and db/migraciones/, enables app_api's login and checks the connection.
  * Returns false if it did nothing because the database already existed and `skipIfExists` was requested.
  */
 export async function createDatabase({
@@ -193,7 +147,10 @@ export async function createDatabase({
     await database.end();
   }
 
-  // 4. Final check with the application account: it connects and can only assume a role.
+  // 4. The changes made after db/00 to db/04 became the baseline (HT-28).
+  await migrateDatabase({ name, verbose });
+
+  // 5. Final check with the application account: it connects and can only assume a role.
   const app = new pg.Client({ connectionString: databaseUrl(appUrl, name) });
   await app.connect();
   try {

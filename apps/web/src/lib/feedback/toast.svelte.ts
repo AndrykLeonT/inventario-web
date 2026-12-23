@@ -1,3 +1,5 @@
+import { prefiereMenosMovimiento } from '#lib/animaciones.ts';
+
 // Brief notices that disappear by themselves ("Cambios guardados", HT-25). The screens call
 // `toast.success('Cambios guardados')`; the `Toaster` mounted in the root layout draws them.
 export type ToastTone = 'success' | 'error';
@@ -8,6 +10,8 @@ export interface Toast {
   message: string;
   /** Second line, such as the code of an unexpected error ("Código: ..."). */
   detail?: string;
+  /** It is fading out (HT-30). */
+  saliendo?: boolean;
 }
 
 export interface ToastOptions {
@@ -46,6 +50,17 @@ class ToastStore {
 
   dismiss(id: number): void {
     clearTimeout(this.#timers.get(id));
+    this.#timers.delete(id);
+    const item = this.items.find((toast) => toast.id === id);
+    if (!item || prefiereMenosMovimiento()) return this.#quitar(id);
+    item.saliendo = true;
+    this.#timers.set(
+      id,
+      setTimeout(() => this.#quitar(id), 200),
+    );
+  }
+
+  #quitar(id: number): void {
     this.#timers.delete(id);
     this.items = this.items.filter((toast) => toast.id !== id);
   }

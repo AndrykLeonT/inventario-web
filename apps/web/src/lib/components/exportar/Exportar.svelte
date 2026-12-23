@@ -1,6 +1,7 @@
 <script lang="ts">
   import { TOPE_EXPORTACION, type FormatoExportacion } from '@inventario/shared';
   import { Dialog } from 'bits-ui';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import { onDestroy } from 'svelte';
   import { ApiError } from '#lib/api/client.ts';
   import Button from '#lib/components/ui/Button.svelte';
@@ -27,6 +28,16 @@
   let archivo = $state.raw<{ nombre: string; url: string } | undefined>();
   /** Closing the dialog drops the answer that is still on its way. */
   let pedido = 0;
+
+  let cerrando = $state(false);
+  async function cerrarConSalida() {
+    if (cerrando) return;
+    cerrando = true;
+    // Without movement it closes at once, in the same tick.
+    if (!prefiereMenosMovimiento()) await esperar(120);
+    cerrar();
+    cerrando = false;
+  }
 
   function cerrar() {
     pedido += 1;
@@ -64,18 +75,18 @@
 
 {#if formato}
   {@const elegido = formato}
-  <Dialog.Root open onOpenChange={(abierto) => !abierto && cerrar()}>
+  <Dialog.Root bind:open={() => true, (abierto) => !abierto && void cerrarConSalida()}>
     <Dialog.Portal>
-      <Dialog.Overlay class="fixed inset-0 z-40 bg-ink/40" />
+      <Dialog.Overlay class={['anim-fondo-dialogo fixed inset-0 z-40 bg-ink/40', cerrando && 'saliendo']} />
       <Dialog.Content
-        class="fixed top-1/2 left-1/2 z-50 box-border flex w-full max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-line bg-white p-6"
+        class={['anim-dialogo fixed top-1/2 left-1/2 z-50 box-border flex w-full max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-line bg-white p-6', cerrando && 'saliendo']}
       >
         {#if archivo}
           <Dialog.Title class="m-0 text-lg font-semibold break-all">
             Archivo generado: {archivo.nombre}
           </Dialog.Title>
           <div class="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onclick={cerrar}>Cerrar</Button>
+            <Button variant="secondary" onclick={() => void cerrarConSalida()}>Cerrar</Button>
             <a
               href={archivo.url}
               download={archivo.nombre}
@@ -111,12 +122,13 @@
             <p role="alert" class="m-0 text-sm text-danger">{error}</p>
           {/if}
           <div class="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onclick={cerrar}>Cancelar</Button>
+            <Button variant="secondary" onclick={() => void cerrarConSalida()}>Cancelar</Button>
             <Button
-              disabled={generando || total === 0 || demasiados}
+              disabled={total === 0 || demasiados}
+              espera={generando && 'Generando…'}
               onclick={() => void exportar(elegido)}
             >
-              {generando ? 'Generando…' : 'Exportar'}
+              Exportar
             </Button>
           </div>
         {/if}

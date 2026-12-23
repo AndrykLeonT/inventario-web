@@ -7,6 +7,7 @@
   import { onMount } from 'svelte';
   import { ApiError } from '#lib/api/client.ts';
   import Alert from '#lib/components/ui/Alert.svelte';
+  import Esqueleto from '#lib/components/ui/Esqueleto.svelte';
   import { fechaCorta, pedirPorVencer } from '#lib/inicio.ts';
   import { cn } from '#lib/utils.ts';
 
@@ -64,18 +65,23 @@
   {#if error}
     <Alert tone="danger">{error}</Alert>
   {:else if !filas}
-    <p class="m-0 text-[13px] text-muted">Cargando…</p>
+    <p class="sr-only" role="status">Cargando…</p>
+    <div class="flex flex-col gap-2">
+      {#each { length: 4 }, i (i)}
+        <Esqueleto class="h-[62px]" />
+      {/each}
+    </div>
   {:else if filas.length === 0}
     <p class="m-0 text-[13px] text-muted">No hay nada por vencer en los próximos dos meses</p>
   {:else}
-    <ul class="m-0 flex list-none flex-col gap-2 p-0">
+    <ul class="anim-entrada m-0 flex list-none flex-col gap-2 p-0" style:--i={9}>
       {#each filas as fila (`${fila.entidad}-${fila.id}`)}
         <li>
           <a
             href={`/inventario/${TIPOS[fila.entidad][1]}/${fila.id}`}
             data-color={fila.color}
             class={cn(
-              'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border px-4 py-3 no-underline',
+              'anim-elevar flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border px-4 py-3 no-underline',
               COLORES[fila.color],
             )}
           >

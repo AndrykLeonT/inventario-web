@@ -1,6 +1,8 @@
 /* Look of the application (HT-03). The values come from the screens of the design (design/project/*.dc.html):
    IBM Plex Sans and the greens of the Secretaría. Change a color here and it changes everywhere. */
 @import 'tailwindcss';
+/* Movement (HT-30): docs/animaciones.md. Unlayered on purpose, so that it is above the utilities. */
+@import './lib/styles/animaciones.css';
 
 @theme {
   --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;

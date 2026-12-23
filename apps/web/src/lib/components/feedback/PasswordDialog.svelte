@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import { ApiError } from '#lib/api/client.ts';
   import type { PasswordOptions } from '#lib/feedback/dialogs.svelte.ts';
   import Alert from '../ui/Alert.svelte';
@@ -34,7 +35,7 @@
     error = general = undefined;
     try {
       await options.submit(password);
-      onSettle(true);
+      await cerrar(true);
     } catch (failure) {
       if (failure instanceof ApiError) {
         const own = failure.fields?.[options.field];
@@ -47,14 +48,24 @@
       sending = false;
     }
   }
+
+  let cerrando = $state(false);
+  /** Lets the exit be seen before the screen takes the dialog away (HT-30). */
+  async function cerrar(hecho: boolean) {
+    if (cerrando) return;
+    cerrando = true;
+    // Without movement it closes at once, in the same tick.
+    if (!prefiereMenosMovimiento()) await esperar(120);
+    onSettle(hecho);
+  }
 </script>
 
-<Dialog.Root open onOpenChange={(open) => !open && !sending && onSettle(false)}>
+<Dialog.Root bind:open={() => true, (open) => !open && !sending && void cerrar(false)}>
   <Dialog.Portal>
-    <Dialog.Overlay class="fixed inset-0 z-40 bg-ink/40" />
+    <Dialog.Overlay class={['anim-fondo-dialogo fixed inset-0 z-40 bg-ink/40', cerrando && 'saliendo']} />
     <Dialog.Content
       interactOutsideBehavior="ignore"
-      class="fixed top-1/2 left-1/2 z-50 box-border w-full max-w-120 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line bg-white p-6"
+      class={['anim-dialogo fixed top-1/2 left-1/2 z-50 box-border w-full max-w-120 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line bg-white p-6', cerrando && 'saliendo']}
     >
       <form onsubmit={submit} novalidate class="flex flex-col gap-3">
         <Dialog.Title class="m-0 text-lg font-semibold">{options.title}</Dialog.Title>
@@ -81,10 +92,10 @@
         {#if options.requirements}<RequisitosContrasena contrasena={password} />{/if}
 
         <div class="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" disabled={sending} onclick={() => onSettle(false)}>
+          <Button variant="secondary" disabled={sending} onclick={() => void cerrar(false)}>
             {options.cancelLabel ?? 'Cancelar'}
           </Button>
-          <Button type="submit" variant={options.tone === 'danger' ? 'danger' : 'primary'} disabled={sending}>
+          <Button type="submit" variant={options.tone === 'danger' ? 'danger' : 'primary'} espera={sending && 'Guardando…'}>
             {options.confirmLabel ?? 'Aceptar'}
           </Button>
         </div>

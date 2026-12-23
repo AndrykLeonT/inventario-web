@@ -7,6 +7,7 @@
   import { onMount } from 'svelte';
   import { ApiError } from '#lib/api/client.ts';
   import Alert from '#lib/components/ui/Alert.svelte';
+  import Esqueleto from '#lib/components/ui/Esqueleto.svelte';
   import { pedirIndicadoresSolicitudes } from '#lib/indicadores.ts';
 
   // The card «Solicitudes» of the panel (HU-41, design 7.1): only the administrador sees it.
@@ -32,7 +33,8 @@
 </script>
 
 <section
-  class="flex flex-col gap-4 rounded-lg border border-[#CFE3D9] bg-[#E3F2EA] p-5"
+  style:--i={5}
+  class="{datos ? 'anim-entrada' : ''} flex flex-col gap-4 rounded-lg border border-[#CFE3D9] bg-[#E3F2EA] p-5"
   aria-label="Solicitudes"
 >
   <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -42,7 +44,16 @@
   {#if error}
     <Alert tone="danger">{error}</Alert>
   {:else if !datos}
-    <p class="m-0 text-[13px] text-muted">Cargando…</p>
+    <p class="sr-only" role="status">Cargando…</p>
+    <div class="grid grid-cols-2 gap-6">
+      {#each { length: 2 }, columna (columna)}
+        <div class="flex flex-col gap-1">
+          {#each { length: 4 }, i (i)}
+            <Esqueleto class="h-[38px]" />
+          {/each}
+        </div>
+      {/each}
+    </div>
   {:else}
     <div class="grid grid-cols-[repeat(auto-fit,minmax(520px,1fr))] items-start gap-6">
       <div>
@@ -59,7 +70,7 @@
       <div>
         <h3 class="mt-0 mb-2.5 text-[13px] font-semibold text-[#285A48]">Carga por encargado</h3>
         <div role="table" aria-label="Carga por encargado" class={TABLA}>
-          {#each datos.porEncargado as persona (persona.id)}
+          {#each datos.porEncargado as persona, i (persona.id)}
             <div role="row" class={[FILA, 'grid-cols-[150px_minmax(0,1fr)_110px]']}>
               <span role="cell">{persona.nombre}{persona.activo ? '' : ' (inactivo)'}</span>
               <span
@@ -68,7 +79,8 @@
                 class="block h-2.5 overflow-hidden rounded-[3px] bg-[#F2F8F5]"
               >
                 <span
-                  class="block h-full rounded-[3px] bg-[#408A71]"
+                  class="anim-barra block h-full rounded-[3px] bg-[#408A71]"
+                  style:--i={i}
                   style:width={`${(persona.total / mayor) * 100}%`}
                 ></span>
               </span>

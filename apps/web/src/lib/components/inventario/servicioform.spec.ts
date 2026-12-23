@@ -365,7 +365,7 @@ describe('what the API answers', () => {
     onSubmit.mockImplementation(() => new Promise<void>((resolve) => (terminar = resolve)));
     await llenar('aplicacion');
     await pulsar('Crear aplicación');
-    await pulsar('Crear aplicación');
+    await pulsar('Guardando…');
     expect(onSubmit).toHaveBeenCalledTimes(1);
     terminar();
   });

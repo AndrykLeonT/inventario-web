@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EsqueletoDetalle from '#lib/components/detail/EsqueletoDetalle.svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { esEntidadEdicion } from '@inventario/shared';
@@ -245,5 +246,7 @@
     </button>
   </div>
 {:else if cargando}
-  <div class="mx-auto box-border max-w-400 p-8 text-[13px] text-muted" role="status">Cargando…</div>
+  <div class="mx-auto box-border max-w-400 p-8">
+    <EsqueletoDetalle />
+  </div>
 {/if}

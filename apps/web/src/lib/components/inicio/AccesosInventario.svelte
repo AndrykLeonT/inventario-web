@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { ApiError } from '#lib/api/client.ts';
   import Alert from '#lib/components/ui/Alert.svelte';
+  import Esqueleto from '#lib/components/ui/Esqueleto.svelte';
   import { pedirTotales } from '#lib/inicio.ts';
 
   // The shortcuts to the inventory with how many there are of each (design 1.1 and 1.2, D-151).
@@ -23,10 +24,11 @@
     <Alert tone="danger">{error}</Alert>
   {:else if accesos}
     <div class="grid grid-cols-3 gap-5">
-      {#each accesos as acceso (acceso.entidad)}
+      {#each accesos as acceso, i (acceso.entidad)}
+        <div class="anim-entrada" style:--i={i + 3}>
         <a
           href={acceso.ruta}
-          class="flex items-center justify-between gap-3 rounded-lg border border-line bg-white p-4 text-ink no-underline"
+          class="anim-elevar flex h-full items-center justify-between gap-3 rounded-lg border border-line bg-white p-4 text-ink no-underline"
         >
           <span class="flex min-w-0 items-center gap-3">
             <span
@@ -50,9 +52,21 @@
           </span>
           <span class="text-[26px] font-bold text-[#285A48]">{acceso.total}</span>
         </a>
+        </div>
       {/each}
     </div>
   {:else}
-    <p class="m-0 text-[13px] text-muted">Cargando…</p>
+    <p class="sr-only" role="status">Cargando…</p>
+    <div class="grid grid-cols-3 gap-5">
+      {#each { length: 6 }, i (i)}
+        <div class="flex items-center justify-between gap-3 rounded-lg border border-line bg-white p-4">
+          <span class="flex items-center gap-3">
+            <Esqueleto class="size-10" />
+            <Esqueleto class="h-4 w-24" />
+          </span>
+          <Esqueleto class="h-[30px] w-11" />
+        </div>
+      {/each}
+    </div>
   {/if}
 </section>

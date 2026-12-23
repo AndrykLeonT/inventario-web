@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import Button from '../ui/Button.svelte';
   import type { BlockedOptions } from '#lib/feedback/dialogs.svelte.ts';
 
@@ -11,13 +12,23 @@
   }
 
   let { options, onSettle }: Props = $props();
+
+  let cerrando = $state(false);
+  /** Lets the exit be seen before the screen takes the dialog away (HT-30). */
+  async function cerrar() {
+    if (cerrando) return;
+    cerrando = true;
+    // Without movement it closes at once, in the same tick.
+    if (!prefiereMenosMovimiento()) await esperar(120);
+    onSettle();
+  }
 </script>
 
-<Dialog.Root open onOpenChange={(open) => !open && onSettle()}>
+<Dialog.Root bind:open={() => true, (open) => !open && void cerrar()}>
   <Dialog.Portal>
-    <Dialog.Overlay class="fixed inset-0 z-40 bg-ink/40" />
+    <Dialog.Overlay class={['anim-fondo-dialogo fixed inset-0 z-40 bg-ink/40', cerrando && 'saliendo']} />
     <Dialog.Content
-      class="fixed top-1/2 left-1/2 z-50 box-border flex w-full max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-line bg-white p-6"
+      class={['anim-dialogo fixed top-1/2 left-1/2 z-50 box-border flex w-full max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-line bg-white p-6', cerrando && 'saliendo']}
     >
       <Dialog.Title class="m-0 text-lg font-semibold">{options.title}</Dialog.Title>
       {#if options.description}
@@ -42,7 +53,7 @@
       {/if}
 
       <div class="flex justify-end gap-2 pt-2">
-        <Button onclick={onSettle}>{options.closeLabel ?? 'Entendido'}</Button>
+        <Button onclick={() => void cerrar()}>{options.closeLabel ?? 'Entendido'}</Button>
       </div>
     </Dialog.Content>
   </Dialog.Portal>

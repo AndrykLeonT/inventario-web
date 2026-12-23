@@ -534,6 +534,14 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 
 `GET /api/solicitudes/indicadores` (`apps/api/src/solicitudes/indicadores/`, solo el administrador) cuenta dentro del alcance de `SolicitudAccessService.scope()`. La pantalla es la tarjeta `IndicadoresSolicitudes.svelte` del panel, que solo se monta para el administrador.
 
+## 6.43 Migraciones del esquema (HT-28, D-156)
+
+`scripts/lib/migrate-database.ts` (`migrateDatabase()`) aplica los archivos de `db/migraciones/` que falten y los anota en `control.migracion`. Lo usan `createDatabase()` (una base nueva: `db/00` a `db/04` y después las migraciones), `create-db.ts --if-missing` (el servicio `db-init`, en cada arranque de Compose) y `pnpm db:migrate`. Las dos conexiones del `.env` se leen en `scripts/lib/connection.ts`. Cómo escribir un cambio: `db/migraciones/LEEME.md`.
+
+## 6.44 Animaciones (HT-30, D-157)
+
+Los valores están en `docs/animaciones.md`. `apps/web/src/lib/styles/animaciones.css` (clases `anim-`, importado en `app.css` fuera de las capas de Tailwind) y `lib/animaciones.ts` (`prefiereMenosMovimiento`, `esperar`, `reanimarAlCambiar`); además `lib/sacudida.ts` (errores de formulario, instalado en el layout raíz), `lib/pestanas.ts` (subrayado que viaja) y los esqueletos `Esqueleto`, `EsqueletoFilas` y `EsqueletoDetalle`. Toda salida espera con `esperar()` antes de quitar el elemento; con movimiento reducido es inmediata. Las pruebas corren así (`src/test-setup.ts`).
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

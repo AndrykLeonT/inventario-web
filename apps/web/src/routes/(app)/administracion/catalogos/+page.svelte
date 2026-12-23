@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EsqueletoFilas from '#lib/components/ui/EsqueletoFilas.svelte';
   import {
     CATALOGO_ETIQUETA,
     CATALOGO_GRUPOS,
@@ -221,7 +222,7 @@
           placeholder="Buscar valor"
           bind:value={buscar}
           oninput={alEscribir}
-          class="box-border h-8 w-80 max-w-full rounded-md border border-line bg-white pr-3 pl-8 text-[13px] text-ink placeholder:text-muted"
+          class="anim-campo box-border h-8 w-80 max-w-full rounded-md border border-line bg-white pr-3 pl-8 text-[13px] text-ink placeholder:text-muted"
         />
       </div>
       {#if lista === 'area'}
@@ -254,7 +255,7 @@
       {#if errorDeCarga}
         <div class="p-4"><Alert tone="danger">{errorDeCarga}</Alert></div>
       {:else if cargando}
-        <p class="m-0 p-6 text-[13px]" role="status">Cargando valores…</p>
+        <EsqueletoFilas texto="Cargando valores…" />
       {:else if valores.length === 0}
         <div class="flex flex-col items-center justify-center gap-3 px-6 py-18 text-center">
           <span class="flex size-12 items-center justify-center rounded-full bg-white text-primary">
@@ -288,7 +289,7 @@
             {#each valores as valor (valor.id)}
               <div
                 role="row"
-                class="grid min-h-11 items-center gap-3 border-b border-line px-4 text-[13px] last:border-b-0 {valor.activo
+                class="anim-fila grid min-h-11 items-center gap-3 border-b border-line px-4 text-[13px] last:border-b-0 {valor.activo
                   ? ''
                   : 'opacity-60'}"
                 style:grid-template-columns={COLUMNAS}

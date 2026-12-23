@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import EsqueletoDetalle from '#lib/components/detail/EsqueletoDetalle.svelte';
   import { ESTADOS_CERRADOS, type Rol, type SolicitudDetalle, type TarjetaDetalle } from '@inventario/shared';
   import { page } from '$app/state';
   import { ApiError } from '#lib/api/client.ts';
@@ -27,7 +29,8 @@
 
   async function cargar(registro: number) {
     const mio = ++pedido;
-    solicitud = undefined;
+    // Reading the same one again keeps it on screen, so that the change of state is seen (HT-30, N5)
+    if (untrack(() => solicitud?.id) !== registro) solicitud = undefined;
     noExiste = false;
     error = undefined;
     try {
@@ -124,8 +127,9 @@
     <Alert tone="danger">{error}</Alert>
     <div><Button variant="secondary" onclick={() => void cargar(id)}>Reintentar</Button></div>
   {:else if !solicitud}
-    <p class="m-0 text-[13px] text-muted" role="status">Cargando…</p>
+    <EsqueletoDetalle />
   {:else}
+    <div class="anim-contenido-llega flex flex-col gap-6">
     {#if motivoPausa}
       <Alert tone="warning">Solicitud en pausa. Motivo: {motivoPausa}</Alert>
     {/if}
@@ -202,6 +206,7 @@
         {/each}
       </ol>
     </section>
+    </div>
   {/if}
 </div>
 {/if}

@@ -3,7 +3,8 @@
 //   pnpm db:create                 creates the database; if it already exists, stops without touching anything
 //   pnpm db:create --recreate      drops it and creates it again (development and tests only)
 //   pnpm db:create --if-missing    creates it only if it does not exist; if it does, exits without error and
-//                                  without touching it (used by Docker Compose on every start, HT-13)
+//                                  recreating it; only the pending db/migraciones/ are applied (used by
+//                                  Docker Compose on every start, HT-13 and HT-28)
 //
 // Variables (in the .env at the repository root; see .env.example):
 //   DB_ADMIN_URL  PostgreSQL superuser. Only this script uses it, never the application.
@@ -13,6 +14,7 @@
 // The logic lives in scripts/lib/create-database.ts (shared with the tests, HT-22). db/05_pruebas.sql
 // is not applied here: the tests run it (`pnpm verify`).
 import { DEV_DATABASE, createDatabase, readConnection } from './lib/create-database.ts';
+import { migrateDatabase } from './lib/migrate-database.ts';
 
 const { appUrl } = readConnection();
 if (decodeURIComponent(appUrl.pathname.slice(1)) !== DEV_DATABASE) {
@@ -28,3 +30,5 @@ const created = await createDatabase({
   verbose: true,
 });
 if (created) console.log('Database ready.');
+// The database was already there: it may be missing changes (HT-28). A failure keeps the API from starting.
+else await migrateDatabase({ name: DEV_DATABASE, verbose: true });

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import Button from '../ui/Button.svelte';
   import FormField from '../ui/FormField.svelte';
   import Textarea from '../ui/Textarea.svelte';
@@ -20,16 +21,26 @@
 
   function confirm() {
     if (missingReason) return;
-    onSettle({ confirmed: true, reason: reason.trim() || undefined });
+    void cerrar({ confirmed: true, reason: reason.trim() || undefined });
+  }
+
+  let cerrando = $state(false);
+  /** Lets the exit be seen before the screen takes the dialog away (HT-30). */
+  async function cerrar(resultado: ConfirmResult) {
+    if (cerrando) return;
+    cerrando = true;
+    // Without movement it closes at once, in the same tick.
+    if (!prefiereMenosMovimiento()) await esperar(120);
+    onSettle(resultado);
   }
 </script>
 
-<Dialog.Root open onOpenChange={(open) => !open && onSettle({ confirmed: false })}>
+<Dialog.Root bind:open={() => true, (open) => !open && void cerrar({ confirmed: false })}>
   <Dialog.Portal>
-    <Dialog.Overlay class="fixed inset-0 z-40 bg-ink/40" />
+    <Dialog.Overlay class={['anim-fondo-dialogo fixed inset-0 z-40 bg-ink/40', cerrando && 'saliendo']} />
     <Dialog.Content
       interactOutsideBehavior="ignore"
-      class="fixed top-1/2 left-1/2 z-50 box-border flex w-full max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-line bg-white p-6"
+      class={['anim-dialogo fixed top-1/2 left-1/2 z-50 box-border flex w-full max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-line bg-white p-6', cerrando && 'saliendo']}
     >
       <Dialog.Title class="m-0 text-lg font-semibold">{options.title}</Dialog.Title>
       {#if options.description}
@@ -51,7 +62,7 @@
       {/if}
 
       <div class="flex justify-end gap-2 pt-2">
-        <Button variant="secondary" onclick={() => onSettle({ confirmed: false })}>
+        <Button variant="secondary" onclick={() => void cerrar({ confirmed: false })}>
           {options.cancelLabel ?? 'Cancelar'}
         </Button>
         <Button variant={options.tone === 'danger' ? 'danger' : 'primary'} disabled={missingReason} onclick={confirm}>

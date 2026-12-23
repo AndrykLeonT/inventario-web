@@ -325,7 +325,7 @@ describe('what the API answers', () => {
     onSubmit.mockImplementation(() => new Promise<void>((resolve) => (terminar = resolve)));
     await llenarLoMinimo();
     await pulsar('Crear base de datos');
-    await pulsar('Crear base de datos');
+    await pulsar('Guardando…');
     expect(onSubmit).toHaveBeenCalledTimes(1);
     terminar();
     await pulsar('Cancelar');

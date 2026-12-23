@@ -71,11 +71,18 @@ describe('Sidebar', () => {
 
     await fireEvent.click(inventario);
     expect(inventario.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('link', { name: 'Proyectos' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Catálogos' })).toBeTruthy(); // the other groups do not fold
+    // Folded, its links are still drawn (to animate them) but nobody can reach them
+    // jsdom has no `inert` attribute to look for: Svelte sets the property
+    const plegado = () => {
+      const grupo = screen.getByRole('link', { name: 'Proyectos' }).closest('.anim-grupo-lista');
+      return (grupo as HTMLElement & { inert?: boolean }).inert ? grupo : null;
+    };
+    expect(plegado()).not.toBeNull();
+    const otro = screen.getByRole('link', { name: 'Catálogos' }).closest('.anim-grupo-lista');
+    expect((otro as HTMLElement & { inert?: boolean }).inert).toBeFalsy(); // the others do not
 
     await fireEvent.click(inventario);
-    expect(screen.getByRole('link', { name: 'Proyectos' })).toBeTruthy();
+    expect(plegado()).toBeNull();
   });
 
   it('every available link of the menu leads to the route of its item', () => {

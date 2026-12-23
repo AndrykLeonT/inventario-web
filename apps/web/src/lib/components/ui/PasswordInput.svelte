@@ -14,7 +14,7 @@
   let visible = $state(false);
 </script>
 
-<div class="relative">
+<div class="relative" data-sacudir>
   <Input {...rest} bind:value {size} type={visible ? 'text' : 'password'} class="pr-10" />
   <button
     type="button"

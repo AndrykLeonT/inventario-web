@@ -16,6 +16,7 @@
   bind:value
   aria-invalid={invalid ? 'true' : undefined}
   class={cn(
+    'anim-campo',
     'box-border w-full rounded-md border px-3 text-ink placeholder:text-muted',
     size === 'md' ? 'h-9 text-[13px]' : 'h-10 text-sm',
     invalid ? 'border-danger bg-danger-soft' : 'border-line bg-white',

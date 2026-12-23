@@ -138,8 +138,8 @@
 
   <div class="flex justify-end gap-2">
     <Button variant="secondary" disabled={enviando} onclick={() => onEditar(2)}>Regresar</Button>
-    <Button disabled={enviando} onclick={onEnviar}>
-      {enviando ? etiquetaEnviando : etiqueta}
+    <Button espera={enviando && etiquetaEnviando} onclick={onEnviar}>
+      {etiqueta}
     </Button>
   </div>
 </div>

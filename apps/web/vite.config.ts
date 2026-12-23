@@ -25,6 +25,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.{spec,test}.ts'],
     environment: 'jsdom',
+    setupFiles: ['src/test-setup.ts'],
     passWithNoTests: true,
   },
 });

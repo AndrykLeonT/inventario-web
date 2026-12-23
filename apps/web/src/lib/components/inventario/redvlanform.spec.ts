@@ -253,7 +253,7 @@ describe('what the API answers', () => {
     onSubmit.mockImplementation(() => new Promise<void>((resolve) => (terminar = resolve)));
     await llenar();
     await pulsar('Crear red');
-    await pulsar('Crear red');
+    await pulsar('Guardando…');
     expect(onSubmit).toHaveBeenCalledTimes(1);
     terminar();
   });

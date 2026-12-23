@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reanimarAlCambiar } from '#lib/animaciones.ts';
+  import { indicadorPestana } from '#lib/pestanas.ts';
   import CampoDetalle from './CampoDetalle.svelte';
   import type { Snippet } from 'svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
@@ -90,7 +92,7 @@
   const PRONTO = 'Todavía no disponible';
 </script>
 
-<div class="mx-auto box-border flex max-w-400 flex-col gap-5 p-8">
+<div class="anim-contenido-llega mx-auto box-border flex max-w-400 flex-col gap-5 p-8">
   <nav aria-label="Ruta" class="text-xs text-muted">
     <a href={listadoHref} class="text-primary no-underline hover:underline">{listadoTitulo}</a>
     <span aria-hidden="true"> · </span>
@@ -184,7 +186,12 @@
     </p>
   {/if}
 
-  <div role="tablist" aria-label="Secciones" class="flex gap-1 border-b border-line">
+  <div
+    role="tablist"
+    aria-label="Secciones"
+    class="anim-pestanas flex gap-1 border-b border-line"
+    use:indicadorPestana
+  >
     {#each PESTANAS as p (p)}
       <a
         href={hrefPestana(p)}
@@ -193,15 +200,18 @@
         aria-selected={p === pestana}
         aria-controls="panel"
         class="-mb-px border-b-2 px-4 py-2.5 text-[13px] no-underline {p === pestana
-          ? 'border-primary font-semibold text-primary'
+          ? 'border-transparent font-semibold text-primary'
           : 'border-transparent text-muted hover:text-ink'}"
       >
         {ETIQUETA_PESTANA[p]}
       </a>
     {/each}
+    <span class="anim-indicador" aria-hidden="true"></span>
   </div>
 
-  <div id="panel" role="tabpanel" aria-labelledby="pestana-{pestana}" class="flex flex-col gap-5">
+  <div
+    use:reanimarAlCambiar={{ clase: 'anim-panel-pestana', valor: pestana }}
+    id="panel" role="tabpanel" aria-labelledby="pestana-{pestana}" class="flex flex-col gap-5">
     {#if pestana === 'datos'}
       <section class="rounded-lg border border-line bg-sidebar p-6" aria-label="Datos de {tipo}">
         <dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-5">

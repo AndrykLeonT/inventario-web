@@ -29,6 +29,9 @@
   import DialogoAsignar from './DialogoAsignar.svelte';
   import CampoDetalle from '#lib/components/detail/CampoDetalle.svelte';
   import EstadoSolicitud from './EstadoSolicitud.svelte';
+  import EsqueletoDetalle from '#lib/components/detail/EsqueletoDetalle.svelte';
+  import { reanimarAlCambiar } from '#lib/animaciones.ts';
+  import { indicadorPestana } from '#lib/pestanas.ts';
 
   // The detail of a solicitud for who attends it (HU-54, D-143; designs Gestion-Detalle*), with its history (HU-34).
   // Assigning (HU-27), starting, leaving pendiente and resuming (HU-29), the Notas (HU-31), finishing and reopening
@@ -148,10 +151,14 @@
     await cargar(actual.id);
   }
 
+  /** The notes are being saved: their button says so (HT-30, point 3). */
+  let guardandoNotas = $state(false);
+
   async function guardar() {
     const actual = solicitud;
     if (!actual || ocupado) return;
     ocupado = true;
+    guardandoNotas = true;
     errorDeNotas = undefined;
     notasAjenas = false;
     try {
@@ -173,6 +180,7 @@
       }
     } finally {
       ocupado = false;
+      guardandoNotas = false;
     }
   }
 
@@ -242,8 +250,9 @@
     <Alert tone="danger">{error}</Alert>
     <div><Button variant="secondary" onclick={() => void cargar(id)}>Reintentar</Button></div>
   {:else if !solicitud}
-    <p class="m-0 text-[13px] text-muted" role="status">Cargando…</p>
+    <EsqueletoDetalle />
   {:else}
+    <div class="anim-contenido-llega flex flex-col gap-6">
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="m-0 text-[26px] font-bold tracking-[-0.01em] text-ink">{solicitud.folio}</h1>
       <EstadoSolicitud estado={solicitud.estado} />
@@ -297,21 +306,24 @@
       </Alert>
     {/if}
 
-    <div class="flex gap-6 border-b border-line" role="tablist">
+    <div class="anim-pestanas flex gap-6 border-b border-line" role="tablist" use:indicadorPestana>
       {#each PESTANAS.filter(([clave]) => clave === 'datos' || !solicitud?.soloLectura) as [clave, texto] (clave)}
         <button
           type="button"
           role="tab"
           aria-selected={pestana === clave}
           class="cursor-pointer border-0 border-b-2 bg-transparent px-0 py-2 font-[inherit] text-[13px] {pestana === clave
-            ? 'border-primary font-semibold text-primary'
+            ? 'border-transparent font-semibold text-primary'
             : 'border-transparent text-muted'}"
           onclick={() => (pestana = clave)}
         >
           {texto}
         </button>
       {/each}
+      <span class="anim-indicador" aria-hidden="true"></span>
     </div>
+
+    <div use:reanimarAlCambiar={{ clase: 'anim-panel-pestana', valor: pestana }} class="flex flex-col gap-6">
 
     {#if pestana === 'datos'}
       <section class="rounded-lg border border-line bg-sidebar p-6" aria-label="Datos generales">
@@ -402,7 +414,12 @@
               <Alert tone="warning">Otra persona guardó estas notas: {solicitud.notas || 'Sin notas'}</Alert>
             {/if}
             <Textarea class="w-full" aria-label="Notas" rows={5} maxlength={NOTAS_MAX} bind:value={notas} />
-            <Button variant="secondary" disabled={ocupado} onclick={() => void guardar()}>Guardar notas</Button>
+            <Button
+              variant="secondary"
+              disabled={ocupado}
+              espera={guardandoNotas && 'Guardando…'}
+              onclick={() => void guardar()}>Guardar notas</Button
+            >
           </div>
         {:else}
           <p class="m-0 text-[13px] break-words whitespace-pre-line text-ink">{solicitud.notas || 'Sin notas'}</p>
@@ -441,6 +458,8 @@
         <p class="mt-3 mb-0 text-xs text-muted">El historial no se puede editar ni borrar.</p>
       </section>
     {/if}
+    </div>
+    </div>
   {/if}
 </div>
 

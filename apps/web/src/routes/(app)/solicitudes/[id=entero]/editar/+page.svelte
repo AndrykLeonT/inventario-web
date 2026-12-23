@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EsqueletoDetalle from '#lib/components/detail/EsqueletoDetalle.svelte';
   import type { EdicionSolicitud } from '@inventario/shared';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
@@ -82,7 +83,7 @@
     <Alert tone="danger">{error}</Alert>
     <div><Button variant="secondary" onclick={() => void cargar(id)}>Reintentar</Button></div>
   {:else if !solicitud}
-    <p class="m-0 text-[13px] text-muted" role="status">Cargando…</p>
+    <EsqueletoDetalle />
   {:else}
     {#key lectura}
       <AsistenteSolicitud

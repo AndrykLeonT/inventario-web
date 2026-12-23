@@ -100,6 +100,6 @@
   <div class="mt-5"><RequisitosContrasena contrasena={nueva} /></div>
 
   <div class="mt-6">
-    <Button type="submit" size="lg" disabled={enviando}>Guardar contraseña</Button>
+    <Button type="submit" size="lg" espera={enviando && 'Guardando…'}>Guardar contraseña</Button>
   </div>
 </form>

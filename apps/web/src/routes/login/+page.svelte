@@ -18,7 +18,7 @@
   <div
     class="box-border flex min-h-145 w-full max-w-230 items-center justify-center rounded-xl bg-primary p-12"
   >
-    <main class="box-border w-full max-w-105 rounded-lg border border-line bg-white p-8">
+    <main class="anim-acceso box-border w-full max-w-105 rounded-lg border border-line bg-white p-8">
       <div class="mb-6 text-center">
         <h1 class="m-0 text-lg leading-snug font-semibold text-ink">
           Inventario de servicios y solicitudes

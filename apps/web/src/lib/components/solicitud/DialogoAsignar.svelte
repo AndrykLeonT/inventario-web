@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import { onMount } from 'svelte';
   import { accionDeAsignacion, COMENTARIOS_MAX, type BandejaFila, type Encargado } from '@inventario/shared';
   import { ApiError } from '#lib/api/client.ts';
@@ -67,26 +68,36 @@
         });
         toast.success(`Solicitud asignada a ${nombre}.`);
       }
-      onSettle(true);
+      await cerrar(true);
     } catch (causa) {
       if (!(causa instanceof ApiError)) general = 'Ocurrió un error inesperado.';
       else if (causa.code === 'version_desactualizada') {
         toast.error(causa.message);
-        onSettle(true);
+        await cerrar(true);
       } else if (causa.fields) errores = causa.fields;
       else general = causa.message;
     } finally {
       enviando = false;
     }
   }
+
+  let cerrando = $state(false);
+  /** Lets the exit be seen before the screen takes the dialog away (HT-30). */
+  async function cerrar(recargar: boolean) {
+    if (cerrando) return;
+    cerrando = true;
+    // Without movement it closes at once, in the same tick.
+    if (!prefiereMenosMovimiento()) await esperar(120);
+    onSettle(recargar);
+  }
 </script>
 
-<Dialog.Root open onOpenChange={(open) => !open && !enviando && onSettle(false)}>
+<Dialog.Root bind:open={() => true, (open) => !open && !enviando && void cerrar(false)}>
   <Dialog.Portal>
-    <Dialog.Overlay class="fixed inset-0 z-40 bg-ink/40" />
+    <Dialog.Overlay class={['anim-fondo-dialogo fixed inset-0 z-40 bg-ink/40', cerrando && 'saliendo']} />
     <Dialog.Content
       interactOutsideBehavior="ignore"
-      class="fixed top-1/2 left-1/2 z-50 box-border w-full max-w-115 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line bg-white p-6"
+      class={['anim-dialogo fixed top-1/2 left-1/2 z-50 box-border w-full max-w-115 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line bg-white p-6', cerrando && 'saliendo']}
     >
       <form onsubmit={enviar} novalidate class="flex flex-col gap-3">
         <Dialog.Title class="m-0 text-lg font-semibold">
@@ -126,8 +137,8 @@
         {/if}
 
         <div class="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" disabled={enviando} onclick={() => onSettle(false)}>Cancelar</Button>
-          <Button type="submit" disabled={enviando}>{reabrir ? 'Reabrir' : reasignar ? 'Reasignar' : 'Asignar'}</Button>
+          <Button variant="secondary" disabled={enviando} onclick={() => void cerrar(false)}>Cancelar</Button>
+          <Button type="submit" espera={enviando && (reabrir ? 'Reabriendo…' : reasignar ? 'Reasignando…' : 'Asignando…')}>{reabrir ? 'Reabrir' : reasignar ? 'Reasignar' : 'Asignar'}</Button>
         </div>
       </form>
     </Dialog.Content>

@@ -2,14 +2,25 @@
   import type { BarraIndicador } from '@inventario/shared';
 
   // Horizontal bars in greens, never red (design 7.1, D-73). Each bar is its share of the total.
-  let { titulo, barras, total }: { titulo: string; barras: BarraIndicador[]; total: number } =
-    $props();
+  let {
+    titulo,
+    barras,
+    total,
+    orden = 0,
+  }: {
+    titulo: string;
+    barras: BarraIndicador[];
+    total: number;
+    /** Its place in the entry in cascade of the panel. */
+    orden?: number;
+  } = $props();
 
   const VERDES = ['bg-[#285A48]', 'bg-[#408A71]', 'bg-[#7CC4A4]', 'bg-[#B0E4CC]'];
 </script>
 
 <section
-  class="flex flex-col gap-3.5 rounded-lg border border-[#CFE3D9] bg-[#E3F2EA] p-5"
+  style:--i={orden}
+  class="anim-entrada flex flex-col gap-3.5 rounded-lg border border-[#CFE3D9] bg-[#E3F2EA] p-5"
   aria-label={titulo}
 >
   <h2 class="m-0 text-[15px] font-semibold text-ink">{titulo}</h2>
@@ -19,7 +30,8 @@
         <span>{barra.nombre}</span>
         <span aria-hidden="true" class="block h-3.5 overflow-hidden rounded-[3px] bg-white">
           <span
-            class={['block h-full rounded-[3px]', VERDES[i % VERDES.length]]}
+            class={['anim-barra block h-full rounded-[3px]', VERDES[i % VERDES.length]]}
+            style:--i={i}
             style:width={`${total === 0 ? 0 : (barra.total / total) * 100}%`}
           ></span>
         </span>

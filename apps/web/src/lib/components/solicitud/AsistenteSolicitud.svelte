@@ -70,6 +70,17 @@
   let errorEnvio = $state<string | undefined>();
   let erroresEnvio = $state.raw<ErroresEnvio | undefined>();
 
+  /** To where the step changed (HT-30): forward comes from the right, back from the left. Nothing the first time. */
+  let direccion = $state(0);
+  let anterior = 1;
+  $effect.pre(() => {
+    const actual = paso;
+    if (actual === anterior) return;
+    direccion = actual > anterior ? 1 : -1;
+    anterior = actual;
+  });
+  const entrada = $derived(direccion === 0 ? '' : direccion > 0 ? 'anim-paso-adelante' : 'anim-paso-atras');
+
   /** The person already said that they want to leave, or it was saved. */
   let saliendo = false;
 
@@ -139,7 +150,7 @@
 
 <Pasos actual={paso} />
 
-<div hidden={paso !== 1}>
+<div hidden={paso !== 1} class={entrada}>
   <DatosGeneralesForm
     bind:captura
     erroresEnvio={erroresEnvio?.generales}
@@ -151,27 +162,31 @@
 </div>
 
 {#if paso === 2}
-  <ElementosSolicitados
-    bind:tarjetas
-    erroresEnvio={erroresEnvio?.tarjetas}
-    {catalogos}
-    {errorCatalogos}
-    onReintentar={() => void cargarCatalogos()}
-    onAnterior={() => (paso = 1)}
-    onContinuar={() => (paso = 3)}
-    {departamento}
-  />
+  <div class={entrada}>
+    <ElementosSolicitados
+      bind:tarjetas
+      erroresEnvio={erroresEnvio?.tarjetas}
+      {catalogos}
+      {errorCatalogos}
+      onReintentar={() => void cargarCatalogos()}
+      onAnterior={() => (paso = 1)}
+      onContinuar={() => (paso = 3)}
+      {departamento}
+    />
+  </div>
 {:else if paso === 3}
-  <RevisionSolicitud
-    {captura}
-    {tarjetas}
-    {catalogos}
-    {enviando}
-    {etiqueta}
-    {etiquetaEnviando}
-    {departamento}
-    error={errorEnvio}
-    onEditar={(a) => (paso = a)}
-    onEnviar={() => void enviar()}
-  />
+  <div class={entrada}>
+    <RevisionSolicitud
+      {captura}
+      {tarjetas}
+      {catalogos}
+      {enviando}
+      {etiqueta}
+      {etiquetaEnviando}
+      {departamento}
+      error={errorEnvio}
+      onEditar={(a) => (paso = a)}
+      onEnviar={() => void enviar()}
+    />
+  </div>
 {/if}

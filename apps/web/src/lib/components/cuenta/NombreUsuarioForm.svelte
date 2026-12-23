@@ -74,7 +74,7 @@
       </FormField>
     </div>
     <div class="pt-[22px]">
-      <Button type="submit" disabled={deshabilitado || enviando || sinCambios}>Guardar usuario</Button>
+      <Button type="submit" disabled={deshabilitado || sinCambios} espera={enviando && 'Guardando…'}>Guardar usuario</Button>
     </div>
   </div>
 </form>

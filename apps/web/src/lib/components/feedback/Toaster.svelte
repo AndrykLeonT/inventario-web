@@ -16,6 +16,8 @@
     <div
       role="status"
       class={cn(
+        'anim-aviso',
+        item.saliendo && 'saliendo',
         'pointer-events-auto flex items-start gap-2.5 rounded-md border px-4 py-3 text-[13px] font-medium shadow-[0_4px_12px_rgba(9,20,19,0.12)]',
         item.tone === 'success' && 'border-success-line bg-success-bg text-success',
         item.tone === 'error' && 'border-danger-line bg-danger-bg text-danger',

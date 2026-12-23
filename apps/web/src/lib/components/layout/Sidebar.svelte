@@ -38,7 +38,7 @@
   {#each menu.secciones as seccion, index (seccion.titulo ?? `sin-titulo-${index}`)}
     {#if seccion.titulo}
       {@const title = seccion.titulo}
-      <div class="flex flex-col gap-1">
+      <div class="flex flex-col">
         <button
           type="button"
           class="flex cursor-pointer items-center justify-between border-0 bg-transparent px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-primary uppercase"
@@ -46,13 +46,16 @@
           onclick={() => toggle(title)}
         >
           {title}
-          <Icon name="chevron" size={14} strokeWidth={2} class={cn('transition-transform', folded[title] && '-rotate-90')} />
+          <Icon name="chevron" size={14} strokeWidth={2} class={cn('anim-chevron', folded[title] && 'cerrado')} />
         </button>
-        {#if !folded[title]}
-          <div class="flex flex-col gap-0.5 pl-1">
-            {@render items(seccion.items, true)}
+        <!-- The links stay in the page to animate them; folded, they are out of reach (inert). -->
+        <div class={['anim-grupo-lista', folded[title] && 'cerrado']} inert={folded[title]}>
+          <div>
+            <div class="flex flex-col gap-0.5 pt-1 pl-1">
+              {@render items(seccion.items, true)}
+            </div>
           </div>
-        {/if}
+        </div>
       </div>
     {:else}
       {@render items(seccion.items, false)}

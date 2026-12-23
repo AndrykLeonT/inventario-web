@@ -235,7 +235,8 @@
 | [ ] | HU-38.2 | Paso 2, Revisar (resumen y tabla de problemas con Corregir, Omitir fila, Agregar a la lista). | M | M | HT-12.2 |
 | [ ] | HU-38.3 | Paso 3, Confirmar y "Importación terminada". | S | M | HT-12.3 |
 | [ ] | HT-09.2 | Respaldo periódico de la base del sistema (con una restauración de prueba) y despliegue en el servidor interno, con el ajuste de parámetros de PostgreSQL al hardware. | M | M | HT-13 |
-| [ ] | HT-28 | Ejecutor de migraciones del esquema (D-100): desde el primer despliegue cada cambio es un archivo numerado en `db/migraciones/`; el ejecutor aplica en orden los que faltan y anota cada uno en una tabla de control (con su prueba y `prisma db pull` después). Debe existir antes del primer despliegue a producción. | S | M | HT-13 |
+| [x] | HT-28 | Ejecutor de migraciones del esquema (D-100): desde el primer despliegue cada cambio es un archivo numerado en `db/migraciones/`; el ejecutor aplica en orden los que faltan y anota cada uno en una tabla de control (con su prueba y `prisma db pull` después). Debe existir antes del primer despliegue a producción. | S | M | HT-13 |
+| [x] | HT-30 | Animaciones según `docs/animaciones.md` (18 puntos elegidos por el usuario; D-157). | M | P | H8 |
 | [ ] | HT-26 | Pruebas de rendimiento: 30 usuarios concurrentes, consultas bajo 2 s, exportaciones de varios miles de registros, revisión de índices. | M | M | H8 |
 
 *(HT-12 y HU-38 son de tamaño L y se entregan en las partes de arriba; el hito tiene 4 tareas.)*

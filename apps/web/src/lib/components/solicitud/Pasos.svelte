@@ -12,8 +12,12 @@
     n === actual ? 'Paso actual' : n < actual ? 'Completado' : 'Pendiente';
 </script>
 
-<ol class="m-0 flex list-none flex-wrap gap-6 p-0" aria-label="Pasos de la solicitud">
+<ol class="m-0 flex list-none flex-wrap gap-3 p-0" aria-label="Pasos de la solicitud">
   {#each PASOS as nombre, i (nombre)}
+    {#if i > 0}
+      <!-- Full when the step on its left is complete (HT-30, point 7). -->
+      <li aria-hidden="true" class={['anim-conector self-center', i < actual && 'lleno']}><span></span></li>
+    {/if}
     <li class="flex items-center gap-3" aria-current={i + 1 === actual ? 'step' : undefined}>
       <span
         class="flex size-8 items-center justify-center rounded-full border text-[13px] font-semibold {i +

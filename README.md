@@ -23,6 +23,7 @@ Estructura: `apps/web` (SvelteKit), `apps/api` (NestJS 12 con Prisma 7) y `packa
 ```
 cp .env.example .env                     # y cambia las contraseñas (el .env no se sube al repositorio)
 pnpm db:create                          # crea la base aplicando db/00 a db/04 (ver abajo)
+pnpm db:migrate                          # aplica los cambios pendientes de db/migraciones/ sin borrar datos
 pnpm db:pull                             # actualiza prisma/schema.prisma desde la base (superusuario) y regenera el cliente
 pnpm db:seed                             # carga datos ficticios de desarrollo (HT-15); solo en una base recién creada
 pnpm --filter @inventario/api build   # genera el cliente de Prisma y compila

@@ -30,7 +30,7 @@
   const estado = $derived(cn('shrink-0 text-[11px] font-semibold', texto));
 </script>
 
-<a href={`/solicitudes/${s.id}`} class={cn('block rounded-md border p-2.5 text-ink no-underline', fondo)}>
+<a href={`/solicitudes/${s.id}`} class={cn('anim-elevar block rounded-md border p-2.5 text-ink no-underline', fondo)}>
   {#if bloque === 'en_curso' || (bloque === 'sin_revisar' && !esAdministrador)}
     <span class="flex items-center justify-between gap-3">
       <span class="flex min-w-0 flex-col gap-1">

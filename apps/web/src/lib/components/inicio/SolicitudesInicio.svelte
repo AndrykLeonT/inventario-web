@@ -1,5 +1,6 @@
 <script lang="ts">
   import Alert from '#lib/components/ui/Alert.svelte';
+  import Esqueleto from '#lib/components/ui/Esqueleto.svelte';
   import type { SolicitudDeInicio, SolicitudesDeInicio } from '#lib/inicio.ts';
   import { cn } from '#lib/utils.ts';
   import TarjetaSolicitud from './TarjetaSolicitud.svelte';
@@ -72,9 +73,11 @@
   <Alert tone="danger">{error}</Alert>
 {:else}
   <div class={cn('grid items-stretch gap-6', esAdministrador ? 'grid-cols-3' : 'grid-cols-2')}>
-    {#each bloques as bloque (bloque.clave)}
+    {#each bloques as bloque, orden (bloque.clave)}
       <section
+        style:--i={orden}
         class={cn(
+          datos && 'anim-entrada',
           'flex flex-col justify-between rounded-lg bg-white',
           bloque.clave === 'sin_asignar' ? 'border-2 border-[#408A71] p-[19px]' : 'border border-line p-5',
         )}
@@ -103,10 +106,17 @@
                   {pendientes === 1 ? 'pendiente' : 'pendientes'}
                 </span>
               </div>
+            {:else}
+              <Esqueleto class="h-[30px] w-11 shrink-0" />
             {/if}
           </div>
           {#if !datos}
-            <p class="m-0 text-[13px] text-muted">Cargando…</p>
+            <p class="sr-only" role="status">Cargando…</p>
+            <div class="flex min-h-64 flex-col gap-3">
+              {#each { length: 3 }, i (i)}
+                <Esqueleto class="h-[50px]" />
+              {/each}
+            </div>
           {:else if bloque.filas.length === 0}
             <div class="flex min-h-64 flex-1 flex-col items-center justify-center gap-3 text-center">
               <span
@@ -139,8 +149,8 @@
           {/if}
         </div>
         <div class="mt-3 border-t border-line pt-3 text-right">
-          <a href={bloque.verTodas} class="text-xs font-medium text-[#285A48] no-underline">
-            Ver todas <span aria-hidden="true">›</span>
+          <a href={bloque.verTodas} class="anim-flecha text-xs font-medium text-[#285A48] no-underline">
+            Ver todas <span aria-hidden="true" data-flecha>›</span>
           </a>
         </div>
       </section>

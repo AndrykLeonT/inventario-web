@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import {
     MENSAJE_SIN_TARJETAS,
     TIPOS_TARJETA,
@@ -56,9 +58,15 @@
   let errores = $state<Record<number, Record<string, string>>>(untrack(() => erroresEnvio ?? {}));
   let sinTarjetas = $state(false);
 
+  /** Only the cards that the person adds come in with an animation (HT-30, point 10). */
+  const nuevas = new SvelteSet<number>();
+  let saliendo = $state<number>();
+  let raiz = $state<HTMLElement>();
+
   function agregar(tipo: TipoTarjeta) {
     sinTarjetas = false;
     const clave = Math.max(0, ...tarjetas.map((t) => t.clave)) + 1;
+    nuevas.add(clave);
     tarjetas.push(tarjetaNueva(clave, tipo));
   }
 
@@ -72,7 +80,17 @@
       });
       if (!confirmed) return;
     }
+    const indice = tarjetas.findIndex((t) => t.clave === tarjeta.clave);
+    if (!prefiereMenosMovimiento()) {
+      saliendo = tarjeta.clave;
+      await esperar(150);
+      saliendo = undefined;
+    }
     tarjetas = tarjetas.filter((t) => t.clave !== tarjeta.clave);
+    // The focus goes to the card that took its place or, without one, to the first «Agregar…»
+    await tick();
+    const siguiente = raiz?.querySelectorAll<HTMLElement>('[data-hueco]')[indice];
+    (siguiente ?? raiz?.querySelector<HTMLElement>('[data-agregar] button'))?.focus();
   }
 
   async function continuar() {
@@ -98,7 +116,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-5">
+<div bind:this={raiz} class="flex flex-col gap-5">
   <h2 class="m-0 text-lg font-semibold text-ink">Elementos solicitados</h2>
 
   {#if errorCatalogos}
@@ -106,7 +124,7 @@
     <div><Button variant="secondary" onclick={onReintentar}>Reintentar</Button></div>
   {/if}
 
-  <div class="flex flex-wrap gap-2">
+  <div data-agregar class="flex flex-wrap gap-2">
     {#each TIPOS_TARJETA as tipo (tipo)}
       <Button variant="secondary" onclick={() => agregar(tipo)}>{AGREGAR[tipo]}</Button>
     {/each}
@@ -123,13 +141,26 @@
   {/if}
 
   {#each tarjetas as tarjeta, i (tarjeta.clave)}
-    <TarjetaServicio
-      bind:tarjeta={tarjetas[i]!}
-      {catalogos}
-      errores={errores[tarjeta.clave] ?? {}}
-      onQuitar={() => void quitar(tarjeta)}
-      {cliente}
-    />
+    <!-- The class goes away when the entry ends: left on, it would keep the lists of a card under the next one. -->
+    <div
+      data-hueco
+      tabindex="-1"
+      class={[
+        nuevas.has(tarjeta.clave) && 'anim-tarjeta-servicio-entra',
+        saliendo === tarjeta.clave && 'anim-tarjeta-servicio-sale',
+      ]}
+      onanimationend={(evento) => {
+        if (evento.target === evento.currentTarget) nuevas.delete(tarjeta.clave);
+      }}
+    >
+      <TarjetaServicio
+        bind:tarjeta={tarjetas[i]!}
+        {catalogos}
+        errores={errores[tarjeta.clave] ?? {}}
+        onQuitar={() => void quitar(tarjeta)}
+        {cliente}
+      />
+    </div>
   {/each}
 
   <div class="flex justify-end gap-2">

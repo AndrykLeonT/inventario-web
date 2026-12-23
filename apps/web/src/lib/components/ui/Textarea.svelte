@@ -15,6 +15,7 @@
   {rows}
   aria-invalid={invalid ? 'true' : undefined}
   class={cn(
+    'anim-campo',
     'box-border w-full resize-y rounded-md border px-3 py-2 text-[13px] text-ink placeholder:text-muted',
     invalid ? 'border-danger bg-danger-soft' : 'border-line bg-white',
     'disabled:cursor-not-allowed disabled:border-disabled-line disabled:bg-disabled',

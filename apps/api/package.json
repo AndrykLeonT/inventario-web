@@ -9,6 +9,7 @@
     "start": "node dist/main.js",
     "start:dev": "pnpm --filter @inventario/shared build && prisma generate && nest start --watch",
     "db:create": "node scripts/create-db.ts",
+    "db:migrate": "node scripts/migrate-db.ts",
     "db:pull": "node scripts/db-pull.ts",
     "db:seed": "node scripts/seed-dev.ts",
     "db:admin-password": "node scripts/set-admin-password.ts",

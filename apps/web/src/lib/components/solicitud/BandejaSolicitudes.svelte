@@ -28,6 +28,7 @@
     pedirOpcionesBandeja,
   } from '#lib/solicitud-bandeja.ts';
   import DialogoAsignar from './DialogoAsignar.svelte';
+  import { esperar, prefiereMenosMovimiento } from '#lib/animaciones.ts';
   import EstadoSolicitud from './EstadoSolicitud.svelte';
 
   // The tray of the administrador (HU-26, D-141; design Gestion-Listado and Gestion-Listado-Sin-Asignar). Assigning and
@@ -129,11 +130,20 @@
   }
   onMount(() => void cargarOpciones());
 
-  function alAsignar(recargar: boolean) {
+  /** The row that leaves «Sin asignar» after assigning it (HT-30, N4). */
+  let saliendo = $state<number>();
+
+  async function alAsignar(recargar: boolean) {
+    const asignada = porAsignar;
     porAsignar = undefined;
     if (!recargar) return;
-    void cargar(consulta);
+    if (sinAsignar && asignada && !prefiereMenosMovimiento()) {
+      saliendo = asignada.id;
+      await esperar(320);
+    }
     void cargarOpciones();
+    await cargar(consulta);
+    saliendo = undefined;
   }
   onDestroy(() => {
     clearTimeout(espera);
@@ -329,6 +339,8 @@
       {error}
       truncado={respuesta?.truncado ?? false}
       resaltada={(fila) => fila.estado === 'solicitado'}
+      colapsable={sinAsignar}
+      {saliendo}
       onpagina={(pagina) => ir({ pagina })}
       ontamano={(tamano) => ir({ tamano })}
       onreintentar={() => void cargar(consulta)}
