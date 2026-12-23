@@ -56,11 +56,11 @@ describe('Sidebar', () => {
   it('an item without screen is shown but is not a link, and says so', () => {
     render(Sidebar, { menu: menuFor('trabajador'), pathname: '/' });
     expect(screen.getByRole('link', { name: 'Inicio' }).getAttribute('href')).toBe('/'); // it exists today
-    const panel = screen.getByText('Panel de indicadores');
-    expect(panel.closest('a')).toBeNull();
-    expect(panel.getAttribute('aria-disabled')).toBe('true');
-    expect(panel.getAttribute('title')).toBe('Disponible próximamente');
-    expect(screen.queryByRole('link', { name: 'Panel de indicadores' })).toBeNull();
+    const sinPantalla = screen.getByText('Importar');
+    expect(sinPantalla.closest('a')).toBeNull();
+    expect(sinPantalla.getAttribute('aria-disabled')).toBe('true');
+    expect(sinPantalla.getAttribute('title')).toBe('Disponible próximamente');
+    expect(screen.queryByRole('link', { name: 'Importar' })).toBeNull();
   });
 
   it('the groups can be folded and unfolded', async () => {

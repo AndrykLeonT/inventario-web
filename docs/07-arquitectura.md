@@ -526,6 +526,10 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 - **`shared`:** columnas, formatos y límite (`exportacion.ts`); una prueba de la web las compara con las columnas de la pantalla.
 - **Web:** `components/exportar/Exportar.svelte` (botones y diálogo) en los listados.
 
+## 6.41 Panel de indicadores (HU-37, D-154)
+
+`GET /api/inventario/indicadores` (`apps/api/src/inventario/indicadores/`, solo el departamento) calcula en una transacción los totales y las barras por despliegue y por criticidad de las aplicaciones; «incompletas» reutiliza `faltaAlguno()` de `campos-pendientes.ts`. La pantalla es `/inventario/panel`, con `GraficaBarras.svelte`. El contrato está en `packages/shared/src/indicadores.ts`.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

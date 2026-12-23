@@ -78,9 +78,11 @@ describe('menu per role', () => {
     }
   });
 
-  it('only the screens that exist are available (the landing screens, the nine listings of the inventory, Catálogos and, for the administrator, Usuarios)', () => {
+  it('only the screens that exist are available (the landing screens, the panel and the nine listings of the inventory, Catálogos and, for the administrator, Usuarios)', () => {
     // the listings of the inventory (HU-16.2), in the order of the menu
+    // the panel of indicators (HU-37) goes first in the group
     const LISTADOS = [
+      'panel',
       'proyectos',
       'aplicaciones',
       'apis',
@@ -163,7 +165,7 @@ describe('activeItem', () => {
 
   it('never marks a disabled item and returns nothing for unknown paths', () => {
     const menu = menuFor('trabajador');
-    expect(activeItem(menu, '/inventario/panel')).toBeUndefined();
+    expect(activeItem(menu, '/administracion/importar')).toBeUndefined();
     expect(activeItem(menu, '/no-existe')).toBeUndefined();
     // and the ones that exist are marked, also on their detail
     expect(activeItem(menu, '/inventario/ip')?.id).toBe('ip');

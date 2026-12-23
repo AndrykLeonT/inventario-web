@@ -19,9 +19,10 @@ export interface CampoEsperado {
 const vacio = (columna: Prisma.Sql) => Prisma.sql`nullif(btrim(${columna}), '') IS NULL`;
 
 // The virtual server of a servicio is expected when it is deployed in containers or standalone; Serverless and PaaS have
-// none (D-29). The type of deployment is compared by its normalized name, like the types of IP (`d` is `despliegue`).
+// none (D-29). The type of deployment is recognized by how its normalized name starts, because the values of the catalog carry a detail
+// («Contenedores (Docker/K8s)», «Standalone (VM/Físico)»); `d` is `despliegue`.
 const faltaServidor = Prisma.sql`(t."servidor_virtual_id" IS NULL
-  AND normalizar_texto(d."nombre") IN ('contenedores', 'standalone'))`;
+  AND (normalizar_texto(d."nombre") LIKE 'contenedores%' OR normalizar_texto(d."nombre") LIKE 'standalone%'))`;
 
 export const CAMPOS_PENDIENTES: Record<EntidadListado, CampoEsperado[]> = {
   // `forti_id` is mandatory, so there is nothing to expect.

@@ -29,6 +29,7 @@ import { EdicionModule } from '../../src/inventario/edicion/edicion.module.js';
 import { SolicitudesModule } from '../../src/solicitudes/solicitudes.module.js';
 import { EliminacionModule } from '../../src/inventario/eliminacion/eliminacion.module.js';
 import { UsuariosModule } from '../../src/usuarios/usuarios.module.js';
+import { InventarioModule } from '../../src/inventario/inventario.module.js';
 import { PasswordService } from '../../src/auth/password.service.js';
 import { contextOf, CurrentUser } from '../../src/auth/current-user.js';
 import { AllowPasswordChange, Public, Roles } from '../../src/auth/decorators.js';
@@ -98,6 +99,7 @@ class TestDatabaseModule {}
     EdicionModule,
     EliminacionModule,
     SolicitudesModule,
+    InventarioModule,
   ],
   controllers: [ProbeController],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],

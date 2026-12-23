@@ -61,7 +61,7 @@ const inicio = item('inicio', 'Inicio', '/', { icono: 'inicio', disponible: true
 const inventario: MenuSeccion = {
   titulo: 'Inventario',
   items: [
-    item('panel', 'Panel de indicadores', '/inventario/panel'),
+    item('panel', 'Panel de indicadores', '/inventario/panel', { disponible: true }),
     item('proyectos', 'Proyectos', '/inventario/proyectos', { disponible: true }),
     item('aplicaciones', 'Aplicaciones', '/inventario/aplicaciones', { disponible: true }),
     item('apis', 'APIs', '/inventario/apis', { disponible: true }),

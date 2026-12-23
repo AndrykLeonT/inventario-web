@@ -27,3 +27,4 @@ export * from './vencimiento.js';
 export * from './solicitud-creacion.js';
 export * from './solicitud-estado.js';
 export * from './exportacion.js';
+export * from './indicadores.js';

@@ -337,3 +337,35 @@ describe('the filter «con campos pendientes»', () => {
     });
   });
 });
+
+describe('the virtual server of an aplicacion and an API', () => {
+  // With the values that the seed of the catalog really has
+  it.each([
+    ['Contenedores (Docker/K8s)', true],
+    ['Standalone (VM/Físico)', true],
+    ['Serverless', false],
+    ['PaaS', false],
+  ])('deployed as «%s» it is expected: %s', async (nombre, esperado) => {
+    await conServicios(async (listado, detalle, tx) => {
+      await asAdmin(tx);
+      const dependencia = await tx.dependencia.create({ data: { nombre: 'Dependencia HU-18' } });
+      const proyecto = await tx.proyecto.create({
+        data: { nombre: 'Proyecto HU-18', dependencia_id: dependencia.id },
+      });
+      const despliegue = await tx.despliegue.findFirstOrThrow({ where: { nombre } });
+      for (const tipo of ['aplicacion', 'api'] as const) {
+        const servicio = await tx.servicio.create({
+          data: { nombre: `${tipo} HU-18`, tipo, proyecto_id: proyecto.id },
+        });
+        const data = { servicio_id: servicio.id, despliegue_id: despliegue.id };
+        if (tipo === 'aplicacion') await tx.aplicacion.create({ data });
+        else await tx.api.create({ data });
+
+        const enListado = await pendientesEnListado(listado, tipo, servicio.id);
+        expect(enListado?.includes('servidor_virtual'), tipo).toBe(esperado);
+        const enDetalle = (await detalle.get(DBA, tipo, servicio.id)).pendientes;
+        expect(enDetalle.includes('servidor_virtual'), tipo).toBe(esperado);
+      }
+    });
+  });
+});
