@@ -1,3 +1,5 @@
+import { SolicitudIndicadoresController } from './indicadores/solicitud-indicadores.controller.js';
+import { SolicitudIndicadoresService } from './indicadores/solicitud-indicadores.service.js';
 import { Module } from '@nestjs/common';
 import { SolicitudAltaController } from './alta/solicitud-alta.controller.js';
 import { SolicitudAltaService } from './alta/solicitud-alta.service.js';
@@ -30,6 +32,7 @@ import { SolicitudService } from './solicitud.service.js';
 @Module({
   controllers: [
     // First: its fixed routes must be matched before the ones with `:id`
+    SolicitudIndicadoresController,
     SolicitudArchivoController,
     SolicitudBandejaController,
     SolicitudParaCrearController,
@@ -44,6 +47,7 @@ import { SolicitudService } from './solicitud.service.js';
     SolicitudCancelacionController,
   ],
   providers: [
+    SolicitudIndicadoresService,
     SolicitudService,
     SolicitudAccessService,
     SolicitudAltaService,

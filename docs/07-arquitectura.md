@@ -530,6 +530,10 @@ Editar las relaciones y ver sus altas y bajas en el historial llegan con HU-49, 
 
 `GET /api/inventario/indicadores` (`apps/api/src/inventario/indicadores/`, solo el departamento) calcula en una transacción los totales y las barras por despliegue y por criticidad de las aplicaciones; «incompletas» reutiliza `faltaAlguno()` de `campos-pendientes.ts`. La pantalla es `/inventario/panel`, con `GraficaBarras.svelte`. El contrato está en `packages/shared/src/indicadores.ts`.
 
+## 6.42 Indicadores de solicitudes (HU-41, D-155)
+
+`GET /api/solicitudes/indicadores` (`apps/api/src/solicitudes/indicadores/`, solo el administrador) cuenta dentro del alcance de `SolicitudAccessService.scope()`. La pantalla es la tarjeta `IndicadoresSolicitudes.svelte` del panel, que solo se monta para el administrador.
+
 ## 7. Permisos: doble validación (D-97)
 
 1. **NestJS:** guards por rol y una sola política de acceso a solicitudes. Da mensajes claros y rechaza antes de llegar a la base.

@@ -219,7 +219,7 @@
 | [x] | HU-35 | Exportar inventario a Excel y PDF (ExcelJS y pdfmake). | M | M | H4, H5 |
 | [x] | HU-36 | Exportar solicitudes. | S | M | HU-35, H7 |
 | [x] | HU-37 | Panel de indicadores. | M | D | H5 |
-| [ ] | HU-41 | Indicadores de solicitudes (solo administrador). | S | D | HU-37, H7 |
+| [x] | HU-41 | Indicadores de solicitudes (solo administrador). | S | D | HU-37, H7 |
 
 **Terminado cuando:** el Inicio muestra mis solicitudes por estado y los servicios por vencer con sus cuatro colores; un servicio cancelado aparece arriba con su etiqueta; se exporta un listado filtrado a Excel y PDF; y el programador no ve "Servicios por vencer".
 

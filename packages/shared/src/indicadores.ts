@@ -21,3 +21,13 @@ export interface Indicadores {
 /** Rounded share of the total, 0 when there is nothing. */
 export const porcentaje = (parte: number, total: number): number =>
   total === 0 ? 0 : Math.round((parte / total) * 100);
+
+/** The states that the card «Solicitudes» counts, in the order of the flow (HU-41). */
+export type EstadoConIndicador = 'solicitado' | 'asignado' | 'en_curso' | 'pendiente';
+
+/** The card «Solicitudes» of the panel, only for the administrador (HU-41, D-155). */
+export interface IndicadoresSolicitudes {
+  porEstado: { estado: EstadoConIndicador; total: number }[];
+  /** The active users of the department, also with none; `activo` is false only for one that still attends some. */
+  porEncargado: { id: number; nombre: string; activo: boolean; total: number }[];
+}

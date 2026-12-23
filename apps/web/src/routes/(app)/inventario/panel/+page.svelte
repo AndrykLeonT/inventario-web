@@ -3,10 +3,13 @@
   import { onMount } from 'svelte';
   import { ApiError } from '#lib/api/client.ts';
   import GraficaBarras from '#lib/components/inventario/GraficaBarras.svelte';
+  import IndicadoresSolicitudes from '#lib/components/solicitud/IndicadoresSolicitudes.svelte';
   import Alert from '#lib/components/ui/Alert.svelte';
   import { pedirIndicadores } from '#lib/indicadores.ts';
+  import type { PageData } from './$types';
 
-  // «Panel de indicadores» (HU-37, design 7.1, D-154). The card of the solicitudes arrives with HU-41.
+  // «Panel de indicadores» (HU-37, HU-41; design 7.1, D-154, D-155). The solicitudes are only of the administrador.
+  let { data }: { data: PageData } = $props();
   let datos = $state.raw<Indicadores | undefined>();
   let error = $state<string | undefined>();
 
@@ -84,5 +87,8 @@
         total={datos.totalAplicaciones}
       />
     </div>
+  {/if}
+  {#if data.usuario.rol === 'administrador'}
+    <IndicadoresSolicitudes />
   {/if}
 </div>
